@@ -19,61 +19,61 @@ button{font:inherit;font-weight:700;border:2px solid #000;border-radius:8px;back
 #vorlage p{margin:0 0 8px}#vorlage h1 .tag,#vorlage h2 .tag,#vorlage h1 .no,#vorlage h2 .no{top:50%;transform:translateY(-50%)}
 #vorlage table{border-collapse:collapse;margin:4px 0 6px}
 #vorlage th,#vorlage td{border:1.5px solid #000;padding:3px 14px;text-align:left}
-.tag{position:absolute;left:calc(-70px - var(--ind,0px));top:-1px;min-width:40px;height:21px;border:1.5px solid #000;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font:400 13px Arial,sans-serif;user-select:none;-webkit-user-select:none;padding:0 3px;line-height:1}.tag em{font-style:normal;white-space:nowrap;display:flex;align-items:center}.no{position:absolute;left:calc(-108px - var(--ind,0px));top:-2px;width:26px;height:26px;border:2px solid #000;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:700 13px "Shantell Sans",sans-serif;user-select:none;-webkit-user-select:none}.ind{--ind:36px}
+.tag{position:absolute;left:calc(-70px - var(--ind,0px));top:-1px;min-width:40px;height:26px;border:1.5px solid #000;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font:400 13px Arial,sans-serif;user-select:none;-webkit-user-select:none;padding:0 3px;line-height:1}.tag em{font-style:normal;white-space:nowrap;display:flex;align-items:center}.tag img{height:21px;width:21px;display:block}.no{position:absolute;left:calc(-108px - var(--ind,0px));top:-2px;width:26px;height:26px;border:2px solid #000;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:700 13px "Shantell Sans",sans-serif;user-select:none;-webkit-user-select:none}.ind{--ind:36px}
 .note{border:1.5px dashed #000;border-radius:6px;padding:3px 9px;margin:6px 0;font-size:11px;font-family:"Shantell Sans",sans-serif}
 .hl{background:#ffff66}#vorlage .info{font-size:11px;line-height:1.3}
 .nobreak{break-inside:avoid}
 .hinweis{font-size:13px;margin-top:10px}
-@media print{.noprint{display:none}body{padding:0;max-width:none;font-size:11pt}#vorlage{font-size:10.5pt}#vorlage h1{font-size:22pt}#vorlage h2{font-size:14pt;margin:9px 0 3px}.tag{left:calc(-18mm - var(--ind,0px));min-width:11mm;height:5mm;font-size:8.5pt}.no{left:calc(-28mm - var(--ind,0px));width:7mm;height:7mm;font-size:9pt}.ind{--ind:9.5mm}.wrap{padding-left:31mm;margin-top:3mm}h1.t{font-size:19pt}.aufgabe{margin:2mm 0;padding:2mm 4mm}#vorlage p{margin:0 0 2.6mm}#vorlage .info{font-size:8pt}}
+@media print{.noprint{display:none}body{padding:0;max-width:none;font-size:11pt}#vorlage{font-size:10.5pt}#vorlage h1{font-size:22pt}#vorlage h2{font-size:14pt;margin:9px 0 3px}.tag{left:calc(-18mm - var(--ind,0px));min-width:11mm;height:6.2mm}.tag img{height:5.2mm;width:5.2mm}.no{left:calc(-28mm - var(--ind,0px));width:7mm;height:7mm;font-size:9pt}.ind{--ind:9.5mm}.wrap{padding-left:31mm;margin-top:3mm}h1.t{font-size:19pt}.aufgabe{margin:2mm 0;padding:2mm 4mm}#vorlage p{margin:0 0 2.6mm}#vorlage .info{font-size:8pt}}
 </style></head><body>
 <div class="top"><h1 class="t">Nachbauen: Schreibe diese E-Mail</h1><button class="noprint" id="cp">📋 Vorlage kopieren (zum Einfügen in IServ)</button></div>
 <div class="aufgabe"><b>Aufgabe:</b> Schreibe in IServ (E-Mail → Verfassen, Modus <b>Formatiert</b>) eine E-Mail, die <b>genau so aussieht</b> wie die Vorlage unten. Das Symbol am Rand zeigt dir den passenden Knopf, die Zahl im Kreis ist die Aufgabennummer.</div>
 
 <div class="wrap"><div id="vorlage">
-<div class="nobreak"><h1><span class="no">1</span><span class="tag"><em>T</em></span>Textformatierung: Das kann der Editor</h1>
+<div class="nobreak"><h1><span class="no">1</span><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Textformatierung: Das kann der Editor</h1>
 <p class="info">(Info, nicht abschreiben: Das oben ist die Hauptüberschrift. Sie ist die größte Überschrift und steht ganz oben.)</p></div>
 
-<div class="nobreak"><h2><span class="no">2</span><span class="tag"><em>T</em></span>Wörter hervorheben</h2>
+<div class="nobreak"><h2><span class="no">2</span><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Wörter hervorheben</h2>
 <p class="info">(Info, nicht abschreiben: Das oben ist eine Zwischenüberschrift. Sie ist kleiner als die Hauptüberschrift.)</p>
-<p><span class="no">3</span><span class="tag"><em><b>B</b></em></span>Dieses Wort ist <b>fett</b>.</p>
-<p><span class="tag"><em><i>I</i></em></span>Dieses Wort ist <i>kursiv</i>.</p>
-<p><span class="tag"><em><u>U</u></em></span>Dieses Wort ist <u>unterstrichen</u>.</p>
-<p><span class="tag"><em><s>S</s></em></span>Dieses Wort ist <s>durchgestrichen</s>.</p></div>
+<p><span class="no">3</span><span class="tag"><em><img src="ic/B.png" alt=""></em></span>Dieses Wort ist <b>fett</b>.</p>
+<p><span class="tag"><em><img src="ic/I.png" alt=""></em></span>Dieses Wort ist <i>kursiv</i>.</p>
+<p><span class="tag"><em><img src="ic/U.png" alt=""></em></span>Dieses Wort ist <u>unterstrichen</u>.</p>
+<p><span class="tag"><em><img src="ic/S.png" alt=""></em></span>Dieses Wort ist <s>durchgestrichen</s>.</p></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Ausrichtung und Einrückung</h2>
-<p style="text-align:left"><span class="no">4</span><span class="tag"><em><svg width="16" height="16" viewBox="0 0 16 16"><line x1="1" y1="2" x2="12" y2="2" stroke="#000" stroke-width="1.8"/><line x1="1" y1="6" x2="8" y2="6" stroke="#000" stroke-width="1.8"/><line x1="1" y1="10" x2="12" y2="10" stroke="#000" stroke-width="1.8"/><line x1="1" y1="14" x2="6" y2="14" stroke="#000" stroke-width="1.8"/></svg></em></span>Dieser Satz steht <b><u>links</u></b>.</p>
-<p style="text-align:center"><span class="tag"><em><svg width="16" height="16" viewBox="0 0 16 16"><line x1="2" y1="2" x2="14" y2="2" stroke="#000" stroke-width="1.8"/><line x1="5" y1="6" x2="11" y2="6" stroke="#000" stroke-width="1.8"/><line x1="2" y1="10" x2="14" y2="10" stroke="#000" stroke-width="1.8"/><line x1="5" y1="14" x2="11" y2="14" stroke="#000" stroke-width="1.8"/></svg></em></span>Dieser Satz steht in der <b><u>Mitte</u></b>.</p>
-<p style="text-align:right"><span class="tag"><em><svg width="16" height="16" viewBox="0 0 16 16"><line x1="4" y1="2" x2="15" y2="2" stroke="#000" stroke-width="1.8"/><line x1="8" y1="6" x2="15" y2="6" stroke="#000" stroke-width="1.8"/><line x1="4" y1="10" x2="15" y2="10" stroke="#000" stroke-width="1.8"/><line x1="10" y1="14" x2="15" y2="14" stroke="#000" stroke-width="1.8"/></svg></em></span>Dieser Satz steht <b><u>rechts</u></b>.</p>
-<p style="text-align:justify"><span class="tag"><em><svg width="16" height="16" viewBox="0 0 16 16"><line x1="1" y1="2" x2="15" y2="2" stroke="#000" stroke-width="1.8"/><line x1="1" y1="6" x2="15" y2="6" stroke="#000" stroke-width="1.8"/><line x1="1" y1="10" x2="15" y2="10" stroke="#000" stroke-width="1.8"/><line x1="1" y1="14" x2="15" y2="14" stroke="#000" stroke-width="1.8"/></svg></em></span>Dieser Satz steht im <b><u>Blocksatz</u></b>. Dabei sind die Zeilen links und rechts bündig, darum muss der Satz etwas länger sein.</p>
-<p class="ind" style="margin-left:36px"><span class="no">5</span><span class="tag"><em>⇥</em></span>Dieser Absatz ist <b><u>eingerückt</u></b>.</p></div>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Ausrichtung und Einrückung</h2>
+<p style="text-align:left"><span class="no">4</span><span class="tag"><em><img src="ic/al.png" alt=""></em></span>Dieser Satz steht <b><u>links</u></b>.</p>
+<p style="text-align:center"><span class="tag"><em><img src="ic/ac.png" alt=""></em></span>Dieser Satz steht in der <b><u>Mitte</u></b>.</p>
+<p style="text-align:right"><span class="tag"><em><img src="ic/ar.png" alt=""></em></span>Dieser Satz steht <b><u>rechts</u></b>.</p>
+<p style="text-align:justify"><span class="tag"><em><img src="ic/aj.png" alt=""></em></span>Dieser Satz steht im <b><u>Blocksatz</u></b>. Dabei sind die Zeilen links und rechts bündig, darum muss der Satz etwas länger sein.</p>
+<p class="ind" style="margin-left:36px"><span class="no">5</span><span class="tag"><em><img src="ic/ind.png" alt=""></em></span>Dieser Absatz ist <b><u>eingerückt</u></b>.</p></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Aufzählungen</h2>
-<p><span class="no">6</span><span class="tag"><em>• ≡</em></span>Eine <b><u>ungeordnete Liste</u></b> mit Punkten (die Reihenfolge ist egal):</p>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Aufzählungen</h2>
+<p><span class="no">6</span><span class="tag"><em><img src="ic/bul.png" alt=""></em></span>Eine <b><u>ungeordnete Liste</u></b> mit Punkten (die Reihenfolge ist egal):</p>
 <ul><li>Brot</li><li>Obst</li><li>Wasser</li></ul>
-<p><span class="tag"><em>1. ≡</em></span>Eine <b><u>geordnete Liste</u></b> mit Nummern (die Reihenfolge ist wichtig):</p>
+<p><span class="tag"><em><img src="ic/num.png" alt=""></em></span>Eine <b><u>geordnete Liste</u></b> mit Nummern (die Reihenfolge ist wichtig):</p>
 <ol><li>Aufstehen</li><li>Frühstücken</li><li>Zur Schule gehen</li></ol></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Tabelle</h2>
-<p><span class="no">7</span><span class="tag"><em>▦</em></span>Dies ist eine <b><u>Tabelle</u></b> mit zwei Spalten und vier Zeilen. Die erste Zeile ist <b><u>fett</u></b>.</p>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Tabelle</h2>
+<p><span class="no">7</span><span class="tag"><em><img src="ic/tab.png" alt=""></em></span>Dies ist eine <b><u>Tabelle</u></b> mit zwei Spalten und vier Zeilen. Die erste Zeile ist <b><u>fett</u></b>.</p>
 <table><tr><th>Tag</th><th>Fach</th></tr><tr><td>Montag</td><td>Mathe</td></tr><tr><td>Dienstag</td><td>ITG</td></tr><tr><td>Mittwoch</td><td>Sport</td></tr></table></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Größe und Schriftart</h2>
-<p style="font-size:24px"><span class="no">8</span><span class="tag"><em>Tт</em></span>Dies ist ein Text in <b><u>Größe 24</u></b>.</p>
-<p style="font-size:8px"><span class="tag"><em>Tт</em></span>Dies ist ein Text in <b><u>Größe 8</u></b>.</p>
-<p style="font-family:'Courier New',Courier,monospace"><span class="tag"><em>A</em></span>Dieser Satz hat eine andere <b><u>Schriftart</u></b>.</p></div>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Größe und Schriftart</h2>
+<p style="font-size:24px"><span class="no">8</span><span class="tag"><em><img src="ic/size.png" alt=""></em></span>Dies ist ein Text in <b><u>Größe 24</u></b>.</p>
+<p style="font-size:8px"><span class="tag"><em><img src="ic/size.png" alt=""></em></span>Dies ist ein Text in <b><u>Größe 8</u></b>.</p>
+<p style="font-family:'Courier New',Courier,monospace"><span class="tag"><em><img src="ic/font.png" alt=""></em></span>Dieser Satz hat eine andere <b><u>Schriftart</u></b>.</p></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Farbe</h2>
-<p style="color:#d00000"><span class="no">9</span><span class="tag"><em>🎨</em></span>Dieser Satz ist <b><u>rot</u></b>.</p>
-<p style="color:#0050c8"><span class="tag"><em>🎨</em></span>Dieser Satz ist <b><u>blau</u></b>.</p>
-<p><span class="hl"><span class="tag"><em>✎</em></span>Dieser Satz ist <b><u>gelb hinterlegt</u></b>.</span></p>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Farbe</h2>
+<p style="color:#d00000"><span class="no">9</span><span class="tag"><em><img src="ic/pal.png" alt=""></em></span>Dieser Satz ist <b><u>rot</u></b>.</p>
+<p style="color:#0050c8"><span class="tag"><em><img src="ic/pal.png" alt=""></em></span>Dieser Satz ist <b><u>blau</u></b>.</p>
+<p><span class="hl"><span class="tag"><em><img src="ic/mark.png" alt=""></em></span>Dieser Satz ist <b><u>gelb hinterlegt</u></b>.</span></p>
 <p class="note info">(Info, nicht abschreiben: Achtung, Tag- und Nachtmodus! Manche Farben können schwierig zu lesen sein, zum Beispiel Schwarz und Weiß im Nachtmodus. Prüfe im Tag- und im Nachtmodus, ob du es noch lesen kannst.)</p></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Link</h2>
-<p><span class="no">10</span><span class="tag"><em>🔗</em></span>Dies ist ein <b><u>Link</u></b>: <a href="https://hvhschule.de">hvhschule.de</a></p>
-<p><span class="tag"><em>🔗</em></span><a href="https://hvhschule.de">Dies ist ein Link in Blau.</a></p></div>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Link</h2>
+<p><span class="no">10</span><span class="tag"><em><img src="ic/link.png" alt=""></em></span>Dies ist ein <b><u>Link</u></b>: <a href="https://hvhschule.de">hvhschule.de</a></p>
+<p><span class="tag"><em><img src="ic/link.png" alt=""></em></span><a href="https://hvhschule.de">Dies ist ein Link in Blau.</a></p></div>
 
-<div class="nobreak"><h2><span class="tag"><em>T</em></span>Bild</h2>
-<p><span class="no">11</span><span class="tag"><em>🖼</em></span>Hier kannst du ein <b><u>Bild</u></b> einfügen (zum Beispiel aus dem Internet).</p>
+<div class="nobreak"><h2><span class="tag"><em><img src="ic/T.png" alt=""></em></span>Bild</h2>
+<p><span class="no">11</span><span class="tag"><em><img src="ic/img.png" alt=""></em></span>Hier kannst du ein <b><u>Bild</u></b> einfügen (zum Beispiel aus dem Internet).</p>
 <p><img src="data:image/png;base64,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" alt="Bus" width="260" height="130"></p></div>
 </div></div>
 <script>
