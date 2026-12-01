@@ -12,74 +12,69 @@ button{font:inherit;font-weight:700;border:2px solid #000;border-radius:8px;back
 .aufgabe ol{margin:4px 0;padding-left:22px}
 .leiste{width:100%;display:block;border:2px solid #000;border-radius:6px;margin:6px 0 2px}
 .small{font-size:13px}
-.wrap{position:relative;padding-left:70px;margin-top:10px}
+.wrap{position:relative;padding-left:84px;margin-top:10px}
 #vorlage{border:2.5px solid #000;border-radius:10px;padding:10px 18px 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4;color:#000}
 #vorlage h1{font-size:30px;margin:0 0 6px}#vorlage a{color:#0050c8;text-decoration:underline}
 #vorlage h1,#vorlage h2,#vorlage p{position:relative}#vorlage h2{font-size:21px;margin:16px 0 4px}
 #vorlage p{margin:0 0 5px}
 #vorlage table{border-collapse:collapse;margin:4px 0 6px}
 #vorlage th,#vorlage td{border:1.5px solid #000;padding:3px 14px;text-align:left}
-.tag{position:absolute;left:-66px;top:-2px;width:34px;height:34px;border:2.5px solid #000;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:700 17px "Shantell Sans",sans-serif;user-select:none;-webkit-user-select:none}
+.tag{position:absolute;left:-76px;top:0;min-width:50px;height:24px;border:1.5px solid #000;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;gap:2px;font:400 13px Arial,sans-serif;user-select:none;-webkit-user-select:none;padding:0 3px}.tag em{font-style:normal;white-space:nowrap}.tag sup{font-size:8px;font-weight:700;align-self:flex-start;margin-top:1px}
 .note{border:1.5px dashed #000;border-radius:6px;padding:3px 9px;margin:6px 0;font-size:13px;font-family:"Shantell Sans",sans-serif}
 .hl{background:#ffff66}
 .nobreak{break-inside:avoid}
 .hinweis{font-size:13px;margin-top:10px}
-@media print{.noprint{display:none}body{padding:0;max-width:none;font-size:11pt}#vorlage{font-size:10.5pt}#vorlage h1{font-size:22pt}#vorlage h2{font-size:14pt;margin:9px 0 3px}.tag{width:9mm;height:9mm;left:-17mm;font-size:12pt}.tag[style]{left:-23mm!important}.wrap{padding-left:20mm;margin-top:3mm}h1.t{font-size:19pt}.aufgabe{margin:2mm 0;padding:2mm 4mm}#vorlage p{margin:0 0 1.5mm}}
+@media print{.noprint{display:none}body{padding:0;max-width:none;font-size:11pt}#vorlage{font-size:10.5pt}#vorlage h1{font-size:22pt}#vorlage h2{font-size:14pt;margin:9px 0 3px}.tag{left:-20mm;min-width:13mm;height:6.5mm;font-size:9pt}.tag[style]{left:-29.5mm!important}.wrap{padding-left:23mm;margin-top:3mm}h1.t{font-size:19pt}.aufgabe{margin:2mm 0;padding:2mm 4mm}#vorlage p{margin:0 0 1.5mm}}
 </style></head><body>
-<div class="top"><h1 class="t">Nachbauen: Ein Dokument in IServ</h1><button class="noprint" id="cp">📋 Vorlage kopieren (zum Einfügen in IServ)</button></div>
-<div class="aufgabe"><b>Aufgabe:</b> Baue das Dokument unten <b>so genau wie möglich</b> in IServ nach. Die Nummern zeigen, welchen Knopf du brauchst.
-<ol><li>IServ → <b>E-Mail</b> → <b>Verfassen</b>. Stelle auf <b>Formatiert</b> um.</li>
-<li>Baue das Dokument von oben nach unten nach. Du musst nichts senden.</li>
-<li>Fertig? Zeige es deiner Lehrkraft.</li></ol>
-<img class="leiste" src="leiste_pins.png" alt="Werkzeugleiste mit Nummern">
-<div class="small">Die Leiste im Mail-Programm. Die Nummern gehören zu den Abschnitten unten. Knopf 6 (Tabelle) versteckt sich hinter den <b>drei Punkten ⋮</b>.</div></div>
+<div class="top"><h1 class="t">Nachbauen: Schreibe diese E-Mail</h1><button class="noprint" id="cp">📋 Vorlage kopieren (zum Einfügen in IServ)</button></div>
+<div class="aufgabe"><b>Aufgabe:</b> Schreibe in IServ (E-Mail → Verfassen, Modus <b>Formatiert</b>) eine E-Mail, die <b>genau so aussieht</b> wie die Vorlage unten. Die Symbole am Rand zeigen dir den passenden Knopf.</div>
 
 <div class="wrap"><div id="vorlage">
-<div class="nobreak"><h1><span class="tag">1</span>Textformatierung: Das kann der Editor</h1>
+<div class="nobreak"><h1><span class="tag"><em>T</em><sup>1</sup></span>Textformatierung: Das kann der Editor</h1>
 <p>Dies ist die Hauptüberschrift. Sie ist die größte Überschrift und steht ganz oben.</p></div>
 
-<div class="nobreak"><h2><span class="tag">1</span>Wörter hervorheben</h2>
+<div class="nobreak"><h2><span class="tag"><em>T</em><sup>1</sup></span>Wörter hervorheben</h2>
 <p>Dies ist eine Zwischenüberschrift. Sie ist kleiner als die Hauptüberschrift.</p>
-<p><span class="tag">2</span>Dieses Wort ist <b>fett</b>.</p>
+<p><span class="tag"><em><b>B</b> <i>I</i> <s>S</s></em><sup>2</sup></span>Dieses Wort ist <b>fett</b>.</p>
 <p>Dieses Wort ist <i>kursiv</i>.</p>
 <p>Dieses Wort ist <s>durchgestrichen</s>.</p></div>
 
-<div class="nobreak"><h2><span class="tag">3</span>Ausrichtung und Einrückung</h2>
+<div class="nobreak"><h2><span class="tag"><em>☰</em><sup>3</sup></span>Ausrichtung und Einrückung</h2>
 <p style="text-align:left">Dieser Satz steht links.</p>
 <p style="text-align:center">Dieser Satz steht in der Mitte.</p>
 <p style="text-align:right">Dieser Satz steht rechts.</p>
 <p style="text-align:justify">Dieser Satz steht im Blocksatz. Dabei sind die Zeilen links und rechts bündig, darum muss der Satz etwas länger sein.</p>
-<p style="margin-left:36px"><span class="tag" style="left:-82px;top:-14px">4</span>Dieser Absatz ist eingerückt.</p></div>
+<p style="margin-left:36px"><span class="tag" style="left:-112px"><em>⇥</em><sup>4</sup></span>Dieser Absatz ist eingerückt.</p></div>
 
-<div class="nobreak"><h2><span class="tag">5</span>Aufzählungen</h2>
+<div class="nobreak"><h2><span class="tag"><em>• 1.</em><sup>5</sup></span>Aufzählungen</h2>
 <p>Eine Aufzählung mit Punkten (die Reihenfolge ist egal):</p>
 <ul><li>Brot</li><li>Obst</li><li>Wasser</li></ul>
 <p>Eine nummerierte Liste (die Reihenfolge ist wichtig):</p>
 <ol><li>Aufstehen</li><li>Frühstücken</li><li>Zur Schule gehen</li></ol></div>
 
-<div class="nobreak"><h2><span class="tag">6</span>Tabelle</h2>
+<div class="nobreak"><h2><span class="tag"><em>▦</em><sup>6</sup></span>Tabelle</h2>
 <p>Dies ist eine Tabelle mit zwei Spalten und vier Zeilen. Die erste Zeile ist fett.</p>
 <table><tr><th>Tag</th><th>Fach</th></tr><tr><td>Montag</td><td>Mathe</td></tr><tr><td>Dienstag</td><td>ITG</td></tr><tr><td>Mittwoch</td><td>Sport</td></tr></table></div>
 
-<div class="nobreak"><h2><span class="tag">7</span>Größe und Schriftart</h2>
+<div class="nobreak"><h2><span class="tag"><em>Aa</em><sup>7</sup></span>Größe und Schriftart</h2>
 <p style="font-size:24px">Dies ist ein Text in Größe 24.</p>
 <p style="font-size:10px">Dies ist ein Text in Größe 10.</p>
 <p style="font-family:'Courier New',Courier,monospace">Dieser Satz hat eine andere Schriftart.</p></div>
 
-<div class="nobreak"><h2><span class="tag">8</span>Farbe</h2>
+<div class="nobreak"><h2><span class="tag"><em>🎨</em><sup>8</sup></span>Farbe</h2>
 <p style="color:#d00000">Dieser Satz ist rot.</p>
 <p style="color:#0050c8">Dieser Satz ist blau.</p>
 <p><span class="hl">Dieser Satz ist gelb hinterlegt.</span></p>
 <p class="note">Achtung, Tag- und Nachtmodus: Schwarz und Weiß können im Nachtmodus unlesbar werden. Nimm Rot, Blau oder Gelb. (Dieser Hinweis wird nicht nachgebaut.)</p></div>
 
-<div class="nobreak"><h2><span class="tag">9</span>Link</h2>
-<p>Dies ist ein Link: <a href="https://www.berlin.de">Berlin.de</a></p></div>
+<div class="nobreak"><h2><span class="tag"><em>🔗</em><sup>9</sup></span>Link</h2>
+<p>Dies ist ein Link: <a href="https://hvhschule.de">hvhschule.de</a></p></div>
 
-<div class="nobreak"><h2><span class="tag">10</span>Bild</h2>
+<div class="nobreak"><h2><span class="tag"><em>🖼</em><sup>10</sup></span>Bild</h2>
 <p>Hier fügst du ein Bild ein. Du kannst irgendein Bild nehmen.</p>
 <p><img src="data:image/png;base64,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" alt="Bus" width="260" height="130" style="border:1px solid #000"></p></div>
 </div></div>
-<p class="hinweis">Nicht nachbauen: die Nummern am Rand. Sie zeigen nur den Knopf auf der Leiste.</p>
+
 <script>
 document.getElementById('cp').onclick=async()=>{
  const c=document.getElementById('vorlage').cloneNode(true);c.querySelectorAll('.tag,.note').forEach(e=>e.remove());c.removeAttribute('id');c.style.cssText='';
