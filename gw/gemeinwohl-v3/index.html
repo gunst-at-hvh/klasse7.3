@@ -29,6 +29,9 @@ button.blue{background:#a5d8ff}
 button.red{background:#ffc9c9}
 button.gold{background:#ffe066}
 button.chip{padding:5px 12px;box-shadow:2px 2px 0 var(--ink);font-size:.98rem}
+#pauseBan{position:fixed;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;background:#fff3bf;border:3px solid var(--ink);border-radius:18px 6px 20px 6px;box-shadow:4px 4px 0 var(--ink);font-family:"Gochi Hand",cursive;text-align:center;white-space:nowrap}
+#pauseBan.big{bottom:28px;font-size:3rem;padding:4px 36px;opacity:.95;line-height:1.1}#pauseBan.big small{display:block;font-family:inherit;font-size:1.3rem;margin-bottom:4px}
+#pauseBan.ph{top:6px;font-size:1.25rem;padding:3px 14px}#pauseBan.ph small{font-size:.95rem}
 button.chip.on{background:#ffe066}
 .muted{color:var(--muted)}
 /* Startseite */
@@ -513,6 +516,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
     <span id="hLamp" style="font-size:.95rem">⚪ …</span>
     <button class="chip" id="hBoardBtn">🏅</button>
     <button class="chip" id="hLogBtn">📜 Verlauf</button>
+    <button class="chip hidden" id="hPauseBtn" title="Spiel anhalten – alle Uhren stehen, Handys können weiter tippen">☕ Pause</button>
     <button class="chip hidden" id="hPaceBtn" title="Timer: aus → Gemeinschaftszeit → Autotimer">⏸ Timer aus</button>
     <button class="chip" id="hSndBtn">🔊</button>
     <button class="chip" id="hFsBtn">⛶ Vollbild</button>
@@ -623,7 +627,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
   <div class="tabs hidden" id="pTabs">
     <button data-tab="me" class="on">💰 Ich</button><button data-tab="rules">§ Regeln</button><button data-tab="log">📜 Verlauf</button><button data-tab="stand">🏢 Stand</button>
   </div>
-  <div class="hostbar hidden" id="pHostBar"><span>👑 Host</span><button class="gold" id="pHSkip">⏩ Weiter</button><button id="pHPace">⏸ aus</button><button id="pHEnd">🏁</button></div>
+  <div class="hostbar hidden" id="pHostBar"><span>👑 Host</span><button class="gold" id="pHSkip">⏩ Weiter</button><button id="pHPause">☕ Pause</button><button id="pHPace">⏸ aus</button><button id="pHEnd">🏁</button></div>
 </section>
 
 <div id="crownPop" class="hidden"><span class="c">👑</span><span id="crownNames"></span></div>
@@ -667,7 +671,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-02a';
+const APP_VERSION = 'v3-2026-12-02b';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -1094,27 +1098,48 @@ const H = {
   time:30, bots:0, goalMul:25, maxRounds:8, transp:'0', ruleEvery:1, factor:'2', fx:2, prog:'0', need:.5, pace:'host', autoMul:1, guide:'1', gi:0, next:null, phaseAt:0, ready:new Set(), goAt:0,
   room:false, late:'1', creatorPid:null, lobbySig:'', floodInfo:'0', fi:0, swap:null,
   round:0, goal:0, startTotal:0, rules:[], hist:[], cur:null, prop:null, votes:{}, verdict:null, outcome:null,
-  timer:null, stepT:null, endsAt:0, evId:0, ev:[]
+  timer:null, stepT:null, tq:{}, paused:false, pauseAt:0, endsAt:0, evId:0, ev:[]
 };
 const hs = f => { if (!H.room) f(); };
 function hBroadcast(msg){ H.players.forEach(p => { if (p.conn && p.conn.open) try { p.conn.send(msg); } catch(e){} }); }
 function hSend(p, msg){ if (p.conn && p.conn.open) try { p.conn.send(msg); } catch(e){} }
-function hAt(ms, fn){ clearTimeout(H.stepT); H.stepT = setTimeout(fn, ms); }
+function hAt(ms, fn){ hT('stepT', ms, fn); }
+/* ☕ Pause: beide Spiel-Uhren (H.timer = Einzahlen/Vorschlag/Abstimmung, H.stepT = Weiter-Takt) laufen über hT/hClr,
+   damit der Spielleiter (Beamer oder Ersteller-Handy) alles anhalten kann. Handys können in der Pause weiter tippen. */
+function hT(k, ms, fn){ clearTimeout(H[k]); H[k] = null; const q = H.tq[k] = {fn, left: ms};
+  if (!H.paused) hTRun(k, q); }
+function hTRun(k, q){ q.at = Date.now() + q.left; H[k] = setTimeout(() => { if (H.tq[k] === q) H.tq[k] = null; q.fn(); }, q.left); }
+function hClr(k){ clearTimeout(H[k]); H[k] = null; H.tq[k] = null; }
+const hNow = () => H.paused ? H.pauseAt : Date.now();   // Anzeigen frieren in der Pause ein
+function hPause(){
+  if (H.paused || ['lobby','end'].includes(H.phase)) return;
+  H.paused = true; H.pauseAt = Date.now();
+  ['timer','stepT'].forEach(k => { const q = H.tq[k]; if (q){ clearTimeout(H[k]); H[k] = null; q.left = Math.max(0, q.at - H.pauseAt); } });
+  hEv('☕ Pause – die Uhr steht', 'blue'); hPush();
+}
+function hResume(){
+  if (!H.paused) return;
+  const d = Date.now() - H.pauseAt; H.paused = false;
+  if (H.endsAt) H.endsAt += d; if (H.goAt) H.goAt += d; H.phaseAt += d;
+  ['timer','stepT'].forEach(k => { const q = H.tq[k]; if (q) hTRun(k, q); });
+  hEv('▶ Weiter geht\'s', 'blue'); hPush();
+}
+const hTogglePause = () => { ac(); H.paused ? hResume() : hPause(); };
 /* Nächster Schritt einer Aufdeck-Phase: Standard = erst, wenn der Host auf „Weiter“ klickt; sonst automatisch (mit Pause) */
 function hStep(ms, fn){
-  clearTimeout(H.stepT); H.next = fn; H.phaseAt = Date.now(); H.ready = new Set(); H.goAt = 0; H.stepMs = ms;
-  if (H.pace === 'auto'){ const t = ms * (+H.autoMul || 1); H.goAt = Date.now() + t; H.stepT = setTimeout(hGoNext, t); }
+  hClr('stepT'); H.next = fn; H.phaseAt = Date.now(); H.ready = new Set(); H.goAt = 0; H.stepMs = ms;
+  if (H.pace === 'auto'){ const t = ms * (+H.autoMul || 1); H.goAt = Date.now() + t; hT('stepT', t, hGoNext); }
 }
 /* Timer-Modus während des Spiels umschalten: aus → Gemeinschaftszeit → Autotimer */
 const PACE_LABEL = {host:'⏸ Timer aus', vote:'🙋 Gemeinschaftszeit', auto:'⏱️ Autotimer'};
 function hSetPace(mode){
   H.pace = mode; syncChips();
-  if (H.next){ clearTimeout(H.stepT); H.goAt = 0;
-    if (mode === 'auto'){ const t = Math.max(3000, (H.stepMs || 6000) * (+H.autoMul || 1) - (Date.now() - H.phaseAt)); H.goAt = Date.now() + t; H.stepT = setTimeout(hGoNext, t); }
-    else if (mode === 'vote' && H.ready.size >= hNeedReady()){ H.goAt = Date.now() + 3000; H.stepT = setTimeout(hGoNext, 3000); } }
+  if (H.next){ hClr('stepT'); H.goAt = 0;
+    if (mode === 'auto'){ const t = Math.max(3000, (H.stepMs || 6000) * (+H.autoMul || 1) - (Date.now() - H.phaseAt)); H.goAt = Date.now() + t; hT('stepT', t, hGoNext); }
+    else if (mode === 'vote' && H.ready.size >= hNeedReady()){ H.goAt = Date.now() + 3000; hT('stepT', 3000, hGoNext); } }
   if (H.phase === 'pay'){
-    if (mode === 'host'){ clearTimeout(H.timer); H.endsAt = 0; }
-    else if (!H.endsAt && H.time){ H.endsAt = Date.now() + H.time * 1000; clearTimeout(H.timer); H.timer = setTimeout(hPayTimeout, H.time * 1000); }
+    if (mode === 'host'){ hClr('timer'); H.endsAt = 0; }
+    else if (!H.endsAt && H.time){ H.endsAt = Date.now() + H.time * 1000; hT('timer', H.time * 1000, hPayTimeout); }
   }
   toast(PACE_LABEL[mode], 'blue', 1400); hPush();
 }
@@ -1126,10 +1151,10 @@ function hReady(p){
   if (H.phase === 'guide' && H.room){ H.ready.add(p.pid); if (hHumans().every(q => H.ready.has(q.pid))) return hGuideSkip(); hPush(); return; }
   if (!H.next || !H.ready || H.ready.has(p.pid)) return;
   H.ready.add(p.pid); hs(sTick);
-  if (H.pace === 'vote' && !H.goAt && H.ready.size >= hNeedReady()){ H.goAt = Date.now() + 3000; clearTimeout(H.stepT); H.stepT = setTimeout(hGoNext, 3000); }
+  if (H.pace === 'vote' && !H.goAt && H.ready.size >= hNeedReady()){ H.goAt = Date.now() + 3000; hT('stepT', 3000, hGoNext); }
   hPush();
 }
-function hGoNext(){ const f = H.next; if (!f) return; H.next = null; H.goAt = 0; H.ready = new Set(); clearTimeout(H.stepT); f(); }
+function hGoNext(){ const f = H.next; if (!f) return; H.next = null; H.goAt = 0; H.ready = new Set(); hClr('stepT'); f(); }
 const has = id => H.rules.some(r => r.id === id);
 const inGame = () => [...H.players.values()].filter(p => p.inGame);
 const total = () => inGame().reduce((s, p) => s + p.money, 0);
@@ -1146,7 +1171,7 @@ function startHost(){
   $('hStart').onclick = () => { ac(); hStartGame(); };
   $('hSkipBtn').onclick = hSkip;
   $('hLogBtn').onclick = () => { if (H.phase !== 'lobby') showLog(hView(null)); };
-  $('hPaceBtn').onclick = hCyclePace;
+  $('hPaceBtn').onclick = hCyclePace; $('hPauseBtn').onclick = hTogglePause;
   $('hGuideBtn').onclick = guideOverlay;
   $('hSndBtn').onclick = () => { SND.on = !SND.on; $('hSndBtn').textContent = SND.on ? '🔊' : '🔇'; };
   $('hBoardBtn').onclick = () => { if (!has('konto') && H.phase !== 'end') { toast('Kontostände sind geheim – erst mit 💰 Kontostand-Transparenz', 'yellow'); return; }
@@ -1327,7 +1352,7 @@ function hStartGame(){
   H.startTotal = total(); H.goal = H.goalMul * H.startTotal;
   H.fx = +H.factor || 2; H.need = needRate();
   H.rules = H.transp === '1' ? [{id:'konto', round:0, yes:'Start', no:''}] : [];
-  H.round = 0; H.hist = []; H.outcome = null; H.ev = []; H.swap = null; H.fi = 0;
+  H.round = 0; H.hist = []; H.outcome = null; H.ev = []; H.swap = null; H.fi = 0; H.paused = false; H.tq = {};
   show('hLobby', false); show('hGame');
   if (H.guide === '1' && H.room){ H.phase = 'guide'; H.gi = 0; H.next = null; H.ready = new Set(); hPush(); }   // ohne Beamer: jede/r blättert selbst
   else if (H.guide === '1'){ H.phase = 'guide'; H.gi = 0; hStep(9000, hGuideNext); hPush(); }
@@ -1335,15 +1360,15 @@ function hStartGame(){
 }
 function hGuideNext(){ H.gi++; if (H.gi >= GUIDE.length) return hGuideSkip(); hStep(GUIDE[H.gi].ms || 9000, hGuideNext); hPush(); }
 function hGuidePrev(){ if (H.phase !== 'guide' || !H.gi) return; H.gi--; hStep(9000, hGuideNext); hPush(); }
-function hGuideSkip(){ if (H.phase !== 'guide') return; clearTimeout(H.stepT); H.next = null; hNextRound(); }
+function hGuideSkip(){ if (H.phase !== 'guide') return; hClr('stepT'); H.next = null; hNextRound(); }
 function hNextRound(){
-  clearTimeout(H.timer); clearTimeout(H.stepT);
+  hClr('timer'); hClr('stepT');
   H.players.forEach(p => { if (!p.inGame && (p.online || p.bot)) p.inGame = true; p.pay = null; p.locked = false; });
   H.round++; H.cur = null; H.prop = null; H.verdict = null; H.votes = {}; H.next = null; H.phaseAt = Date.now();
   H.players.forEach(p => { p.draft = null; });
   const timed = H.time && H.pace !== 'host';   // ⏸ Timer aus → beim Einzahlen kein Countdown
   H.phase = 'pay'; H.endsAt = timed ? Date.now() + H.time*1000 : 0;
-  if (timed) H.timer = setTimeout(hPayTimeout, H.time*1000);
+  if (timed) hT('timer', H.time*1000, hPayTimeout);
   hTick(); hPush(); hBotsPay();
 }
 function hCheckPaid(){ if (inGame().filter(p => p.online || p.bot).every(p => p.locked)) hAt(800, hShowdown); }
@@ -1397,7 +1422,7 @@ function hCompute(){
   return c;
 }
 function hShowdown(){
-  clearTimeout(H.timer); H.endsAt = 0;
+  hClr('timer'); H.endsAt = 0;
   H.cur = hCompute(); H.phase = 'showdown';
   hStep(8500, hDouble); hPush();
 }
@@ -1436,14 +1461,14 @@ function hOptions(){
 function hPropose(){
   const p = H.players.get(H.cur.proposer);
   H.phase = 'propose'; H.prop = {pid:p.pid, kind:null, rule:null}; H.next = null; H.phaseAt = Date.now();
-  H.endsAt = Date.now() + 30000; clearTimeout(H.timer); H.timer = setTimeout(() => hChoose('pass'), 30000);
+  H.endsAt = Date.now() + 30000; hT('timer', 30000, () => hChoose('pass'));
   hEv(`👑 ${p.avatar} ${p.name} hat am meisten eingezahlt und darf eine Regel vorschlagen!`, 'gold');
   hPush();
   if (p.bot) setTimeout(() => { if (H.phase === 'propose' && H.prop.pid === p.pid){ const [k, r, q] = botPropose(p); hChoose(k, r, q); } }, 2500 + Math.random()*2000);
 }
 function hChoose(kind, rule, pct){
   if (H.phase !== 'propose') return;
-  clearTimeout(H.timer); H.endsAt = 0;
+  hClr('timer'); H.endsAt = 0;
   const o = hOptions(), q = Math.round(+pct / MIN_STEP) * MIN_STEP;
   const PR = PCT_RULES[rule], okMin = !PR || (q >= PR.lo && q <= PR.max && (kind !== 'raise' || q > o.minPct));
   if (okMin && (kind === 'add' && o.add.includes(rule) || kind === 'remove' && o.remove.includes(rule) || kind === 'raise' && rule === 'mindest' && o.raise)){
@@ -1455,14 +1480,14 @@ function hChoose(kind, rule, pct){
 }
 function hVote(){
   H.phase = 'vote'; H.votes = {}; H.phaseAt = Date.now();
-  H.endsAt = Date.now() + 25000; H.timer = setTimeout(hVerdict, 25000);
+  H.endsAt = Date.now() + 25000; hT('timer', 25000, hVerdict);
   hPush();
   inGame().filter(p => p.bot).forEach(p => setTimeout(() => { if (H.phase === 'vote' && !(p.pid in H.votes)){ H.votes[p.pid] = botLikes(p, H.prop.kind, H.prop.rule); hPush(); hCheckVotes(); } }, 1200 + Math.random()*3500));
 }
 function hCheckVotes(){ if (inGame().filter(p => p.online || p.bot).every(p => p.pid in H.votes)) hAt(700, hVerdict); }
 function hVerdict(){
   if (H.phase !== 'vote') return;
-  clearTimeout(H.timer); H.endsAt = 0;
+  hClr('timer'); H.endsAt = 0;
   const v = Object.values(H.votes), yes = v.filter(x => x).length, no = v.length - yes, acc = yes > no;
   H.verdict = {yes, no, acc};
   if (acc){
@@ -1475,7 +1500,7 @@ function hVerdict(){
 /* 🌊 Flut: Schritt für Schritt erklärt (wie die Anleitung) – dann Umkehr-Wertung: untere Hälfte rutscht nach oben, obere nach unten */
 const FLOOD_MS = [9000, 11000, 12000, 10000];
 function hFlood(){
-  clearTimeout(H.timer); clearTimeout(H.stepT); H.endsAt = 0;
+  hClr('timer'); hClr('stepT'); H.endsAt = 0;
   H.outcome = 'flood'; H.swap = hSwap(); H.phase = 'flood'; H.fi = 0;
   hStep(FLOOD_MS[0], hFloodNext); hPush();
 }
@@ -1492,7 +1517,8 @@ function hSwap(){
   return {old: list.map(p => p.pid), order: order.map(p => p.pid), grp, oldPlace: place(list, p => p.money), newPlace: place(order, p => grp[p.pid] + p.money)};
 }
 function hEnd(outcome){
-  clearTimeout(H.timer); clearTimeout(H.stepT); H.next = null;
+  H.paused = false;
+  hClr('timer'); hClr('stepT'); H.next = null;
   H.phase = 'end'; H.outcome = outcome;
   const list = hRanking();
   hPush();
@@ -1514,8 +1540,8 @@ function hRanking(){
   return list;
 }
 function hNewGame(){
-  clearTimeout(H.timer); clearTimeout(H.stepT);
-  H.phase = 'lobby'; H.round = 0; H.hist = []; H.rules = []; H.cur = null; H.outcome = null; H.lobbySig = ''; H.next = null; H.swap = null; H.fi = 0;
+  hClr('timer'); hClr('stepT');
+  H.phase = 'lobby'; H.round = 0; H.hist = []; H.rules = []; H.cur = null; H.outcome = null; H.lobbySig = ''; H.next = null; H.swap = null; H.fi = 0; H.paused = false; hClr('timer'); hClr('stepT');
   H.players.forEach(p => { p.money = 100; p.contrib = 0; p.last = null; p.pay = null; p.locked = false; });
   H.players.forEach(p => hSend(p, {t:'welcome', v:APP_VERSION, name:p.name, avatar:p.avatar, color:p.color, score:100, room:H.room, creator: p.pid === H.creatorPid}));
   hBroadcast({t:'wait', lobby:true, text:`Warte, bis ${hCreatorName()} das Spiel startet …`});
@@ -1523,6 +1549,7 @@ function hNewGame(){
 }
 function hSkip(){
   ac();
+  if (H.paused){ hResume(); if (!H.next) return; }   // ⏩ in der Pause: erst fortsetzen (Abstimmung läuft dann weiter)
   if (Date.now() - H.phaseAt < 900) return;   // Doppelklick überspringt nicht zwei Phasen
   if (H.next) hGoNext();
   else if (H.phase === 'pay') hPayTimeout();
@@ -1540,7 +1567,7 @@ function hTick(){
   clearInterval(H.tickI);
   H.tickI = setInterval(() => {
     const on = !!H.endsAt && ['pay','propose','vote'].includes(H.phase);
-    if (!H.room){ show('hTimer', on); if (on){ const s = Math.max(0, Math.ceil((H.endsAt - Date.now())/1000)); $('hTimer').textContent = `0:${String(s).padStart(2,'0')}`; } }
+    if (!H.room){ show('hTimer', on); if (on){ const s = Math.max(0, Math.ceil((H.endsAt - hNow())/1000)); $('hTimer').textContent = `0:${String(s).padStart(2,'0')}`; } }
   }, 250);
 }
 
@@ -1554,7 +1581,7 @@ function hView(p){
     money: konto || end ? q.money : null, locked:q.locked, voted: q.pid in H.votes,
     last: (einz || end) && afterPay && q.last ? q.last : null, contrib: end ? q.contrib : null, place: end ? q.place : null, oldPlace: end ? q.oldPlace : null,
     got: c && ['double','payout','build'].includes(H.phase) ? (c.got[q.pid] || 0) : null, ready: !!(H.ready && H.ready.has(q.pid))}));
-  const v = {t:'state', phase:H.phase, round:H.round, maxRounds:H.maxRounds, ends: H.endsAt ? Math.max(0, H.endsAt - Date.now()) : 0,
+  const v = {t:'state', phase:H.phase, round:H.round, maxRounds:H.maxRounds, ends: H.endsAt ? Math.max(0, H.endsAt - hNow()) : 0, paused: H.paused,
     total: shownT, goal:H.goal, startTotal:H.startTotal, stage: stageOf(shownT), prog: prog === Infinity ? -1 : prog, waitHost: H.pace === 'host' && !!H.next,
     lastRate: H.hist.length ? H.hist[H.hist.length - 1].rate : null,
     rules: H.rules.map((r, i) => ({id:r.id, no:4 + i, round:r.round, yes:r.yes, no2:r.no, pct:r.pct})), opts: hOptions(),
@@ -1565,7 +1592,7 @@ function hView(p){
       return {fi: H.phase === 'flood' ? H.fi : 9, built: buildFrac(total(), H.startTotal, H.goal), total: total(), goal: H.goal,
         rows: S.old.map(pid => { const q = H.players.get(pid); return q ? {pid, avatar:q.avatar, name:q.name, color:q.color, money:q.money, op:S.oldPlace[pid], np:S.newPlace[pid], g:S.grp[pid], oi:oi[pid], ni:ni[pid]} : null; }).filter(Boolean)}; })() : null,
     gi: H.phase === 'guide' ? H.gi : null, gLocal: H.phase === 'guide' && H.room, gReady: H.phase === 'guide' && H.room ? H.ready.size + '/' + hHumans().length : '',
-    next: H.next ? {mode:H.pace, ready: H.ready ? H.ready.size : 0, need: hNeedReady(), go: H.goAt ? Math.max(0, H.goAt - Date.now()) : 0} : null,
+    next: H.next ? {mode:H.pace, ready: H.ready ? H.ready.size : 0, need: hNeedReady(), go: H.goAt && !H.paused ? Math.max(0, H.goAt - Date.now()) : 0} : null,
     /* Verlauf: Topf und Ø immer; wer was gezahlt hat nur für Runden mit 👁️ Einzahlungs-Transparenz */
     log: H.hist.map(h => { const ids = Object.keys(h.a), open = h.rules.includes('einzahl') || end;
       return {round:h.round, pot:h.pot, avg: Math.round(h.pot / Math.max(1, ids.length)), open, a: open ? h.a : null, share:h.share, avgBal:h.avgBal, rate:h.rate,
@@ -1767,6 +1794,8 @@ function hRender(){
   $('hPhase').textContent = PH_NAME[s.phase] + (s.phase === 'pay' && !s.konto ? ' – geheim!' : '');
   show('hStatus'); $('hStatus').textContent = statusLine(s);
   show('hSkipBtn', ['pay','propose','vote'].includes(s.phase));
+  show('hPauseBtn', s.phase !== 'end'); $('hPauseBtn').textContent = H.paused ? '▶ Weiter spielen' : '☕ Pause'; $('hPauseBtn').classList.toggle('gold', H.paused);
+  if (!H.room) pauseBan(H.paused && s.phase !== 'end', true);
   show('hPaceBtn', s.phase !== 'end'); $('hPaceBtn').textContent = PACE_LABEL[H.pace]; $('hPaceBtn').classList.toggle('on', H.pace !== 'host');
   const nb = $('hNext'); show('hNextBox', !!H.next);
   if (H.next){ nb.textContent = s.phase === 'build' && s.stage >= 11 ? 'Zum Ergebnis ▶' : s.phase === 'build' && s.round >= s.maxRounds ? '🌊 Weiter ▶' : 'Weiter ▶'; nb.disabled = Date.now() - H.phaseAt < 900;
@@ -2235,7 +2264,7 @@ function pOnMsg(m){
       d.innerHTML = '<span class="e"></span><span class="n"></span>'; d.querySelector('.e').textContent = x.avatar; d.querySelector('.n').textContent = x.name; l.appendChild(d); }); };
     fill('pWaitList'); if (C.isCreator) fill('rList');
   }
-  else if (m.t === 'state') pState(m);
+  else if (m.t === 'state'){ pState(m); pauseBan(!!m.paused && m.phase !== 'end', false); }
   else if (m.t === 'closed'){ C.gen++; try { C.peer && C.peer.destroy(); } catch(e){} pScreen('pJoin'); $('pJoinBtn').disabled = false; $('pJoinMsg').textContent = '🔒 Das Spiel läuft schon – Beitreten ist gerade gesperrt.'; }
 }
 /* Wieder einsteigen: „Warst du schon im Spiel? Tippe auf dich“ */
@@ -2247,6 +2276,13 @@ function showWho(m){
     ${m.canNew ? '<button class="go" id="whoNew" style="margin-top:12px;width:100%">Nein, ich bin neu ▶</button>' : '<div class="muted" style="margin-top:10px">Neu beitreten ist gerade gesperrt.</div>'}</div>`;
   d.querySelectorAll('.whob').forEach(b => b.onclick = () => { ac(); C.conn && C.conn.open && C.conn.send({t:'claim', pid:b.dataset.pid, self:C.pid, name:C.name, avatar:C.avatar}); d.innerHTML = '<div class="box sk">⏳ …</div>'; });
   const nb = d.querySelector('#whoNew'); if (nb) nb.onclick = () => { hideWho(); C.conn && C.conn.open && C.conn.send({t:'hello', pid:C.pid, name:C.name, avatar:C.avatar, v:APP_VERSION, fresh:true}); };
+}
+function pauseBan(on, beamer){
+  let b = document.getElementById('pauseBan');
+  if (!on){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement('div'); b.id = 'pauseBan'; document.body.appendChild(b); }
+  b.className = beamer ? 'big' : 'ph';
+  b.innerHTML = beamer ? '☕ Pause<small>Die Uhr steht – ihr könnt in Ruhe überlegen und schon tippen.</small>' : '☕ Pause <small>– die Uhr steht, du kannst schon tippen</small>';
 }
 function hideWho(){ const d = document.getElementById('whoOv'); if (d) d.remove(); }
 let pLastKey = '';
@@ -2509,7 +2545,7 @@ function startRoom(){
   };
   $('rStart').onclick = () => { ac(); if (H.phase === 'lobby') hStartGame(); };
   $('pHSkip').onclick = hSkip;
-  $('pHPace').onclick = hCyclePace;
+  $('pHPace').onclick = hCyclePace; $('pHPause').onclick = hTogglePause;
   $('pHEnd').onclick = () => { if (!['end','flood'].includes(H.phase) && confirm('Spiel jetzt beenden und alles aufdecken?')){ if (total() >= H.goal) hEnd('win'); else hFlood(); } };
 }
 function rHostUpdate(ps){
@@ -2525,10 +2561,11 @@ function rHostUpdate(ps){
   show('pHostBar', !['lobby','end'].includes(H.phase) && !(H.phase === 'guide'));
   $('pHSkip').classList.toggle('wait', !!H.next);
   $('pHPace').textContent = {host:'⏸ aus', vote:'🙋 Gem.', auto:'⏱️ Auto'}[H.pace];
+  $('pHPause').textContent = H.paused ? '▶' : '☕'; $('pHPause').classList.toggle('gold', H.paused);
   $('pHostBar').querySelector('span').textContent = H.next && H.pace === 'vote' ? `👑 🙋${H.ready.size}/${hNeedReady()}` : '👑 Host';
 }
 
-if (Q.get('debug')) window.__dbg = {C, H, hOnMsg, hFlood, hEnd, hPush};
+if (Q.get('debug')) window.__dbg = {C, H, hOnMsg, hFlood, hEnd, hPush, hPropose, hPause, hResume, hSkip};
 /* ================= Start ================= */
 if (typeof Peer === 'undefined'){ document.body.innerHTML = '<div style="padding:30px">Die Verbindungs-Bibliothek konnte nicht geladen werden.</div>'; return; }
 $('homeHost').onclick = startHost;

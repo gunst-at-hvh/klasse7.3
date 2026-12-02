@@ -88,4 +88,5 @@ Gemeinsames Projekt + Bedrohung mit Countdown – optisch könnten Projekt und C
   Anzeige: Zeile unter der Beamer-Rangliste (Namen nur mit 👁️ Einzahlungs-Transparenz) und am Handy in der Rechnung („− 🔁 … abgegeben“ / „+ 🔁 …“).
 - Wieder einsteigen von einem anderen Browser (Kind landet in Google-App/Kamera-App, Tab weg): Code + **gleicher Name** nochmal eingeben → automatisch zurück auf den alten Platz mit altem Geld. Anderer Name → Liste „👋 Warst du schon im Spiel? Tippe auf dich“ (offline Spieler), sonst „Nein, ich bin neu“. Spiel-Code steht oben in der Handy-Kopfzeile, Hinweis unter dem Beitreten.
   (Im selben Browser merkt sich das Handy die Spieler-ID wie bisher.)
+- v3b: **☕ Pause-Knopf** für den Spielleiter (Beamer oben in der Kopfzeile, ohne Beamer in der 👑-Leiste des Ersteller-Handys): Alle Uhren stehen (Einzahl-Countdown, 30 s Regelvorschlag, 25 s Abstimmung, Auto-/Gemeinschafts-Weiter), nichts geht automatisch weiter – auch nicht, wenn alle abgestimmt haben. Handys können in der Pause weiter tippen/abstimmen; Banner „☕ Pause“ am Beamer und auf allen Handys. „▶ Weiter spielen“ (oder ⏩ / Leertaste) setzt mit der Restzeit fort.
 
