@@ -77,3 +77,15 @@ Gemeinsames Projekt + Bedrohung mit Countdown – optisch könnten Projekt und C
 - v2n: Anleitung erklärt den Clou: Folie „🧮 Ein Beispiel“ (Ali setzt 100, Ben/Cem 50, Dana 0 → jede/r +100 → Dana hat am meisten 😈) und „… aber wenn alle 0 € setzen?“ (kein Haus, Flut, alle verlieren vs. alle 100 € → jede/r 200 €, Haus wächst – „Ihr seid aufeinander angewiesen“)
 - v2p: Großgruppen-Modus ab 13 Spielern (getestet mit 26 Bots + Handy, 720p/1080p ohne Scrollen): Torte mit allen Emojis+Namen im Doppelkreis, Münzen in alle Richtungen, „jede/r +X €“ groß in der Mitte; Handy-Sequenz mit Avatar-Raster; Einzahl-Phase als Chip-Wand; Rangliste verdichtet (oben, Ø, du, unten); Spielende-Tabelle zweispaltig; Bots-Knopf „26 🧪 Test“; Farben über 12 hinaus berechnet
 - v2q: Große Gruppen am Handy: langsamer Münzregen auf alle Spieler unten statt Münzen in alle Richtungen; Fix: Rechnung „… ÷ N = … €“ oben in der Handy-Sequenz war unsichtbar
+
+## v3 (`../gemeinwohl-v3/`, 02.12.2026) – Kopie von v2q mit kleinen Änderungen, v2 bleibt unverändert
+- 🌊 Flut → **Umkehr-Wertung** statt 🥈 Trostpreis: Rangliste nach Geld, obere Hälfte rutscht nach unten, untere nach oben → Sieger = Reichste/r der unteren Hälfte. Ungerade Zahl / Gleichstand über die Grenze: diese Mitte bleibt stehen.
+  Erklärung in 4 Bildern (Beamer + Handys synchron, „Weiter“/Timer wie sonst): ① „Die Flut ist da! Sorry Leute … ihr wart zu gierig!“ (Haus geflutet, x % gebaut) → ② „Jetzt gibt es eine andere Wertung“ (Liste nach Geld, obere Hälfte rot, untere grün) → ③ „Die Umkehr!“ (Zeilen fahren animiert, neue Plätze) → ④ Sieger mit 🏆; am Handy „Du: Platz 7 → Platz 2 ⬆️“. Danach normales Spielende mit Spalte „nach Geld“.
+  Lobby-Option „🌊 Umkehr-Wertung bei Flut“: 🤫 Überraschung (Anleitung sagt nur „andere Wertung … lasst euch überraschen“) oder 📖 vorher erklären.
+- Fix Regeltafel links (Beamer): ließ sich nicht wieder zuklappen (Klick auf die Kopfzeile lief bis zur Tafel durch und öffnete sie gleich wieder) und wurde bei jedem Update neu gebaut → jetzt fester Klick-Handler, Neubau nur bei Änderung.
+- 🏅 Ehrenpreis (Höchsteinzahler bekommt vorab 10 % vom Topf) **entfernt** – traf meist nur den, der eh am meisten Geld hat.
+  Neu: **🔁 Umverteilung** – wer den kleinsten *Anteil* seines Geldes eingezahlt hat (in %), gibt nach der Ausschüttung X % seines Geldes ab (X beim Vorschlag 5–50 % wählbar), gleich verteilt an alle (auch an sich selbst). Mehrere Gleiche → alle geben ab. Haben alle den gleichen Anteil gezahlt → keine Umverteilung.
+  Anzeige: Zeile unter der Beamer-Rangliste (Namen nur mit 👁️ Einzahlungs-Transparenz) und am Handy in der Rechnung („− 🔁 … abgegeben“ / „+ 🔁 …“).
+- Wieder einsteigen von einem anderen Browser (Kind landet in Google-App/Kamera-App, Tab weg): Code + **gleicher Name** nochmal eingeben → automatisch zurück auf den alten Platz mit altem Geld. Anderer Name → Liste „👋 Warst du schon im Spiel? Tippe auf dich“ (offline Spieler), sonst „Nein, ich bin neu“. Spiel-Code steht oben in der Handy-Kopfzeile, Hinweis unter dem Beitreten.
+  (Im selben Browser merkt sich das Handy die Spieler-ID wie bisher.)
+
