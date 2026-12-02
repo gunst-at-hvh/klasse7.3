@@ -115,7 +115,8 @@ details.more summary{cursor:pointer;font-family:"Gochi Hand",cursive;font-size:1
 table.res{width:100%;border-collapse:collapse;font-size:1.05rem}
 table.res td,table.res th{border-bottom:1.5px solid #ddd;padding:4px 6px;text-align:left}
 table.res th{color:var(--muted);font-weight:400}
-table.res .n{text-align:right}
+table.res .n{text-align:right;white-space:nowrap}
+table.res.ph{font-size:.95rem}table.res.ph td,table.res.ph th{padding:3px 3px}
 /* Spieler */
 #player{min-height:100dvh;display:flex;flex-direction:column}
 .ptop{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:2.5px solid var(--ink);background:#fff}
@@ -727,7 +728,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-03d';
+const APP_VERSION = 'v3-2026-12-03e';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -1993,8 +1994,8 @@ function renderCenter(el, s, o){
     const A = `<div class="box sk" style="margin:6px auto;max-width:900px">
       <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Ihr habt es geschafft – alle zusammen!<div style="font-size:.6em">🏠 Das Haus ist fertig.</div>' : '🌊 Die Flut kam – leider haben alle verloren 😢'}</div>
       ${prizeHtml(s)}</div>`;
-    const tb = list => `<table class="res${bigG ? ' sm' : ''}"><tr><th>Platz</th><th>Spieler</th><th class="n">Geld</th><th class="n">Ø&nbsp;%</th><th class="n">eingezahlt</th></tr>
-        ${list.map(p => `<tr${!win && ((s.prizes || {}).trost || []).includes(p.pid) ? ' style="background:#fff3bf"' : ''}><td>${p.place}.</td><td>${win ? '' : p.ag ? '😇 ' : '😈 '}${esc(p.avatar + ' ' + p.name)}${p.bot && !bigG ? ' 🤖' : ''}</td><td class="n">${eur(p.money)}</td><td class="n">${p.sh != null ? p.sh + '&nbsp;%' : ''}</td><td class="n">${eur(p.contrib)}</td></tr>`).join('')}</table>`;
+    const tb = list => `<table class="res${bigG ? ' sm' : ''}${o.phone ? ' ph' : ''}"><tr><th>${o.phone ? '' : 'Platz'}</th><th>Spieler</th><th class="n">Geld</th><th class="n">Ø&nbsp;%</th><th class="n">${o.phone ? 'gezahlt' : 'eingezahlt'}</th></tr>
+        ${list.map(p => `<tr${!win && ((s.prizes || {}).trost || []).includes(p.pid) ? ' style="background:#fff3bf"' : ''}><td>${p.place}.</td><td>${win ? '' : p.ag ? '😇 ' : '😈 '}${esc(p.avatar + ' ' + p.name)}${p.bot && !bigG && !o.phone ? ' 🤖' : ''}</td><td class="n">${eur(p.money)}</td><td class="n">${p.sh != null ? p.sh + '&nbsp;%' : ''}</td><td class="n">${eur(p.contrib)}</td></tr>`).join('')}</table>`;
     const B = `<div class="box sk" style="margin:${o.phone ? '10px' : '6px'} auto;max-width:900px;text-align:left"><div class="ti" style="font-size:1.6rem">🔍 Jetzt wird alles aufgedeckt</div>
       ${!bigG || o.phone ? tb(rank) : `<div class="tb2">${tb(rank.slice(0, Math.ceil(rank.length / 2)))}${tb(rank.slice(Math.ceil(rank.length / 2)))}</div>`}</div>`;
     const C = `<div class="box sk" style="margin:${o.phone ? '10px' : '6px'} auto;max-width:900px;text-align:left">
@@ -2481,7 +2482,7 @@ function pRender(fresh){
         const r = $('pPay').getBoundingClientRect(); for (let i = 0; i < Math.min(6, 1 + Math.round(C.amt / Math.max(1, me.money) * 5)); i++){ const f = document.createElement('div'); f.className = 'payfly'; f.textContent = '🪙';
           f.style.left = (r.left + r.width/2 - 18 + (i - 2.5) * 16) + 'px'; f.style.top = r.top + 'px'; f.style.animationDelay = (i * .07) + 's'; document.body.appendChild(f); setTimeout(() => f.remove(), 1400); } };
     } else {
-      el.innerHTML = head + `<div class="center2"><div style="font-size:4rem">🔒</div><div class="ti" style="font-size:1.8rem">Gesetzt: <span class="amt">${eur(me.pay)}</span></div>
+      el.innerHTML = head + `<div class="center2"><div style="font-size:4rem">🔒</div><div class="ti" style="font-size:1.8rem">Gesetzt: <span class="amt">${eur(me.pay)}</span></div>${payPct(me) != null ? `<div style="font-size:1.25rem">= <b>${payPct(me)} %</b> deines Geldes</div>` : ''}
         <div>Warte auf die anderen …</div><div class="minis">${s.players.map(p => `<span><span class="ae">${esc(p.avatar)}</span>${p.locked ? '✅' : '🤔'}</span>`).join('')}</div></div>`;
     }
   } else if ((s.phase === 'double' || s.phase === 'payout') && me.mine && C.seqDone !== s.round){
@@ -2500,7 +2501,7 @@ function pRender(fresh){
     const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + eur(Math.abs(v));
     el.innerHTML = head + `<div class="beats">
       <div class="beat gain ${bal >= 0 ? 'pos' : 'neg'}" style="${na}"><div class="lbl">💰 diese Runde dazugewonnen</div><div class="huge">${sg(bal)}</div>
-        <div class="calc">${m.excl ? '❌ 0 € bekommen' : eur(m.got) + ' bekommen'} − ${eur(m.a)} eingezahlt${m.pen ? ` − ⚖️ ${eur(m.pen)}` : ''}${m.abg ? ` − 🔁 ${eur(m.abg)} abgegeben` : ''}${m.abgIn ? ` + 🔁 ${eur(m.abgIn)}` : ''}</div>
+        <div class="calc">${m.excl ? '❌ 0 € bekommen' : eur(m.got) + ' bekommen'} − ${eur(m.a)} eingezahlt${m.before > 0 ? ` (${Math.round(m.a / m.before * 100)} %)` : ''}${m.pen ? ` − ⚖️ ${eur(m.pen)}` : ''}${m.abg ? ` − 🔁 ${eur(m.abg)} abgegeben` : ''}${m.abgIn ? ` + 🔁 ${eur(m.abgIn)}` : ''}</div>
         ${m.abg ? `<div class="abgline ph">🔁 Du hast den <b>kleinsten Anteil</b> deines Geldes eingezahlt (${c.abg.low} %) → du gibst ${c.abg.pct} % ab: <b>−${eur(m.abg)}</b>, verteilt an alle.</div>` : m.abgIn ? `<div class="abgline ph">🔁 Umverteilung: jemand mit dem kleinsten Anteil gibt ab → du bekommst <b>+${eur(m.abgIn)}</b></div>` : ''}
         <div class="avgline">👥 Ø aller: <b>${sg(c.avgBal)}</b></div></div>
       <div class="beat role ${k}" style="animation-delay:1.5s;${na}"><div class="roleE">${k === 'angel' ? '😇' : k === 'devil' ? '😈' : '😐'}</div>
@@ -2634,10 +2635,12 @@ function standInto(el, s, w){
       : `<div class="muted">Kontostände der anderen sind geheim. Du hast ${eur(C.score)}, der Durchschnitt liegt bei ${eur(s.total / Math.max(1, s.players.length))}.</div>`}`;
   drawHouse(el.querySelector('.sth'), s.stage, {flood:s.outcome === 'flood', round:s.round, max:s.maxRounds});
 }
+/* Anteil vom eigenen Geld (vor der Runde) in % */
+const payPct = me => { const b = (me.mine && me.mine.before) || me.money; return b > 0 && me.pay != null ? Math.round(me.pay / b * 100) : null; };
 function pTop(){ $('pTopE').textContent = C.avatar; $('pTopN').textContent = C.name; $('pTopS').textContent = eur(C.score);
   const code = C.code || (C.isCreator ? H.code : ''); $('pTopC').textContent = code ? '🔑 ' + code : '';
   const st = C.st, me = st && st.me, on = !!(me && me.locked && me.pay != null && st.phase !== 'lobby' && st.phase !== 'end');
-  show('pTopP', on); if (on) $('pTopP').innerHTML = `🪙 gesetzt <b>${eur(me.pay)}</b>`; }
+  show('pTopP', on); if (on){ const q = payPct(me); $('pTopP').innerHTML = `🪙 gesetzt <b>${eur(me.pay)}</b>${q != null ? ` <small>(${q} %)</small>` : ''}`; } }
 function pSetupInput(){}
 
 /* =====================================================================
