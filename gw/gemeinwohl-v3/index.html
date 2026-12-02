@@ -724,7 +724,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-03a';
+const APP_VERSION = 'v3-2026-12-03b';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -2545,7 +2545,7 @@ function pRender(fresh){
       ${fl && hz('trost') ? '<div class="ti" style="font-size:1.5rem">🎗️ Trostpreis für dich – der reichste Engel!</div>' : ''}
       ${fl && hz('ober') ? '<div class="ti" style="font-size:1.5rem">👹 Du bist der Oberteufel!</div>' : ''}
       ${hz('hero') ? '<div class="ti" style="font-size:1.5rem">🦸 Heldenpreis für dich – am meisten für alle gegeben!</div>' : ''}
-      <div>Du hast ${eur(me.money)} · insgesamt eingezahlt: ${eur(me.contrib)}</div></div><div id="pEnd"></div>`;
+      <div>Du hast ${eur(me.money)} · insgesamt eingezahlt: ${eur(me.contrib)}${me.sh != null ? `<br>📊 Im Schnitt hast du <b>${me.sh} %</b> deines Geldes eingezahlt.` : ''}</div></div><div id="pEnd"></div>`;
     renderCenter($('pEnd'), s, {phone:!document.body.classList.contains('wide'), fresh});
     show('pAgain', false);
     if (C.isCreator){ const b = document.createElement('button'); b.className = 'go'; b.style.cssText = 'width:100%;margin-top:10px;font-size:1.3rem'; b.textContent = '🔄 Neues Spiel'; b.onclick = () => hNewGame(); el.appendChild(b); }
