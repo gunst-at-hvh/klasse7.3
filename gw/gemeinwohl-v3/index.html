@@ -178,6 +178,9 @@ table.res .n{text-align:right}
 @keyframes fadeIn{from{opacity:0}}
 @keyframes slideIn{from{transform:translateX(-40px);opacity:0}}
 @keyframes popIn{from{transform:scale(.3);opacity:0}}
+.qrlb .qrbig{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px;width:min(70vmin,460px);box-shadow:5px 5px 0 var(--ink)}.qrlb .qrbig svg{display:block;width:100%;height:auto}
+.qrlb .qrcode2{font-family:"Gochi Hand",cursive;font-size:clamp(2.2rem,7vmin,4rem);letter-spacing:.12em;margin-top:8px}.qrlb .qrurl{font-size:clamp(.85rem,2.4vmin,1.3rem);color:#555;word-break:break-all;text-align:center}
+#pTopC,#hCodeSmall{cursor:pointer}
 .lb{position:fixed;inset:0;z-index:35;background:rgba(232,225,205,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:pointer;overflow:auto}
 .lb h2{font-family:"Gochi Hand",cursive;font-size:2.6rem;margin:0 0 16px}
 .lb .rows{width:min(900px,100%);display:flex;flex-direction:column;gap:8px}
@@ -540,7 +543,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
 .flrow .pl{display:inline-block}.flrow.newpl .pl{animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;color:#c92a2a}
 .flme{margin:8px auto 0;font-size:1.25rem;padding:4px 12px;display:inline-block;border:2px solid var(--ink);border-radius:12px 4px 14px 4px;background:#fff}
 .flme.up{background:#d3f9d8}.flme.dn{background:#ffe3e3}
-.ptop .kc{font-size:.8rem;opacity:.7;letter-spacing:.06em;white-space:nowrap}
+.ptop .kc{font-size:.8rem;opacity:.8;letter-spacing:.06em;white-space:nowrap;border:1.5px solid currentColor;border-radius:8px;padding:0 5px}.ptop .kc:empty{display:none}
 .abgline{text-align:center;font-size:1.15rem;margin:6px auto 0;padding:4px 12px;max-width:900px;background:#e7f5ff;border:2px solid var(--ink);border-radius:14px 5px 16px 5px;animation:fadeIn .5s 4.2s both}
 .abgline.ph{font-size:1rem;animation:none;margin:6px 0}.brank .abgline{font-size:.95rem;line-height:1.2;padding:3px 8px}
 .netinfo{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);padding:4px 12px;border-radius:999px;font-size:.9rem;z-index:50}
@@ -565,7 +568,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
   <div class="top">
     <h1>🏗️ Gemeinwohl <small style="font-size:.5em;color:#c92a2a">v3</small></h1>
     <div class="phase sk" id="hPhase">Lobby</div>
-    <span class="codebox sk2" id="hCodeSmall">····</span>
+    <span class="codebox sk2" id="hCodeSmall" title="Antippen: QR-Code zeigen">····</span>
     <span id="hLamp" style="font-size:.95rem">⚪ …</span>
     <button class="chip" id="hBoardBtn">🏅</button>
     <button class="chip" id="hLogBtn">📜 Verlauf</button>
@@ -626,7 +629,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
 </section>
 
 <section id="player" class="hidden">
-  <div class="ptop hidden" id="pTop"><span class="e" id="pTopE"></span><span class="n" id="pTopN"></span><span class="s2 hidden" id="pTopP"></span><span class="s" id="pTopS">100 €</span><span class="kc" id="pTopC" title="Spiel-Code – falls du rausfliegst"></span></div>
+  <div class="ptop hidden" id="pTop"><span class="e" id="pTopE"></span><span class="n" id="pTopN"></span><span class="s2 hidden" id="pTopP"></span><span class="s" id="pTopS">100 €</span><span class="kc" id="pTopC" title="Spiel-Code antippen: QR-Code zeigen"></span></div>
   <div class="pbody">
     <div class="center2" id="pJoin">
       <div class="joinform sk">
@@ -724,7 +727,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-03b';
+const APP_VERSION = 'v3-2026-12-03c';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -769,6 +772,15 @@ function clearPopups(){
 function showCrown(names){
   $('crownNames').textContent = 'Volltreffer: ' + names + '!';
   const c = $('crownPop'); c.classList.remove('hidden'); stickyAt = Date.now();
+}
+/* 🔑 Code antippen → großer QR-Code zum Beitreten / Wieder-Einsteigen (Beamer und Handy) */
+function showJoinQR(code){
+  if (!code) return;
+  document.querySelectorAll('.lb').forEach(x => x.remove());
+  const url = joinUrl(code), lb = document.createElement('div'); lb.className = 'lb qrlb';
+  let svg = ''; try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); svg = qr.createSvgTag({cellSize:6, margin:2, scalable:true}); } catch(e){}
+  lb.innerHTML = `<div class="qrbig">${svg}</div><div class="qrcode2">🔑 ${esc(code)}</div><div class="qrurl">${esc(url.replace(/^https?:\/\//, ''))}</div><small>Scannen zum Mitspielen – tippen zum Schließen</small>`;
+  lb.onclick = () => lb.remove(); document.body.appendChild(lb);
 }
 function showBoard(title, rows){
   document.querySelectorAll('.lb').forEach(x => x.remove());
@@ -1228,7 +1240,7 @@ function startHost(){
   $('hStart').onclick = () => { ac(); hStartGame(); };
   $('hSkipBtn').onclick = hSkip;
   $('hLogBtn').onclick = () => { if (H.phase !== 'lobby') showLog(hView(null)); };
-  $('hPaceBtn').onclick = hCyclePace; $('hPauseBtn').onclick = hTogglePause;
+  $('hPaceBtn').onclick = hCyclePace; $('hCodeSmall').onclick = () => { ac(); showJoinQR(H.code); }; $('hPauseBtn').onclick = hTogglePause;
   $('hGuideBtn').onclick = guideOverlay;
   $('hSndBtn').onclick = () => { SND.on = !SND.on; $('hSndBtn').textContent = SND.on ? '🔊' : '🔇'; };
   $('hBoardBtn').onclick = () => { if (!has('konto') && H.phase !== 'end') { toast('Kontostände sind geheim – erst mit 💰 Kontostand-Transparenz', 'yellow'); return; }
@@ -2680,6 +2692,7 @@ function rHostUpdate(ps){
   $('pHostBar').querySelector('span').textContent = H.next && H.pace === 'vote' ? `👑 🙋${H.ready.size}/${hNeedReady()}` : '👑 Host';
 }
 
+$('pTopC').onclick = e => { e.stopPropagation(); showJoinQR(C.code || (C.isCreator ? H.code : '')); };   // 🔑 → QR-Code
 if (Q.get('debug')) window.__dbg = {C, H, hOnMsg, hFlood, hEnd, hPush, hPropose, hPause, hResume, hSkip, hView, renderCenter};
 /* ================= Start ================= */
 if (typeof Peer === 'undefined'){ document.body.innerHTML = '<div style="padding:30px">Die Verbindungs-Bibliothek konnte nicht geladen werden.</div>'; return; }
