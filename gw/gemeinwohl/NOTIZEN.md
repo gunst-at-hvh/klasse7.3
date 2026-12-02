@@ -96,4 +96,6 @@ Gemeinsames Projekt + Bedrohung mit Countdown – optisch könnten Projekt und C
   Sonderfälle: kein Teufel / kein Engel (dann kein Trostpreis). Spielende-Tabelle mit 😇/😈 und Spalte „Ø %“; Handy: „Du warst 😈 Teufel – im Schnitt 21 %“, ggf. 🎗️/👹/🦸.
 - 03.12.: Reflexionsbogen `gemeinwohl-v3/reflexion.html` (+ PDF), eine A4-Seite: ① Ø % eingezahlt eintragen + Haus fertig/weggespült ② Welche Regeln würden helfen (mehrfach) + „weil …“ ③ „Wenn alle viel einzahlen, haben am Ende alle zusammen mehr Geld. Trotzdem zahlen viele wenig ein. Warum?“ – Satzanfang „Viele zahlen wenig ein, weil …“. Handy-Ende zeigt dafür jetzt immer „📊 Im Schnitt hast du x % eingezahlt“.
 - v3f: 🔑 Code antippen (Handy oben rechts, Beamer neben der Phase) → großer QR-Code + Code + Link zum Beitreten/Wieder-Einsteigen.
+- v3g: Haus fertig → „🎉 Ihr habt es geschafft – alle zusammen!“ (Beamer + Handy), dann wie gehabt Siegerehrung nach Geld; keine Engel/Teufel-Wertung (die gibt es nur bei der Flut). Runden-😇/😈 bleibt bewusst „besser/schlechter als der Durchschnitt“ (die 50 % sollen nicht sofort verraten werden).
+- Reflexionsbogen: ohne Kästen um die Aufgaben (offen, nur Schreiblinien); Aufgabe 1 „Vervollständige die Sätze“: Unser Haus ist … ☐ fertig geworden, ☐ von der Flut überrollt worden, weil ____.
 

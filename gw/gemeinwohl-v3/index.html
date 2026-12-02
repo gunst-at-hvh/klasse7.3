@@ -727,7 +727,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-03c';
+const APP_VERSION = 'v3-2026-12-03d';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -1991,7 +1991,7 @@ function renderCenter(el, s, o){
     const win = s.outcome === 'win', rank = [...P].sort((a, b) => a.place - b.place);
     const bigG = rank.length > 12;
     const A = `<div class="box sk" style="margin:6px auto;max-width:900px">
-      <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Das Haus ist fertig!' : '🌊 Die Flut kam – leider haben alle verloren 😢'}</div>
+      <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Ihr habt es geschafft – alle zusammen!<div style="font-size:.6em">🏠 Das Haus ist fertig.</div>' : '🌊 Die Flut kam – leider haben alle verloren 😢'}</div>
       ${prizeHtml(s)}</div>`;
     const tb = list => `<table class="res${bigG ? ' sm' : ''}"><tr><th>Platz</th><th>Spieler</th><th class="n">Geld</th><th class="n">Ø&nbsp;%</th><th class="n">eingezahlt</th></tr>
         ${list.map(p => `<tr${!win && ((s.prizes || {}).trost || []).includes(p.pid) ? ' style="background:#fff3bf"' : ''}><td>${p.place}.</td><td>${win ? '' : p.ag ? '😇 ' : '😈 '}${esc(p.avatar + ' ' + p.name)}${p.bot && !bigG ? ' 🤖' : ''}</td><td class="n">${eur(p.money)}</td><td class="n">${p.sh != null ? p.sh + '&nbsp;%' : ''}</td><td class="n">${eur(p.contrib)}</td></tr>`).join('')}</table>`;
@@ -2551,6 +2551,7 @@ function pRender(fresh){
     const fl = s.outcome !== 'win', pz = s.prizes || {}, hz = k => (pz[k] || []).includes(me.pid);
     const medal = fl ? (hz('hero') ? '🦸' : hz('trost') ? '🎗️' : hz('ober') ? '👹' : me.ag ? '😇' : '😈') : hz('win') ? '🏆' : me.place <= 3 ? ['','🥇','🥈','🥉'][me.place] : '🏠';
     el.innerHTML = head + `<div class="box sk" style="margin:8px auto"><div style="font-size:3rem">${medal}</div>
+      ${fl ? '' : '<div class="ti" style="font-size:1.4rem">🎉 Ihr habt es alle zusammen geschafft!</div>'}
       <div class="ti" style="font-size:1.6rem">${fl ? '🌊 Alle haben verloren' : `Platz ${me.place} von ${s.players.length}`}</div>
       ${fl ? `<div style="font-size:1.2rem">Du warst ${me.ag ? '😇 <b>Engel</b>' : '😈 <b>Teufel</b>'} – im Schnitt ${me.sh} % eingezahlt</div>` : ''}
       ${!fl && hz('win') ? '<div class="ti" style="font-size:1.5rem">🏆 Du hast gewonnen!</div>' : ''}
