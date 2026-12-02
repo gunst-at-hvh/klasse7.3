@@ -470,6 +470,31 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
 .housegrow .hg{animation:grow .9s cubic-bezier(.2,1.6,.4,1) both;transform-origin:bottom center}
 @keyframes grow{from{transform:scaleY(.82);opacity:.3}}
 .flbox{text-align:center;max-width:760px;margin:0 auto;padding:4px 6px}
+.flall{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;margin:14px auto 0;max-width:760px;font-size:2.6rem}
+.flall span{filter:grayscale(1);opacity:.75;animation:flsink .7s both}.flall span.me{filter:none;opacity:1;outline:3px solid #1c7ed6;border-radius:10px}
+@keyframes flsink{from{transform:translateY(-14px);filter:none;opacity:1}}
+.flrow .pl.old{color:#868e96}.fllist.strike .pl.old{text-decoration:line-through;text-decoration-color:#c92a2a;text-decoration-thickness:3px}
+.flrow .was{font-size:.7em;color:#666;white-space:nowrap}.flrow .was:empty{display:none}
+.abgbox{position:relative;text-align:center;max-width:980px;margin:0 auto;padding:2px 6px}
+.abgt{font-family:"Gochi Hand",cursive;font-size:3.2rem;line-height:1.05;animation:popIn .5s cubic-bezier(.2,1.6,.4,1) both}
+.abgl{font-size:1.6rem;margin:4px auto 6px;max-width:860px;animation:fadeIn .6s .5s both}
+.abgg{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin:4px 0 10px}
+.abgc{display:flex;flex-direction:column;align-items:center;padding:6px 16px;background:#ffe3e3;border:2.5px solid var(--ink);border-radius:16px 5px 18px 5px;font-size:1.4rem;animation:popIn .5s cubic-bezier(.2,1.6,.4,1) both,abgshake .5s 2.2s 2}
+.abgc .ae{font-size:3.6rem;margin:0}.abgc .mi{color:#c92a2a;font-family:"Gochi Hand",cursive;font-size:2rem;line-height:1}
+@keyframes abgshake{25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+.abgr{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:8px}
+.abgp{display:inline-flex;flex-direction:column;align-items:center;min-width:3.2em}.abgp .ae{font-size:2.4rem;margin:0}
+.abgp i{font-style:normal;font-family:"Gochi Hand",cursive;color:#2b8a3e;font-size:1.2rem;opacity:0}
+.abgp.got i{opacity:1}.abgp.got .ae{animation:pop .35s}.abgp.me{outline:3px solid #1c7ed6;border-radius:10px}
+.abgcoin{position:absolute;margin:-.6em 0 0 -.5em;font-size:1.7rem;z-index:5;pointer-events:none;transition:transform .9s cubic-bezier(.4,.1,.3,1)}
+.abge{font-family:"Gochi Hand",cursive;font-size:2.4rem;margin-top:6px;color:#2b8a3e;animation:popIn .5s 5.2s both}
+.haha{position:absolute;right:4%;top:38%;font-family:"Gochi Hand",cursive;font-size:4rem;color:#e8590c;transform:rotate(-12deg);text-shadow:3px 3px 0 #fff;animation:abgstamp .5s 5.8s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none}
+@keyframes abgstamp{from{opacity:0;transform:rotate(-12deg) scale(3)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+.abgme{display:inline-block;margin-top:8px;font-size:1.4rem;padding:4px 14px;border:2px solid var(--ink);border-radius:12px 4px 14px 4px;animation:fadeIn .5s 6.3s both}
+.abgme.dn{background:#ffe3e3}.abgme.up{background:#d3f9d8}
+.abgbox.ph .abgt{font-size:2.2rem}.abgbox.ph .abgl{font-size:1.1rem}.abgbox.ph .abgc{font-size:1.1rem;padding:4px 10px}.abgbox.ph .abgc .ae{font-size:2.6rem}
+.abgbox.ph .abgc .mi{font-size:1.5rem}.abgbox.ph .abgp .ae{font-size:1.6rem}.abgbox.ph .abgp i{font-size:.95rem}.abgbox.ph .abgp{min-width:2.4em}
+.abgbox.ph .abge{font-size:1.7rem}.abgbox.ph .haha{font-size:2.6rem;top:30%}.abgbox.ph .abgme{font-size:1.1rem}
 .fltitle{font-family:"Gochi Hand",cursive;line-height:1.05;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 .flline{margin-top:4px;line-height:1.2}.flsub{color:#555;margin-top:4px}
 .flhouse{display:flex;justify-content:center;margin-top:8px;filter:saturate(.7)}
@@ -671,7 +696,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-02b';
+const APP_VERSION = 'v3-2026-12-02d';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -880,16 +905,17 @@ function phaseFx(s){
      showdown: () => { sDrum(2.8); sTada(3.2); },
      double: () => { sWhoosh(.2); sDing(); setTimeout(sDing, 1300); },
      payout: () => { for (let i = 0; i < Math.min(n, 10); i++) sSnip(.6 + i * .12); sWhoosh(1.9); sCoins(Math.min(n, 10), 2.5, .08); },
+     abgabe: () => { sDrum(1.1); sThud(1.2); sWhoosh(3); sCoins(Math.min(n, 12), 3.1, .09); sTada(5.6); },
      build: () => { sHammer(0); sHammer(.25); sHammer(.5); if (s.cur && s.stage > stageCalc(s.cur.total0, s.startTotal, s.goal)) setTimeout(sFanfare, 900); },
      propose: () => sCrown(),
      vote: () => sBlip(),
      verdict: () => { if (!s.verdict || s.verdict.pass){ tone(440, .2, 'triangle', .1); return; } sThud(.1); if (s.verdict.acc) setTimeout(sFanfare, 350); else sSad(.35); },
      flood: () => { const fi = s.flood ? s.flood.fi : 0;
-       if (fi === 0) sSplash(); else if (fi === 1){ sDrum(1.6); sThud(1.7); } else if (fi === 2){ sWhoosh(1); sWhoosh(1.5); sTada(3.6); } else { sFanfare(); confetti(170); } },
+       if (fi === 0) sSplash(); else if (fi === 1) sSad(); else if (fi === 2){ sDrum(1.6); sThud(1.7); } else if (fi === 3){ sWhoosh(1); sWhoosh(1.5); sTada(3.6); } else { sCrown(); confetti(40); } },
      end: () => { if (s.outcome === 'win'){ sFanfare(); confetti(160); } }
   }[s.phase] || (() => {}))();
 }
-const PH_KIND = {pay:'slide', showdown:'zoom', double:'zoom', payout:'wipe', build:'slide', propose:'zoom', vote:'wipe', flood:'zoom', end:'zoom'};
+const PH_KIND = {pay:'slide', showdown:'zoom', double:'zoom', payout:'wipe', abgabe:'zoom', build:'slide', propose:'zoom', vote:'wipe', flood:'zoom', end:'zoom'};
 function phaseBanner(s){
   const t = {pay: s.round === 1 ? '🪙 Los geht\'s!' : `🪙 Runde ${s.round}`, showdown:'🥁 Showdown', double: fxs(s) + '!', build:'🏗️ Bau', propose:'👑 Regelrunde', vote:'🗳️ Abstimmung'}[s.phase];
   if (!t) return; document.querySelectorAll('.phbanner').forEach(x => x.remove());
@@ -1075,7 +1101,7 @@ const BASE_RULES = [
   ['Ziel & Flut', 'Erreicht das Gemeinwohl (alles Geld zusammen) das Ziel, ist das Haus fertig: Wer am meisten Geld hat, gewinnt. {FLUT} Wer insgesamt am meisten einzahlt, bekommt den Publikumspreis.'],
   ['Vorschlagsrecht', 'Wer in einer Runde am meisten einzahlt, darf eine Regel vorschlagen oder abschaffen. Die Mehrheit entscheidet.']
 ];
-const FLOOD_TXT = {'0':'Kommt vorher die Flut, gibt es eine andere Wertung – lasst euch überraschen 😬.', '1':'Kommt vorher die Flut, wird die Rangliste umgedreht: Die untere Hälfte rutscht nach oben, die obere Hälfte nach unten.'};
+const FLOOD_TXT = {'0':'Kommt vorher die Flut, gibt es eine andere Wertung – lasst euch überraschen 😬.', '1':'Kommt vorher die Flut, haben alle verloren. Es gibt nur einen Trostpreis: Die Rangliste wird umgedreht (die untere Hälfte rutscht nach oben, die obere nach unten) – der Reichste der ärmeren Hälfte bekommt ihn.'};
 const RULES = {
   konto:      {e:'💰', n:'Kontostand-Transparenz', t:'Alle sehen, wie viel Geld jede/r hat.'},
   einzahl:    {e:'👁️', n:'Einzahlungs-Transparenz', t:'Alle sehen, wer wie viel eingezahlt und bekommen hat.'},
@@ -1435,8 +1461,10 @@ function hPayout(){
     p.last = {a, pen, got, abg, abgIn, bal: got - a - pen - abg + abgIn, excl: c.excluded.includes(p.pid)};
   });
   H.hist.push({round:H.round, rate:c.rate, pot:c.pot0, total0:c.total0, total1:total(), rules:H.rules.map(r => r.id), a:{...c.a}, got:{...c.got}, pen:{...c.pen}, abg:{...c.abg}, abgIn:{...c.abgIn}, share:c.share, avgBal: Math.round((c.doubled - c.pot0 - c.penTotal) / c.n)});
-  H.phase = 'payout'; hStep(12500, hBuild); hPush();
+  H.phase = 'payout'; hStep(12500, c.abgTotal ? hAbgabe : hBuild); hPush();
 }
+/* 🔁 Umverteilung als eigener Takt nach der Ausschüttung (nur wenn die Regel gegriffen hat) */
+function hAbgabe(){ H.phase = 'abgabe'; hStep(11000, hBuild); hPush(); }
 function hProg(){
   const h = H.hist[H.hist.length - 1]; if (!h) return null;
   const g = (h.total1 - h.total0) / h.total0, t = total();
@@ -1498,7 +1526,7 @@ function hVerdict(){
   H.phase = 'verdict'; hStep(6500, hNextRound); hPush();
 }
 /* 🌊 Flut: Schritt für Schritt erklärt (wie die Anleitung) – dann Umkehr-Wertung: untere Hälfte rutscht nach oben, obere nach unten */
-const FLOOD_MS = [9000, 11000, 12000, 10000];
+const FLOOD_MS = [9000, 8000, 11000, 12000, 11000];
 function hFlood(){
   hClr('timer'); hClr('stepT'); H.endsAt = 0;
   H.outcome = 'flood'; H.swap = hSwap(); H.phase = 'flood'; H.fi = 0;
@@ -1574,7 +1602,8 @@ function hTick(){
 /* ---------- Sicht (für Beamer und Handys) ---------- */
 function hView(p){
   const konto = has('konto'), einz = has('einzahl'), end = H.phase === 'end', c = H.cur;
-  const afterPay = ['payout','build','propose','vote','verdict','end'].includes(H.phase);
+  const afterPay = ['payout','abgabe','build','propose','vote','verdict','end'].includes(H.phase);
+  const abgOn = !['double','payout'].includes(H.phase);   // Umverteilung erst ab ihrem eigenen Takt zeigen
   const prog = H.prog === '1' && H.hist.length && H.phase !== 'payout' ? hProg() : null;
   const shownT = H.phase === 'payout' && c ? c.total0 : total();   // das Haus wächst erst in der Bau-Phase
   const pub = inGame().map(q => ({pid:q.pid, name:q.name, avatar:q.avatar, color:q.color, bot:!!q.bot,
@@ -1597,16 +1626,16 @@ function hView(p){
     log: H.hist.map(h => { const ids = Object.keys(h.a), open = h.rules.includes('einzahl') || end;
       return {round:h.round, pot:h.pot, avg: Math.round(h.pot / Math.max(1, ids.length)), open, a: open ? h.a : null, share:h.share, avgBal:h.avgBal, rate:h.rate,
         bal: open ? Object.fromEntries(ids.map(pid => [pid, (h.got[pid] || 0) - h.a[pid] - (h.pen[pid] || 0) - ((h.abg || {})[pid] || 0) + ((h.abgIn || {})[pid] || 0)])) : null}; })};
-  if (c && ['showdown','double','payout','build','propose','vote','verdict'].includes(H.phase)){
+  if (c && ['showdown','double','payout','abgabe','build','propose','vote','verdict'].includes(H.phase)){
     const top = c.top.map(pid => H.players.get(pid)).filter(Boolean);
     v.cur = {pot0:c.pot0, pot:c.pot, max:c.max, rate:c.rate, doubled:c.doubled, share:c.share, n:c.n, avg: Math.round(c.pot0 / c.n), avgBal: Math.round((c.doubled - c.pot0 - c.penTotal) / c.n),
       penTotal:c.penTotal, bonusTotal:c.bonusTotal, exclN:c.excluded.length, total0:c.total0, total1:c.total1,
       abg: c.abgPct ? {pct:c.abgPct, total:c.abgTotal, each:c.abgEach || 0, n:c.abgWho.length, low: Math.round(c.abgLow * 100),
-        who: einz || end ? c.abgWho.map(pid => { const q = H.players.get(pid); return q ? {avatar:q.avatar, name:q.name, v:c.abg[pid] || 0} : null; }).filter(Boolean) : null} : null,
+        inn: {...c.abgIn}, who: c.abgWho.map(pid => { const q = H.players.get(pid); return q ? {pid, avatar:q.avatar, name:q.name, v:c.abg[pid] || 0} : null; }).filter(Boolean)} : null,   // bei der Umverteilung wird öffentlich, wer abgeben muss
       top: H.phase !== 'showdown' && H.phase !== 'double' ? top.map(t => t.avatar + ' ' + t.name) : []};
   }
   if (v.cur && ['double','payout','build'].includes(H.phase)){
-    v.cur.dist = inGame().map(q => ({a:c.a[q.pid] || 0, bal:(c.got[q.pid] || 0) - (c.a[q.pid] || 0) - (c.pen[q.pid] || 0) - (c.abg[q.pid] || 0) + (c.abgIn[q.pid] || 0), me: !!p && q.pid === p.pid,
+    v.cur.dist = inGame().map(q => ({a:c.a[q.pid] || 0, bal:(c.got[q.pid] || 0) - (c.a[q.pid] || 0) - (c.pen[q.pid] || 0) - (abgOn ? (c.abg[q.pid] || 0) - (c.abgIn[q.pid] || 0) : 0), me: !!p && q.pid === p.pid,
       who: einz || end ? {avatar:q.avatar, name:q.name} : null})).sort((x, y) => y.bal - x.bal || x.a - y.a);
   }
   if (H.prop){ const pp = H.players.get(H.prop.pid); v.prop = {pid:pp.pid, name:pp.name, avatar:pp.avatar, kind:H.prop.kind, rule:H.prop.rule, pct:H.prop.pct, from:H.prop.from}; }
@@ -1615,7 +1644,7 @@ function hView(p){
   if (p){
     v.me = {pid:p.pid, money:p.money, pay:p.pay, locked:p.locked, inGame:p.inGame, minPay:hMinPay(p), ready: !!(H.ready && H.ready.has(p.pid)), lastRes:p.last,
       last: afterPay ? p.last : null, voted: p.pid in H.votes, place: end ? p.place : null, oldPlace: end ? p.oldPlace : null, contrib:p.contrib,
-      mine: c && p.inGame ? {a:c.a[p.pid], pen:c.pen[p.pid] || 0, got:c.got[p.pid] || 0, excl:c.excluded.includes(p.pid), abg:(c.abg || {})[p.pid] || 0, abgIn:(c.abgIn || {})[p.pid] || 0, before:c.before[p.pid]} : null,
+      mine: c && p.inGame ? {a:c.a[p.pid], pen:c.pen[p.pid] || 0, got:c.got[p.pid] || 0, excl:c.excluded.includes(p.pid), abg: abgOn ? (c.abg || {})[p.pid] || 0 : 0, abgIn: abgOn ? (c.abgIn || {})[p.pid] || 0 : 0, before:c.before[p.pid]} : null,
       lastAvg: H.hist.length ? Math.round(H.hist[H.hist.length - 1].pot / Math.max(1, inGame().length)) : null};
   }
   return v;
@@ -1668,7 +1697,7 @@ const GUIDE = [
   {img:'ex', ms:14000, t:'🧮 Ein Beispiel', l:'Topf 200 € → ×2 = 400 € → <b>jede/r +100 €</b>', s:'Wer <b>nichts</b> setzt, hat am Ende am <b>meisten</b> … 😈'},
   {img:'house', t:'🏗️ Das Haus wächst', l:'Alles Geld zusammen = <b>Gemeinwohl</b>.<br>Je mehr, desto höher das Haus.', s:'🌊 Nach {R} Runden kommt die Flut.'},
   {img:'zero', ms:12000, t:'… aber wenn alle 0 € setzen?', l:'Dann wächst <b>nichts</b> – kein Haus,<br>die 🌊 Flut kommt, <b>alle verlieren</b>.', s:'Ihr seid aufeinander angewiesen.'},
-  {img:'win', t:'🏆 Wer gewinnt?', l:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → dann gibt es eine <b>andere Wertung</b> …<br>lasst euch überraschen 😬', l1:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → <b>Umkehr!</b> Die untere Hälfte rutscht nach oben,<br>die Reichsten nach unten.', s:'👏 Wer insgesamt am meisten einzahlt: Publikumspreis'},
+  {img:'win', t:'🏆 Wer gewinnt?', l:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → dann gibt es eine <b>andere Wertung</b> …<br>lasst euch überraschen 😬', l1:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → <b>alle verloren</b>. 🎗️ Trostpreis: Die untere Hälfte rutscht nach oben,<br>die Reichsten nach unten.', s:'👏 Wer insgesamt am meisten einzahlt: Publikumspreis'},
   {img:'rule', t:'👑 Regeln ändern', l:'Wer am meisten einzahlt,<br>darf eine <b>Regel</b> vorschlagen.', s:'Alle stimmen geheim ab 👍 👎'}
 ];
 function guideHtml(i, o = {}){
@@ -1739,7 +1768,7 @@ function fitGuide(root){
     sv.forEach(x => { const vb = (x.getAttribute('viewBox') || '0 0 1 1').split(/\s+/).map(Number), r = vb[2] / vb[3] || 1, tot = sv.reduce((a, y) => { const v = (y.getAttribute('viewBox') || '0 0 1 1').split(/\s+/).map(Number); return a + (v[2] / v[3] || 1) * (+y.dataset.k || 1); }, 0);
       const hh = Math.min(h, avW / tot) * (+x.dataset.k || 1); x.style.height = hh + 'px'; x.style.width = hh * r + 'px'; x.style.maxHeight = 'none'; x.style.maxWidth = 'none'; }); });
 }
-const PH_NAME = {guide:'📖 So geht\'s', pay:'① Einzahlen', showdown:'② Showdown: der Topf', double:'③ Vervielfachung!', payout:'④ Ausschüttung', build:'⑤ Bau-Update', propose:'⑥ § Regelrunde', vote:'⑥ § Abstimmung', verdict:'⑥ § Ergebnis', flood:'🌊 Die Flut!', end:'🏁 Spielende'};
+const PH_NAME = {guide:'📖 So geht\'s', pay:'① Einzahlen', showdown:'② Showdown: der Topf', double:'③ Vervielfachung!', payout:'④ Ausschüttung', build:'⑤ Bau-Update', propose:'⑥ § Regelrunde', vote:'⑥ § Abstimmung', verdict:'⑥ § Ergebnis', abgabe:'④ 🔁 Umverteilung', flood:'🌊 Die Flut!', end:'🏁 Spielende'};
 const pct = x => Math.round(x * 100) + ' %';
 const roundsLeft = s => s.maxRounds - s.round + (['pay','showdown','double'].includes(s.phase) ? 1 : 0);
 function statusLine(s){
@@ -1863,7 +1892,7 @@ function renderCenter(el, s, o){
     if (o.phone){ el.innerHTML = potSplit(s, false); return; }
     const nE = c.n - c.exclN, open = s.einz && P.every(p => p.last), d = o.fresh ? '' : 'animation:none;';
     el.innerHTML = `<div class="splithead"><span class="sh1">${eur(c.doubled)} ÷ ${nE}</span><span class="sh2" style="${d}">= ${eur(c.share)} für jede/n</span></div>
-      <div class="splitwrap"><svg class="split" width="100%" viewBox="0 0 960 670"></svg><div class="brank" style="${d}">${rankTable(s, true, !!(c.abg && c.abg.total))}${abgLine(c, '', true)}</div></div>
+      <div class="splitwrap"><svg class="split" width="100%" viewBox="0 0 960 670"></svg><div class="brank" style="${d}">${rankTable(s, true)}</div></div>
       <div class="splitfoot" style="${d}">${open ? '😇 mehr als Ø eingezahlt · 😈 weniger als Ø eingezahlt' : '😇 oder 😈 ? – das weiß nur dein Handy 🤫'}</div>`;
     drawSplit(el.querySelector('.split'), s, {anim: !!o.fresh});
   } else if (s.phase === 'build'){
@@ -1895,13 +1924,15 @@ function renderCenter(el, s, o){
     if (s.verdict && s.verdict.pass){ el.innerHTML = `<div class="box sk" style="max-width:600px;margin:40px auto"><div style="font-size:3rem">🙅</div><div class="ti" style="font-size:2rem">${esc(s.prop.avatar + ' ' + s.prop.name)} passt.</div><div style="font-size:1.3rem">Keine neue Regel.</div></div>`; return; }
     el.innerHTML = lawCard(s) + `<div class="voters${P.length > 12 ? ' many' : ''}">${P.map(p => `<div class="voter"><div class="c" style="background:${p.color}">${esc(p.avatar)}</div>${s.phase === 'vote' ? (p.voted ? '🗳️' : '…') : ''}<div style="font-size:.8rem">${esc(p.name)}</div></div>`).join('')}</div>
       <div class="bigline" style="font-size:1.5rem">${s.phase === 'vote' ? `🗳️ ${s.votedN} / ${P.length} – geheim` : s.verdict.acc ? '✅ gilt ab der nächsten Runde' : '❌ bleibt, wie es ist'}</div>`;
+  } else if (s.phase === 'abgabe'){
+    abgRender(el, s, o);
   } else if (s.phase === 'flood'){
     floodRender(el, s, o);
   } else if (s.phase === 'end'){
     const win = s.outcome === 'win', rank = [...P].sort((a, b) => a.place - b.place);
     const bigG = rank.length > 12;
     const A = `<div class="box sk" style="margin:6px auto;max-width:900px">
-      <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Das Haus ist fertig!' : '🌊 Die Flut kam – 🔄 Umkehr-Wertung!'}</div>
+      <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Das Haus ist fertig!' : '🌊 Die Flut kam – leider haben alle verloren 😢'}</div>
       ${prizeHtml(s)}</div>`;
     const tb = list => `<table class="res${bigG ? ' sm' : ''}"><tr><th>Platz</th><th>Spieler</th><th class="n">Geld</th>${win ? '' : '<th class="n">nach Geld</th>'}<th class="n">eingezahlt</th></tr>
         ${list.map(p => `<tr${!win && p.place === 1 ? ' style="background:#fff3bf"' : ''}><td>${p.place}.</td><td>${esc(p.avatar + ' ' + p.name)}${p.bot && !bigG ? ' 🤖' : ''}</td><td class="n">${eur(p.money)}</td>${win ? '' : `<td class="n">${p.oldPlace || ''}. ${p.oldPlace > p.place ? '⬆️' : p.oldPlace < p.place ? '⬇️' : '='}</td>`}<td class="n">${eur(p.contrib)}</td></tr>`).join('')}</table>`;
@@ -1936,16 +1967,24 @@ function floodRender(el, s, o){
     drawHouse(el.querySelector('.flh'), s.stage, {flood:true, round:s.round, max:s.maxRounds});
     return;
   }
-  const t = fi === 1 ? head('📜 Jetzt gibt es eine andere Wertung!', 'So steht ihr nach <b>Geld</b> da:', 'Wer oben steht, hat am <b>wenigsten</b> in den Topf gezahlt …')
-    : fi === 2 ? head('🔄 Die Umkehr!', '⬇️ Die <b>obere Hälfte</b> rutscht nach unten –<br>⬆️ die <b>untere Hälfte</b> rutscht nach oben!', mid ? '= Die Mitte bleibt, wo sie ist.' : '')
-    : wins.length > 3 ? head('🤝 Gleichstand!', `${wins.length} Spieler teilen sich Platz 1.`, '')
-    : head(`🏆 ${wnames} gewinn${wins.length > 1 ? 'en' : 't'}!`, wins.length ? `Platz 1 der unteren Hälfte – nach Geld war das Platz ${wins[0].op}.` : '', '');
-  const mine = me && fi >= 2 ? `<div class="flme ${me.np < me.op ? 'up' : me.np > me.op ? 'dn' : ''}">Du: Platz ${me.op} → <b>Platz ${me.np}</b> ${me.np < me.op ? '⬆️' : me.np > me.op ? '⬇️' : '='}</div>` : '';
+  if (fi === 1){   // 😢 erst klarmachen: ALLE haben verloren
+    el.innerHTML = `<div class="flbox">${head('😢 Leider habt ihr ALLE verloren!', 'Das Haus ist nicht fertig – <b>niemand</b> gewinnt.', 'Ihr wart zusammen leider zu geizig.')}
+      <div class="flall">${F.rows.map((r, i) => `<span class="${r.pid === myId ? 'me' : ''}" style="animation-delay:${.6 + (i % 14) * .06}s">${esc(r.avatar)}</span>`).join('')}</div>
+      <div class="flsub" style="font-size:${sz.s}rem;margin-top:10px">… aber um fair zu sein, gibt es noch einen <b>🎗️ Trostpreis</b>. Für wen? Gleich …</div></div>`;
+    return;
+  }
+  const f = fi - 1;   // ab hier: 1 = Liste nach Geld · 2 = Umkehr · 3 = Trostpreis
+  const t = f === 1 ? head('⚖️ Um fair zu sein …', 'So steht ihr nach <b>Geld</b> da – <b>diese Plätze gelten nicht mehr!</b>', 'Oben stehen die <b>Gierigsten</b> – sie haben am wenigsten in den Topf gezahlt. Gleich wird getauscht.')
+    : f === 2 ? head('🔄 Die Umkehr!', '⬇️ Die <b>obere Hälfte</b> rutscht nach unten –<br>⬆️ die <b>untere Hälfte</b> rutscht nach oben!', mid ? '= Die Mitte bleibt, wo sie ist.' : '')
+    : head(wins.length > 3 ? `🎗️ ${wins.length} teilen sich den Trostpreis` : `🎗️ Trostpreis für ${wnames}!`,
+        wins.length && wins.length <= 3 ? `Platz 1 der ärmeren Hälfte – nach Geld war das Platz ${wins[0].op}.` : 'Platz 1 der ärmeren Hälfte.',
+        'Gewonnen hat trotzdem <b>niemand</b>: Ihr wart zusammen leider zu geizig.<br><b>Viel Glück beim nächsten Mal! 🍀</b>');
+  const mine = me && f >= 2 ? `<div class="flme ${me.np < me.op ? 'up' : me.np > me.op ? 'dn' : ''}">Du: Platz ${me.op} → <b>Platz ${me.np}</b> ${me.np < me.op ? '⬆️' : me.np > me.op ? '⬇️' : '='}</div>` : '';
   const tag = g => g === 't' ? '⬇️' : g === 'b' ? '⬆️' : '=';
-  el.innerHTML = `<div class="flbox">${t}<div class="fllegend">${fi === 1 ? '<span class="lgT">obere Hälfte · die Reichsten</span><span class="lgB">untere Hälfte</span>' : ''}</div>
-    <div class="fllist${ph ? ' ph' : ''}">${F.rows.map(r => `<div class="flrow g${r.g}${r.pid === myId ? ' me' : ''}${fi === 3 && r.np === 1 ? ' win' : ''}" data-pid="${r.pid}">
-      <span class="pl">${fi === 3 ? r.np : r.op}.</span><span class="ae">${esc(r.avatar)}</span><span class="nm">${esc(r.name)}${r.pid === myId ? ' (du)' : ''}</span>
-      <span class="mo">${eur(r.money)}</span><span class="tg">${fi === 3 ? (r.np === 1 ? '🏆' : '') : fi === 2 ? tag(r.g) : ''}</span></div>`).join('')}</div>${mine}</div>`;
+  el.innerHTML = `<div class="flbox">${t}<div class="fllegend">${f === 1 ? '<span class="lgT">obere Hälfte · die Gierigsten 🤑</span><span class="lgB">untere Hälfte</span>' : ''}</div>
+    <div class="fllist${ph ? ' ph' : ''}">${F.rows.map(r => `<div class="flrow g${r.g}${r.pid === myId ? ' me' : ''}${f === 3 && r.np === 1 ? ' win' : ''}" data-pid="${r.pid}">
+      <span class="pl${f === 1 ? ' old' : ''}">${f === 3 ? r.np : r.op}.</span><span class="ae">${esc(r.avatar)}</span><span class="nm">${esc(r.name)}${r.pid === myId ? ' (du)' : ''} <span class="was">${f === 3 && r.np !== r.op ? 'vorher ' + r.op + '.' : ''}</span></span>
+      <span class="mo">${eur(r.money)}</span><span class="tg">${f === 3 ? (r.np === 1 ? '🎗️' : '') : tag(r.g)}</span></div>`).join('')}</div>${mine}</div>`;
   const list = el.querySelector('.fllist'), rows = [...list.querySelectorAll('.flrow')];
   const lay = () => {
     const bars = document.getElementById('pTabs'), bottom = ph && bars && !bars.classList.contains('hidden') && bars.offsetParent ? bars.getBoundingClientRect().top : innerHeight;
@@ -1956,16 +1995,44 @@ function floodRender(el, s, o){
     return rh;
   };
   const rh = lay(), pos = (rw, idx) => { rw.style.transform = `translateY(${idx * rh}px)`; };
-  rows.forEach(rw => { const r = F.rows.find(x => x.pid === rw.dataset.pid); pos(rw, fi === 3 ? r.ni : r.oi); });
-  if (fi === 2 && o.fresh){   // Umkehr: obere nach unten, untere nach oben, dann neue Platznummern
+  if (f === 1){ if (o.fresh) setTimeout(() => list.classList.add('strike'), 2600); else list.classList.add('strike'); }   // alte Plätze durchstreichen
+  rows.forEach(rw => { const r = F.rows.find(x => x.pid === rw.dataset.pid); pos(rw, f === 3 ? r.ni : r.oi); });
+  if (f === 2 && o.fresh){   // Umkehr: obere nach unten, untere nach oben, dann neue Platznummern
     rows.forEach(rw => { const r = F.rows.find(x => x.pid === rw.dataset.pid);
       if (r.g === 'm') return;
       rw.style.transitionDelay = (r.g === 't' ? .9 : 1.1) + (r.oi % 6) * .08 + 's';
       setTimeout(() => { rw.classList.add('mv'); pos(rw, r.ni); }, 30);
-      setTimeout(() => { rw.querySelector('.pl').textContent = r.np + '.'; rw.classList.add('newpl'); }, 3400); });
-  } else if (fi === 2){ rows.forEach(rw => { const r = F.rows.find(x => x.pid === rw.dataset.pid); pos(rw, r.ni); rw.querySelector('.pl').textContent = r.np + '.'; }); }
+      setTimeout(() => { rw.querySelector('.pl').textContent = r.np + '.'; rw.classList.add('newpl'); if (r.np !== r.op) rw.querySelector('.was').textContent = 'vorher ' + r.op + '.'; }, 3400); });
+  } else if (f === 2){ rows.forEach(rw => { const r = F.rows.find(x => x.pid === rw.dataset.pid); pos(rw, r.ni); rw.querySelector('.pl').textContent = r.np + '.'; if (r.np !== r.op) rw.querySelector('.was').textContent = 'vorher ' + r.op + '.'; }); }
 }
-/* 🔁 Umverteilung: eine Zeile unter der Ausschüttung */
+/* 🔁 Umverteilung als eigener Takt: die Geizigsten geben ab – Münzen fliegen zu allen – „Haha!“ */
+function abgRender(el, s, o){
+  const A = s.cur && s.cur.abg; if (!A || !A.total) return;
+  const k = 'a' + s.round; if (!o.fresh && el.__abk === k && el.querySelector('.abgbox')) return; el.__abk = k;
+  const ph = !!o.phone, myId = s.me && s.me.pid, d = o.fresh ? '' : 'animation:none;', inn = A.inn || {};
+  const giv = A.who || [], mine = myId ? giv.find(g => g.pid === myId) : null, myIn = myId ? inn[myId] || 0 : 0;
+  el.innerHTML = `<div class="abgbox${ph ? ' ph' : ''}">
+    <div class="abgt" style="${d}">🔁 Umverteilung!</div>
+    <div class="abgl" style="${d}">${giv.length > 1 ? 'Die Geizigsten' : 'Der/die Geizigste'} der Runde – nur <b>${A.low}&nbsp;%</b> vom eigenen Geld eingezahlt –<br>${giv.length > 1 ? 'müssen' : 'muss'} jetzt <b>${A.pct}&nbsp;%</b> ${giv.length > 1 ? 'ihres' : 'seines'} Geldes an alle abgeben:</div>
+    <div class="abgg">${giv.map((g, i) => `<div class="abgc" style="${d || `animation-delay:${1 + i * .25}s,${2.2 + i * .25}s`}"><span class="ae">${esc(g.avatar)}</span><b>${esc(g.name)}</b><span class="mi">−${eur(g.v)}</span></div>`).join('')}</div>
+    <div class="abgr">${s.players.map(p => `<span class="abgp${p.pid === myId ? ' me' : ''}${o.fresh ? '' : ' got'}"><span class="ae">${esc(p.avatar)}</span><i>+${eur(inn[p.pid] || 0)}</i></span>`).join('')}</div>
+    <div class="abge" style="${d}">jede/r bekommt <b>+${eur(A.each)}</b></div>
+    <div class="haha" style="${d}">😂 HAHA!</div>
+    ${myId ? `<div class="abgme ${mine ? 'dn' : 'up'}" style="${d}">${mine ? `😬 Das bist du! Du gibst <b>${eur(mine.v)}</b> ab.` : `Du bekommst <b>+${eur(myIn)}</b> 😂`}</div>` : ''}</div>`;
+  if (o.fresh) setTimeout(() => abgCoins(el), 3000);
+}
+function abgCoins(el){
+  const box = el.querySelector('.abgbox'); if (!box || !box.isConnected) return;
+  const gs = [...box.querySelectorAll('.abgc .ae')], rs = [...box.querySelectorAll('.abgp')], B = box.getBoundingClientRect(); if (!gs.length) return;
+  const step = Math.min(90, 1800 / Math.max(1, rs.length));
+  rs.forEach((r, i) => { const g = gs[i % gs.length].getBoundingClientRect(), t = r.querySelector('.ae').getBoundingClientRect();
+    const c = document.createElement('span'); c.className = 'abgcoin'; c.textContent = '🪙';
+    c.style.left = (g.left + g.width / 2 - B.left) + 'px'; c.style.top = (g.top + g.height / 2 - B.top) + 'px'; box.appendChild(c);
+    const dx = t.left + t.width / 2 - g.left - g.width / 2, dy = t.top + t.height / 2 - g.top - g.height / 2;
+    setTimeout(() => { c.style.transform = `translate(${dx}px,${dy}px) scale(.8)`; }, 40 + i * step);
+    setTimeout(() => { c.remove(); r.classList.add('got'); }, 980 + i * step); });
+}
+/* 🔁 Umverteilung: eine Zeile unter der Ausschüttung (nicht mehr benutzt) */
 function abgLine(c, d = '', ph = false){
   const A = c && c.abg; if (!A || !A.total) return '';
   const who = A.who && A.who.length ? A.who.map(w => `<b>${esc(w.avatar + ' ' + w.name)}</b> (−${eur(w.v)})`).join(', ') : `${A.n} Person${A.n === 1 ? '' : 'en'} 🤫`;
@@ -2104,8 +2171,8 @@ function prizeHtml(s){
   let h = '';
   if (s.outcome === 'win') h += line('🏆', 'Sieg', `${nm(pz.win || [])} – das meiste Geld, als das Haus fertig war.`);
   else {
-    h += line('🔄', 'Umkehr-Wertung', 'Die Flut kam – die untere Hälfte ist nach oben gerutscht, die Reichsten nach unten.');
-    h += line('🏆', 'Sieg', `${nm(pz.win || [])} – der/die Reichste der unteren Hälfte.`);
+    h += line('😢', 'Niemand gewinnt', 'Das Haus wurde nicht fertig – ihr wart zusammen zu geizig. Viel Glück beim nächsten Mal!');
+    h += line('🎗️', 'Trostpreis', `${nm(pz.win || [])} – Platz 1 der ärmeren Hälfte (Umkehr: die Reichsten rutschen nach unten).`);
   }
   if (pz.pub && pz.pub.length){ const ids = pz.pub.map(id => P.find(x => x.pid === id)).filter(Boolean);
     h += line('👏', 'Publikumspreis', ids.map(p => `<b>${esc(p.avatar + ' ' + p.name)}</b> hat insgesamt am meisten eingezahlt (${eur(p.contrib)})`).join(' & ') + '.'); }
@@ -2417,6 +2484,10 @@ function pRender(fresh){
     el.innerHTML = head + lawCard(s) + `<div class="votebtns"><button class="go" data-y="1">👍<br><span style="font-size:1.1rem">dafür</span></button><button class="red" data-y="0">👎<br><span style="font-size:1.1rem">dagegen</span></button></div>
       <div class="tip" style="margin-top:6px">🤫 geheim</div>`;
     el.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { C.conn && C.conn.open && C.conn.send({t:'vote', yes: b.dataset.y === '1'}); sTick(); });
+  } else if (s.phase === 'abgabe'){
+    if (!fresh && el.querySelector('.abgbox')){ pTabs(); return; }   // Animation nicht unterbrechen
+    el.innerHTML = head + '<div id="pC"></div>' + pWaitNote(s);
+    renderCenter($('pC'), s, {phone:!document.body.classList.contains('wide'), fresh});
   } else if (s.phase === 'flood'){
     const fk = 'f' + (s.flood ? s.flood.fi : 0);
     if (!fresh && C.flKey === fk && el.querySelector('.flbox')){ pTabs(); return; }   // Animation nicht unterbrechen
@@ -2424,11 +2495,11 @@ function pRender(fresh){
     el.innerHTML = head + '<div id="pC"></div>' + pWaitNote(s);
     renderCenter($('pC'), s, {phone:!document.body.classList.contains('wide'), fresh});
   } else if (s.phase === 'end'){
-    const fl = s.outcome !== 'win', medal = me.place === 1 ? '🏆' : me.place <= 3 ? ['','🥇','🥈','🥉'][me.place] : fl ? '🌊' : '🏠';
+    const fl = s.outcome !== 'win', medal = fl ? (me.place === 1 ? '🎗️' : '😢') : me.place === 1 ? '🏆' : me.place <= 3 ? ['','🥇','🥈','🥉'][me.place] : '🏠';
     el.innerHTML = head + `<div class="box sk" style="margin:8px auto"><div style="font-size:3rem">${medal}</div>
-      <div class="ti" style="font-size:1.6rem">Platz ${me.place} von ${s.players.length}</div>
-      ${fl ? `<div style="font-size:1.1rem">🌊 Flut → 🔄 Umkehr-Wertung · nach Geld wärst du Platz ${me.oldPlace || '?'}</div>` : ''}
-      ${(s.prizes.win || []).includes(me.pid) ? '<div class="ti" style="font-size:1.5rem">🏆 Du hast gewonnen!</div>' : ''}
+      <div class="ti" style="font-size:1.6rem">${fl ? '🌊 Alle haben verloren' : `Platz ${me.place} von ${s.players.length}`}</div>
+      ${fl ? `<div style="font-size:1.1rem">🎗️ Trostpreis-Wertung (umgedreht): Platz ${me.place} von ${s.players.length} · nach Geld wärst du Platz ${me.oldPlace || '?'}</div>` : ''}
+      ${(s.prizes.win || []).includes(me.pid) ? `<div class="ti" style="font-size:1.5rem">${fl ? '🎗️ Trostpreis für dich!' : '🏆 Du hast gewonnen!'}</div>` : ''}
       ${(s.prizes.pub || []).includes(me.pid) ? '<div class="ti" style="font-size:1.5rem">👏 Publikumspreis: Du hast am meisten eingezahlt!</div>' : ''}
       <div>Du hast ${eur(me.money)} · insgesamt eingezahlt: ${eur(me.contrib)}</div></div><div id="pEnd"></div>`;
     renderCenter($('pEnd'), s, {phone:!document.body.classList.contains('wide'), fresh});
@@ -2565,7 +2636,7 @@ function rHostUpdate(ps){
   $('pHostBar').querySelector('span').textContent = H.next && H.pace === 'vote' ? `👑 🙋${H.ready.size}/${hNeedReady()}` : '👑 Host';
 }
 
-if (Q.get('debug')) window.__dbg = {C, H, hOnMsg, hFlood, hEnd, hPush, hPropose, hPause, hResume, hSkip};
+if (Q.get('debug')) window.__dbg = {C, H, hOnMsg, hFlood, hEnd, hPush, hPropose, hPause, hResume, hSkip, hView, renderCenter};
 /* ================= Start ================= */
 if (typeof Peer === 'undefined'){ document.body.innerHTML = '<div style="padding:30px">Die Verbindungs-Bibliothek konnte nicht geladen werden.</div>'; return; }
 $('homeHost').onclick = startHost;
