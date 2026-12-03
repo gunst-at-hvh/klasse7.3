@@ -593,7 +593,7 @@ table.rk tr.gaprow td{text-align:center;color:#aaa;padding:0;line-height:.9;bord
       <div class="settings sk">
         <div class="ti" style="font-size:1.5rem">So geht's: 🤫 geheim einzahlen · ✖️2 · ➗ an alle · 🏠 vor der 🌊 Flut</div>
         <div style="line-height:1.35;display:none">Jede Runde zahlt jede/r geheim etwas in den Topf. Der Topf wird <b>verdoppelt</b> und an <b>alle gleich</b> verteilt.
-          Wächst das Gemeinwohl auf das Ziel, ist das Haus fertig – dann gewinnt, wer am meisten Geld hat. Schafft ihr es nicht bis zur letzten Runde, kommt die <b>Flut</b>: dann haben alle verloren – nur der reichste 😇 Engel (im Schnitt mindestens ~50 % eingezahlt) bekommt einen Trostpreis. 🦸 Heldenpreis für den größten Anteil eingezahlt.
+          Wächst das Gemeinwohl auf das Ziel, ist das Haus fertig – dann gewinnt, wer am meisten Geld hat. Schafft ihr es nicht bis zur letzten Runde, kommt die <b>Flut</b>: dann haben alle verloren – nur der reichste 😇 Engel (insgesamt mindestens ~50 % seines Geldes eingezahlt) bekommt einen Trostpreis. 🦸 Heldenpreis für den größten Anteil eingezahlt.
           Wer am meisten einzahlt, darf eine neue Regel vorschlagen.</div>
         <label>Anleitung vor dem Start</label><div class="row" id="hGuideRow"></div>
         <label>Spiellänge</label><div class="row" id="hPresetRow"></div>
@@ -728,7 +728,7 @@ function keepRegistered(getPeer, lampId){
 }
 
 const PREFIX = 'hvh-gemeinwohl2-';
-const APP_VERSION = 'v3-2026-12-03e';
+const APP_VERSION = 'v3-2026-12-03f';
 const AUTOJOIN_KEY = 'gemeinwohl2-autojoin';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','💩','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
@@ -1142,10 +1142,10 @@ function drawDouble(svg, frac, pot, result, fxLabel, o = {}){
    ===================================================================== */
 const BASE_RULES = [
   ['Topf-Regel', 'Jede Runde zahlt jede/r geheim 0 € bis alles in den Topf. Der Topf wird verdoppelt und an alle gleich verteilt.'],
-  ['Ziel & Flut', 'Erreicht das Gemeinwohl (alles Geld zusammen) das Ziel, ist das Haus fertig: Wer am meisten Geld hat, gewinnt. {FLUT} Wer im Schnitt den größten Anteil seines Geldes einzahlt, bekommt den 🦸 Heldenpreis.'],
+  ['Ziel & Flut', 'Erreicht das Gemeinwohl (alles Geld zusammen) das Ziel, ist das Haus fertig: Wer am meisten Geld hat, gewinnt. {FLUT} Wer insgesamt den größten Anteil seines Geldes einzahlt, bekommt den 🦸 Heldenpreis.'],
   ['Vorschlagsrecht', 'Wer in einer Runde am meisten einzahlt, darf eine Regel vorschlagen oder abschaffen. Die Mehrheit entscheidet.']
 ];
-const FLOOD_TXT = {'0':'Kommt vorher die Flut, gibt es eine andere Wertung – lasst euch überraschen 😬.', '1':'Kommt vorher die Flut, haben alle verloren. 😇 Engel ist, wer im Schnitt mindestens {N} % seines Geldes eingezahlt hat – der reichste Engel bekommt einen Trostpreis. Der Geizigste wird 👹 Oberteufel.'};
+const FLOOD_TXT = {'0':'Kommt vorher die Flut, gibt es eine andere Wertung – lasst euch überraschen 😬.', '1':'Kommt vorher die Flut, haben alle verloren. 😇 Engel ist, wer insgesamt mindestens {N} % seines Geldes eingezahlt hat – der reichste Engel bekommt einen Trostpreis. Der Geizigste wird 👹 Oberteufel.'};
 const RULES = {
   konto:      {e:'💰', n:'Kontostand-Transparenz', t:'Alle sehen, wie viel Geld jede/r hat.'},
   einzahl:    {e:'👁️', n:'Einzahlungs-Transparenz', t:'Alle sehen, wer wie viel eingezahlt und bekommen hat.'},
@@ -1577,17 +1577,19 @@ function hFlood(){
   hStep(FLOOD_MS[0], hFloodNext); hPush();
 }
 function hFloodNext(){ H.fi++; if (H.fi >= FLOOD_MS.length) return hEnd('flood'); hStep(FLOOD_MS[H.fi], hFloodNext); hPush(); }
-/* 😇/😈: Ø Anteil eingezahlt (eingezahlt ÷ Geld vor der Runde) über alle gespielten Runden.
+/* 😇/😈: Anteil eingezahlt = alles Eingezahlte ÷ alles Geld, das man vor den Runden hatte (zusammengezählt).
+   Wer sich im Lauf des Spiels steigert, wird dadurch nicht vom schwachen Start runtergezogen.
    Engel ab dem Anteil, der fürs Haus nötig gewesen wäre (H.need – bei den Voreinstellungen ≈ 50 %): „Hätten alle so gezahlt wie du, wäre das Haus fertig.“ */
 const needPct = () => Math.min(50, Math.round((H.need || needRate()) * 100));   // höchstens 50 % (bei schrägen Einstellungen wäre „nötig“ sonst > 100 %)
 function hJudge(){
   const ps = inGame(), sh = {};
-  ps.forEach(p => { let t = 0, k = 0; H.hist.forEach(h => { const b = h.before && h.before[p.pid]; if (b > 0 && h.a[p.pid] != null){ t += h.a[p.pid] / b; k++; } }); sh[p.pid] = k ? Math.round(t / k * 100) : 0; });
+  const paid = {}, had = {};
+  ps.forEach(p => { let t = 0, k = 0; H.hist.forEach(h => { const b = h.before && h.before[p.pid]; if (b > 0 && h.a[p.pid] != null){ t += h.a[p.pid]; k += b; } }); paid[p.pid] = t; had[p.pid] = k; sh[p.pid] = k ? Math.round(t / k * 100) : 0; });
   const thr = needPct();
   const angels = ps.filter(p => sh[p.pid] >= thr).sort((a, b) => b.money - a.money || sh[b.pid] - sh[a.pid]);
   const devils = ps.filter(p => sh[p.pid] < thr).sort((a, b) => sh[a.pid] - sh[b.pid] || b.money - a.money);
   const maxS = Math.max(0, ...ps.map(p => sh[p.pid]));
-  return {thr, sh, angels: angels.map(p => p.pid), devils: devils.map(p => p.pid),
+  return {thr, sh, paid, had, angels: angels.map(p => p.pid), devils: devils.map(p => p.pid),
     trost: angels.length ? angels.filter(p => p.money === angels[0].money).map(p => p.pid) : [],
     ober: devils.length ? devils.filter(p => sh[p.pid] === sh[devils[0].pid]).map(p => p.pid) : [],
     hero: maxS > 0 ? ps.filter(p => sh[p.pid] === maxS).map(p => p.pid) : []};
@@ -1703,7 +1705,7 @@ function hView(p){
   v.votedN = Object.keys(H.votes).length;
   if (p){
     v.me = {pid:p.pid, money:p.money, pay:p.pay, locked:p.locked, inGame:p.inGame, minPay:hMinPay(p), ready: !!(H.ready && H.ready.has(p.pid)), lastRes:p.last,
-      last: afterPay ? p.last : null, voted: p.pid in H.votes, place: end ? p.place : null, sh: end && H.judge ? H.judge.sh[p.pid] : null, ag: end && H.judge ? H.judge.sh[p.pid] >= H.judge.thr : null, contrib:p.contrib,
+      last: afterPay ? p.last : null, voted: p.pid in H.votes, place: end ? p.place : null, sh: end && H.judge ? H.judge.sh[p.pid] : null, paid: end && H.judge ? H.judge.paid[p.pid] : null, had: end && H.judge ? H.judge.had[p.pid] : null, ag: end && H.judge ? H.judge.sh[p.pid] >= H.judge.thr : null, contrib:p.contrib,
       mine: c && p.inGame ? {a:c.a[p.pid], pen:c.pen[p.pid] || 0, got:c.got[p.pid] || 0, excl:c.excluded.includes(p.pid), abg: abgOn ? (c.abg || {})[p.pid] || 0 : 0, abgIn: abgOn ? (c.abgIn || {})[p.pid] || 0 : 0, before:c.before[p.pid]} : null,
       lastAvg: H.hist.length ? Math.round(H.hist[H.hist.length - 1].pot / Math.max(1, inGame().length)) : null};
   }
@@ -1757,7 +1759,7 @@ const GUIDE = [
   {img:'ex', ms:14000, t:'🧮 Ein Beispiel', l:'Topf 200 € → ×2 = 400 € → <b>jede/r +100 €</b>', s:'Wer <b>nichts</b> setzt, hat am Ende am <b>meisten</b> … 😈'},
   {img:'house', t:'🏗️ Das Haus wächst', l:'Alles Geld zusammen = <b>Gemeinwohl</b>.<br>Je mehr, desto höher das Haus.', s:'🌊 Nach {R} Runden kommt die Flut.'},
   {img:'zero', ms:12000, t:'… aber wenn alle 0 € setzen?', l:'Dann wächst <b>nichts</b> – kein Haus,<br>die 🌊 Flut kommt, <b>alle verlieren</b>.', s:'Ihr seid aufeinander angewiesen.'},
-  {img:'win', t:'🏆 Wer gewinnt?', l:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → dann gibt es eine <b>andere Wertung</b> …<br>lasst euch überraschen 😬', l1:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → <b>alle verloren</b> 💀<br>🎗️ Trostpreis: der reichste 😇 Engel<br>(wer im Schnitt genug eingezahlt hat)', s:'🦸 Heldenpreis: wer im Schnitt den größten Anteil einzahlt'},
+  {img:'win', t:'🏆 Wer gewinnt?', l:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → dann gibt es eine <b>andere Wertung</b> …<br>lasst euch überraschen 😬', l1:'🏠 Haus fertig → <b>wer am meisten Geld hat</b>.<br>🌊 Flut → <b>alle verloren</b> 💀<br>🎗️ Trostpreis: der reichste 😇 Engel<br>(wer insgesamt genug eingezahlt hat)', s:'🦸 Heldenpreis: wer insgesamt den größten Anteil einzahlt'},
   {img:'rule', t:'👑 Regeln ändern', l:'Wer am meisten einzahlt,<br>darf eine <b>Regel</b> vorschlagen.', s:'Alle stimmen geheim ab 👍 👎'}
 ];
 function guideHtml(i, o = {}){
@@ -1994,7 +1996,7 @@ function renderCenter(el, s, o){
     const A = `<div class="box sk" style="margin:6px auto;max-width:900px">
       <div class="ti" style="font-size:${o.phone ? 2.4 : 2}rem">${win ? '🎉 Ihr habt es geschafft – alle zusammen!<div style="font-size:.6em">🏠 Das Haus ist fertig.</div>' : '🌊 Die Flut kam – leider haben alle verloren 😢'}</div>
       ${prizeHtml(s)}</div>`;
-    const tb = list => `<table class="res${bigG ? ' sm' : ''}${o.phone ? ' ph' : ''}"><tr><th>${o.phone ? '' : 'Platz'}</th><th>Spieler</th><th class="n">Geld</th><th class="n">Ø&nbsp;%</th><th class="n">${o.phone ? 'gezahlt' : 'eingezahlt'}</th></tr>
+    const tb = list => `<table class="res${bigG ? ' sm' : ''}${o.phone ? ' ph' : ''}"><tr><th>${o.phone ? '' : 'Platz'}</th><th>Spieler</th><th class="n">Geld</th><th class="n">${o.phone ? '%' : 'Anteil'}</th><th class="n">${o.phone ? 'gezahlt' : 'eingezahlt'}</th></tr>
         ${list.map(p => `<tr${!win && ((s.prizes || {}).trost || []).includes(p.pid) ? ' style="background:#fff3bf"' : ''}><td>${p.place}.</td><td>${win ? '' : p.ag ? '😇 ' : '😈 '}${esc(p.avatar + ' ' + p.name)}${p.bot && !bigG && !o.phone ? ' 🤖' : ''}</td><td class="n">${eur(p.money)}</td><td class="n">${p.sh != null ? p.sh + '&nbsp;%' : ''}</td><td class="n">${eur(p.contrib)}</td></tr>`).join('')}</table>`;
     const B = `<div class="box sk" style="margin:${o.phone ? '10px' : '6px'} auto;max-width:900px;text-align:left"><div class="ti" style="font-size:1.6rem">🔍 Jetzt wird alles aufgedeckt</div>
       ${!bigG || o.phone ? tb(rank) : `<div class="tb2">${tb(rank.slice(0, Math.ceil(rank.length / 2)))}${tb(rank.slice(Math.ceil(rank.length / 2)))}</div>`}</div>`;
@@ -2022,7 +2024,7 @@ function floodRender(el, s, o){
   const box = inner => `<div class="flbox wide${ph ? ' ph' : ''}">${inner}</div>`;
   const nm = r => esc(r.name) + (r.pid === myId ? ' (du)' : '');
   const chip = (r, extra, delay) => `<div class="fchip${r.pid === myId ? ' me' : ''}" style="${d || `animation-delay:${delay.toFixed(2)}s`}">${extra[0] || ''}<span class="ae">${esc(r.avatar)}</span><span class="nm">${nm(r)}</span>${extra[1] || ''}</div>`;
-  const myLine = me && (fi === 1 || fi === 2) ? `<div class="flme ${me.g === 'a' ? 'up' : 'dn'}" style="${d || 'animation:fadeIn .5s 4.5s both'}">Du: ${me.g === 'a' ? '😇 Engel' : '😈 Teufel'} · im Schnitt <b>${me.sh} %</b> eingezahlt</div>` : '';
+  const myLine = me && (fi === 1 || fi === 2) ? `<div class="flme ${me.g === 'a' ? 'up' : 'dn'}" style="${d || 'animation:fadeIn .5s 4.5s both'}">Du: ${me.g === 'a' ? '😇 Engel' : '😈 Teufel'} · insgesamt <b>${me.sh} %</b> eingezahlt</div>` : '';
   if (fi === 0){
     el.innerHTML = box(`${head('🌊 Die Flut!', 'Oh nein – <b>ihr seid alle ertrunken!</b> 💀', 'Niemand gewinnt. Das Haus ist komplett weggespült.')}
       <div class="flhouse"><svg class="flh" width="${ph ? 150 : 210}" height="${ph ? 282 : 395}"></svg></div>
@@ -2032,7 +2034,7 @@ function floodRender(el, s, o){
   }
   if (fi === 1){   // 😈 Teufel – von „fast Engel“ bis zum 👹 Oberteufel
     const D = F.devils.map(pid => R[pid]).filter(Boolean), nd = D.length;
-    if (!nd){ el.innerHTML = box(head('😇 Kein einziger Teufel!', `Alle haben im Schnitt mindestens <b>${thr} %</b> eingezahlt.`, '')) + myLine; return; }
+    if (!nd){ el.innerHTML = box(head('😇 Kein einziger Teufel!', `Alle haben insgesamt mindestens <b>${thr} %</b> eingezahlt.`, '')) + myLine; return; }
     const {step, T1} = flTimes(nd), top = D[0], rest = D.slice(1);
     el.innerHTML = box(`${head('😈 Die Teufel', `weniger als <b>${thr} %</b> eingezahlt`, '')}
       <div class="fober" style="${d || `animation-delay:${T1.toFixed(2)}s`}"><div class="fohorn">👹 Oberteufel</div><span class="ae">${esc(top.avatar)}</span><b>${nm(top)}</b><span class="fpct">nur ${top.sh} %</span></div>
@@ -2041,7 +2043,7 @@ function floodRender(el, s, o){
   }
   if (fi === 2){   // 😇 Engel aufs Treppchen – der reichste bekommt den 🎗️ Trostpreis
     const A = F.angels.map(pid => R[pid]).filter(Boolean);
-    if (!A.length){ el.innerHTML = box(`${head('😈 Kein einziger Engel!', `Niemand hat im Schnitt <b>${thr} %</b> eingezahlt –<br>ihr wart <b>alle</b> Teufel.`, 'Kein Trostpreis.')}
+    if (!A.length){ el.innerHTML = box(`${head('😈 Kein einziger Engel!', `Niemand hat insgesamt <b>${thr} %</b> eingezahlt –<br>ihr wart <b>alle</b> Teufel.`, 'Kein Trostpreis.')}
       <div class="flall">${F.rows.map((r, i) => `<span class="${r.pid === myId ? 'me' : ''}" style="animation-delay:${.6 + (i % 14) * .06}s">${esc(r.avatar)}</span>`).join('')}</div>${myLine}`); return; }
     const pod = A.slice(0, 3), rest = A.slice(3);
     const col = (r, k) => r ? `<div class="fpcol p${k}${r.pid === myId ? ' me' : ''}" style="${d || `animation-delay:${[0, 3.4, 2.2, 1.2][k]}s`}"><div class="ae">${esc(r.avatar)}</div><div class="nm">${nm(r)}</div><div class="mo">${eur(r.money)} <small>· ${r.sh} %</small></div><div class="blk">${k === 1 ? '🎗️' : k}</div></div>` : `<div class="fpcol p${k} empty"></div>`;
@@ -2054,7 +2056,7 @@ function floodRender(el, s, o){
   }
   const HE = F.hero.map(pid => R[pid]).filter(Boolean);   // 🦸 Heldenpreis
   el.innerHTML = box(`${head('🦸 Heldenpreis', 'Wer hat am meisten für alle gegeben?', '')}
-    <div class="fhero" style="${d}">${HE.length ? HE.slice(0, 3).map(r => `<div class="fhc${r.pid === myId ? ' me' : ''}"><span class="ae">${esc(r.avatar)}</span><b>${nm(r)}</b><span class="fpct">im Schnitt ${r.sh} % eingezahlt</span></div>`).join('') + (HE.length > 3 ? `<div class="fhc">… und ${HE.length - 3} weitere</div>` : '') : '<div class="fhc">niemand 😶</div>'}</div>
+    <div class="fhero" style="${d}">${HE.length ? HE.slice(0, 3).map(r => `<div class="fhc${r.pid === myId ? ' me' : ''}"><span class="ae">${esc(r.avatar)}</span><b>${nm(r)}</b><span class="fpct">insgesamt ${r.sh} % eingezahlt</span></div>`).join('') + (HE.length > 3 ? `<div class="fhc">… und ${HE.length - 3} weitere</div>` : '') : '<div class="fhc">niemand 😶</div>'}</div>
     <div class="flend" style="${d || 'animation-delay:2.6s'}">Viel Glück beim nächsten Mal! 🍀</div>`);
 }
 /* 🔁 Umverteilung als eigener Takt: die Geizigsten geben ab – Münzen fliegen zu allen – „Haha!“ */
@@ -2225,11 +2227,11 @@ function prizeHtml(s){
   if (s.outcome === 'win') h += line('🏆', 'Sieg', `${nm(pz.win || [])} – das meiste Geld, als das Haus fertig war.`);
   else {
     h += line('💀', 'Niemand gewinnt', 'Das Haus wurde weggespült – ihr wart zusammen zu geizig.');
-    h += (pz.trost || []).length ? line('🎗️', 'Trostpreis', `${nm(pz.trost)} – der reichste 😇 Engel (im Schnitt mindestens ${pz.thr} % eingezahlt).`)
-      : line('😈', 'Kein einziger Engel', `Niemand hat im Schnitt ${pz.thr} % eingezahlt – kein Trostpreis.`);
+    h += (pz.trost || []).length ? line('🎗️', 'Trostpreis', `${nm(pz.trost)} – der reichste 😇 Engel (insgesamt mindestens ${pz.thr} % eingezahlt).`)
+      : line('😈', 'Kein einziger Engel', `Niemand hat insgesamt ${pz.thr} % eingezahlt – kein Trostpreis.`);
     if ((pz.ober || []).length) h += line('👹', 'Oberteufel', `${nmS(pz.ober)} – am geizigsten.`);
   }
-  if ((pz.hero || []).length) h += line('🦸', 'Heldenpreis', `${nmS(pz.hero)} – im Schnitt der größte Anteil eingezahlt.`);
+  if ((pz.hero || []).length) h += line('🦸', 'Heldenpreis', `${nmS(pz.hero)} – insgesamt der größte Anteil eingezahlt.`);
   return h;
 }
 const stageOf2 = (s, t) => stageCalc(t, s.startTotal, s.goal);
@@ -2554,12 +2556,12 @@ function pRender(fresh){
     el.innerHTML = head + `<div class="box sk" style="margin:8px auto"><div style="font-size:3rem">${medal}</div>
       ${fl ? '' : '<div class="ti" style="font-size:1.4rem">🎉 Ihr habt es alle zusammen geschafft!</div>'}
       <div class="ti" style="font-size:1.6rem">${fl ? '🌊 Alle haben verloren' : `Platz ${me.place} von ${s.players.length}`}</div>
-      ${fl ? `<div style="font-size:1.2rem">Du warst ${me.ag ? '😇 <b>Engel</b>' : '😈 <b>Teufel</b>'} – im Schnitt ${me.sh} % eingezahlt</div>` : ''}
+      ${fl ? `<div style="font-size:1.2rem">Du warst ${me.ag ? '😇 <b>Engel</b>' : '😈 <b>Teufel</b>'} – insgesamt ${me.sh} % eingezahlt</div>` : ''}
       ${!fl && hz('win') ? '<div class="ti" style="font-size:1.5rem">🏆 Du hast gewonnen!</div>' : ''}
       ${fl && hz('trost') ? '<div class="ti" style="font-size:1.5rem">🎗️ Trostpreis für dich – der reichste Engel!</div>' : ''}
       ${fl && hz('ober') ? '<div class="ti" style="font-size:1.5rem">👹 Du bist der Oberteufel!</div>' : ''}
       ${hz('hero') ? '<div class="ti" style="font-size:1.5rem">🦸 Heldenpreis für dich – am meisten für alle gegeben!</div>' : ''}
-      <div>Du hast ${eur(me.money)} · insgesamt eingezahlt: ${eur(me.contrib)}${me.sh != null ? `<br>📊 Im Schnitt hast du <b>${me.sh} %</b> deines Geldes eingezahlt.` : ''}</div></div><div id="pEnd"></div>`;
+      <div>Du hast ${eur(me.money)} · insgesamt eingezahlt: ${eur(me.contrib)}${me.sh != null ? `<br>📊 Insgesamt hast du <b>${me.sh} %</b> deines Geldes eingezahlt:<br><small>${eur(me.paid || 0)} von ${eur(me.had || 0)} (dein Geld vor jeder Runde, zusammengezählt)</small>` : ''}</div></div><div id="pEnd"></div>`;
     renderCenter($('pEnd'), s, {phone:!document.body.classList.contains('wide'), fresh});
     show('pAgain', false);
     if (C.isCreator){ const b = document.createElement('button'); b.className = 'go'; b.style.cssText = 'width:100%;margin-top:10px;font-size:1.3rem'; b.textContent = '🔄 Neues Spiel'; b.onclick = () => hNewGame(); el.appendChild(b); }
