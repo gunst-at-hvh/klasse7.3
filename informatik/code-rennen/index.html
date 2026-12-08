@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#050b17">
 <title>Code-Rennen</title>
 <style>
-:root{--bg:#050b17;--panel:#0a1730;--panel2:#0d1f3f;--line:#1b3a66;--A:#27e0ff;--B:#ff6a3c;--ink:#e6f3ff;--mut:#86a2c4;--ok:#3dff9a;--bad:#ff4d5e;--gold:#ffd24a}
+:root{--bg:#050b17;--panel:#0a1730;--panel2:#0d1f3f;--line:#1b3a66;--A:#27e0ff;--B:#ff4040;--ink:#e6f3ff;--mut:#86a2c4;--ok:#3dff9a;--bad:#ff4d5e;--gold:#ffd24a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;background:
@@ -82,7 +82,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 @media(max-width:800px){.teams{grid-template-columns:1fr}}
 .team{border:3px solid var(--line);border-radius:18px;padding:14px;background:var(--panel)}
 .team.A{border-color:var(--A);box-shadow:0 0 28px rgba(39,224,255,.18)}
-.team.B{border-color:var(--B);box-shadow:0 0 28px rgba(255,106,60,.18)}
+.team.B{border-color:var(--B);box-shadow:0 0 28px rgba(255,64,64,.18)}
 .team h2{font-size:1.6rem;display:flex;justify-content:space-between;align-items:center}
 .slots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .slot{width:38px;height:46px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:1.3rem}
@@ -137,7 +137,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 .rock.bad::after{content:"!";position:absolute;top:2px;right:6px;color:var(--bad);font-weight:900}
 .B .rock,.B .swh{border-color:var(--B);color:var(--B)}
 .B .rock.on .knob{background:var(--B);color:#1b0600}
-.B .rock.off .knob{background:#3a1608;color:var(--B)}
+.B .rock.off .knob{background:#3a0d0d;color:var(--B)}
 .B .rock.bad{border-color:var(--bad)}
 .sumbox{text-align:center;font-weight:900;font-size:1.15rem;margin:6px 0;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
 .sumbox span{display:inline-block;background:#06122a;border:2px solid var(--line);border-radius:10px;padding:2px 14px;min-width:80px}
@@ -170,7 +170,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 #bgCircuit .pins{fill:none;stroke:#27e0ff;stroke-width:8;stroke-dasharray:3 9;opacity:.26}
 #bgCircuit .nd{fill:#050b17;stroke:#27e0ff;stroke-width:2;opacity:.45}
 #bgCircuit .pulse{fill:none;stroke:#27e0ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:40 900;opacity:.55;animation:trace 9s linear infinite}
-#bgCircuit .pulse.o{stroke:#ff6a3c;animation-duration:12s;animation-delay:-4s}
+#bgCircuit .pulse.o{stroke:#ff4040;animation-duration:12s;animation-delay:-4s}
 @keyframes trace{from{stroke-dashoffset:940}to{stroke-dashoffset:0}}
 #home,#join,#host,#stu{position:relative;z-index:1}
 
@@ -185,7 +185,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 .pad{height:46px;border-radius:8px;border:2px solid #16345e;background:#07142b;display:grid;place-items:center;font:900 1.1rem ui-monospace,Consolas,monospace;color:#2a4a78;transition:transform .06s,background .06s,box-shadow .06s}
 .pad.fx{border-style:dashed}
 .pad.on{background:#0b3a55;border-color:var(--A);color:var(--A)}
-.seq.B .pad.on{background:#4a1d0c;border-color:var(--B);color:var(--B)}
+.seq.B .pad.on{background:#4a1414;border-color:var(--B);color:var(--B)}
 .pad.play{transform:translateY(2px) scale(.95);outline:2px solid #fff}
 .pad.on.play{background:var(--A);color:#001222;box-shadow:0 0 20px var(--A)}
 .seq.B .pad.on.play{background:var(--B);color:#1b0600;box-shadow:0 0 20px var(--B)}
@@ -203,7 +203,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 .swh.glowh{color:var(--gold);text-shadow:0 0 8px var(--gold)}
 @keyframes glowpulse{0%,100%{box-shadow:0 0 0 0 rgba(39,224,255,0)}50%{box-shadow:0 0 16px 3px rgba(39,224,255,.75)}}
 .B .rock.glow,.B .fchip{animation-name:glowpulseB}
-@keyframes glowpulseB{0%,100%{box-shadow:0 0 0 0 rgba(255,106,60,0)}50%{box-shadow:0 0 16px 3px rgba(255,106,60,.75)}}
+@keyframes glowpulseB{0%,100%{box-shadow:0 0 0 0 rgba(255,64,64,0)}50%{box-shadow:0 0 16px 3px rgba(255,64,64,.75)}}
 
 /* Hilfe */
 .helpTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -230,6 +230,50 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 .introSteps{counter-reset:s;list-style:none;padding:0}
 .introSteps li{counter-increment:s;margin:8px 0;padding:8px 12px 8px 46px;border:2px solid var(--line);border-radius:12px;position:relative}
 .introSteps li::before{content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--A);color:#001222;display:grid;place-items:center;font-weight:900}
+
+/* Team-Rot-Oberfläche: im Schülerbereich wird die Hauptfarbe rot */
+#stu.tmB{--A:#ff4040}
+#stu.tmB input:focus{box-shadow:0 0 0 3px rgba(255,64,64,.25)}
+#stu.tmB .wslot.me{animation-name:glowB}
+body.tmB #bgCircuit .tr,body.tmB #bgCircuit .ic,body.tmB #bgCircuit .pins,body.tmB #bgCircuit .nd,body.tmB #bgCircuit .pulse{stroke:#ff4040}
+body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
+@keyframes glowB{0%,100%{box-shadow:0 0 0 0 rgba(255,64,64,0)}50%{box-shadow:0 0 18px 4px rgba(255,64,64,.55)}}
+/* Wortzeilen mit Emoji, Namenskürzel und Fortschrittspunkten */
+.tm{margin:4px 0 12px}
+.rowHead{font-weight:900;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;text-align:center;margin-bottom:2px}
+.tm .wordBox{gap:4px;align-items:flex-start;margin:2px 0 4px}
+.wcol{display:flex;flex-direction:column;align-items:center;width:clamp(30px,9.4vw,44px);gap:2px}
+.wcol .wslot{width:100%}
+.wcol .wslot.me::after{display:none}
+.wcol.off{opacity:.4}
+.pips{display:flex;gap:2px;width:80%}
+.pips i{flex:1;height:4px;border-radius:2px;background:#16305a}
+.pips i.f{background:var(--ok);box-shadow:0 0 5px var(--ok)}
+.who{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:.85rem}
+.who small{font-size:.5rem;font-weight:800;color:var(--mut);letter-spacing:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.wcol .wslot.me + .pips + .who small{color:var(--gold)}
+.tm.opp{opacity:.9;margin-top:0}
+.tm.opp .wcol{width:clamp(24px,7.4vw,34px)}
+.tm.opp .wslot{height:clamp(30px,8vw,38px);font-size:1rem;border-color:#2a4a78}
+.tm.opp .who{font-size:.7rem}
+.tm.opp .who small{font-size:.45rem}
+.tm.opp.B .wslot:not(.on),.tm.mine.B .wslot:not(.on){border-color:#6a2a2a}
+.emojis{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:158px;overflow:auto;padding:4px}
+.emojis button{font-size:1.35rem;padding:2px 6px;border-color:var(--line);border-radius:10px;background:#06122a}
+.emojis button.on{border-color:var(--gold);background:#0a1f45;box-shadow:0 0 10px rgba(255,210,74,.5)}
+.lobbyBox{margin:10px 0}
+.cdLine{font-weight:900;font-size:1.1rem;color:var(--gold);min-height:1.4em}
+.roster{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.rchip{background:#06122a;border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.9rem}
+.invite{margin-top:12px;text-align:center}
+.invite .code{font-size:2.4rem;font-weight:900;letter-spacing:.14em;color:var(--A);text-shadow:0 0 14px rgba(39,224,255,.6)}
+.invite .qr{background:#fff;border-radius:12px;padding:8px;width:min(190px,60vw);margin:8px auto}
+.invite .qr svg{width:100%;height:auto;display:block}
+.invite .qr:empty{display:none}
+.invite .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.slotc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.slotc .who{font-size:1rem} .slotc .who small{font-size:.7rem}
+.slotc .pips{width:100%}
 </style>
 </head>
 <body>
@@ -269,6 +313,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
     <p class="muted">Zwei Teams, ein Passwort: Wer entschlüsselt seine Buchstaben zuerst und bootet den Rechner?</p>
     <div class="choices">
       <button class="go" id="btnHost">👩‍🏫 Lehrkraft: Raum erstellen</button>
+      <button id="btnOpen">🎲 Offenes Spiel eröffnen <small style="display:block;font-weight:600;opacity:.8;font-size:.8rem">ohne Lehrer-Ansicht · Runden starten automatisch</small></button>
       <button id="btnJoin">🎮 Spieler: Beitreten</button>
       <button class="ghost small" id="btnOffline">🧪 Test ohne Internet (nur Lehrer-Ansicht + Bots)</button>
     </div>
@@ -279,11 +324,13 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 <!-- Beitreten -->
 <section id="join" class="hidden">
   <div class="card homeCard">
-    <h1>Beitreten</h1>
-    <label class="lbl" for="jCode">Raum-Code</label>
-    <input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" class="mono" style="font-size:2rem;text-align:center;letter-spacing:.2em;text-transform:uppercase">
+    <h1 id="jTitle">Beitreten</h1>
+    <div id="jCodeWrap"><label class="lbl" for="jCode">Raum-Code</label>
+    <input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" class="mono" style="font-size:2rem;text-align:center;letter-spacing:.2em;text-transform:uppercase"></div>
     <label class="lbl" for="jName">Dein Name</label>
     <input id="jName" maxlength="16" autocomplete="off" placeholder="z. B. Mo">
+    <label class="lbl">Dein Emoji</label>
+    <div class="emojis" id="jEmoji"></div>
     <div class="choices"><button class="go" id="jGo">Los geht's</button><button class="ghost small" id="jBack">Zurück</button></div>
   </div>
 </section>
@@ -320,6 +367,8 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
           <div class="row" id="setTheme"></div>
           <label class="lbl">Hilfe unter Fertigen</label>
           <div class="row" id="setChat"></div>
+          <label class="lbl">Rundenstart</label>
+          <div class="row" id="setAuto"></div>
         </div>
         <div class="card" style="margin-top:12px">
           <h2>Spieler <span class="muted" id="hCount"></span></h2>
@@ -340,6 +389,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
               <label class="muted" style="font-size:.9rem"><input type="checkbox" id="botErr" checked style="width:auto"> Bots machen Fehler</label>
             </div>
             <div class="row"><button class="small" id="btnMe">👤 Selbst mitspielen (Test)</button></div>
+            <div class="row"><span class="muted" style="font-size:.85rem">Ich spiele in:</span><span class="row" id="setMeTeam" style="display:inline-flex;margin:0"></span></div>
           </div>
           <div class="startRow">
             <button class="go" id="hStart">▶ Runde starten</button>
@@ -377,7 +427,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 <!-- Schüler -->
 <section id="stu" class="hidden">
   <div id="stuIntro" class="intro hidden"></div>
-  <button class="floatBtn small hidden" id="stuBack">↩ Lehrer-Ansicht</button>
+  <button class="floatBtn small hidden" id="stuBack">⚙ Spielleitung</button>
   <div id="stuMain"></div>
   <div id="stuSheet"></div>
 </section>
@@ -452,7 +502,7 @@ function keepRegistered(getPeer, lampId){
    ===================================================================== */
 const H = {
   code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [],
-  cfg: {mode: 'decode', theme: 'mix', chat: false}, tempo: 'mixed', botErr: true,
+  cfg: {mode: 'decode', theme: 'mix', chat: false, auto: false}, forceMe: '', autoAt: 0, autoN: 0, lobbySig: '', openGame: false, tempo: 'mixed', botErr: true,
   round: 0, used: new Set(), words: {A: '', B: ''}, curMode: 'decode', t0: 0, tEnd: 0, winner: null,
   chatLog: [], bots: [], me: null, ticker: null, botTimers: new Set(), lastRes: null
 };
@@ -473,7 +523,7 @@ function joinUrl(code){
 }
 
 function hOpen(offline){
-  H.offline = !!offline; show('home', false); show('host'); renderSettings();
+  H.offline = !!offline; show('home', false); show('join', false); show('host'); renderSettings();
   if (offline){ H.code = 'TEST'; $('hCode').textContent = 'TEST'; $('hCodeSmall').textContent = 'TEST'; $('hUrl').textContent = '(Offline-Test, kein Beitritt von außen)'; $('hNet').textContent = '🧪 Offline-Test: nur Bots und Selbst-Mitspielen'; hRender(); return; }
   hOpenPeer(); hRender();
 }
@@ -486,6 +536,7 @@ function hOpenPeer(){
     const url = joinUrl(H.code); $('hUrl').textContent = url.replace(/^https?:\/\//, '');
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('hQr').innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch(e){}
     $('hNet').textContent = '✅ Bereit – Spieler können beitreten.'; netInfo('');
+    if (H.openGame && H.me && S.phase !== 'play') sRender();
   });
   peer.on('connection', conn => {
     conn.on('data', m => hOnMsg(conn, m));
@@ -528,10 +579,39 @@ function hFromPlayer(p, m){
   else if (m.t === 'sug') hSug(p, m);
   else if (m.t === 'peek'){ p.peek = m.pid || null; if (p.peek) hSendPeek(p, H.players.get(p.peek)); }
 }
+function hLobbyMsg(){
+  const list = hOrdered().filter(p => p.online);
+  return {t: 'lobby', n: list.length, need: MINP, max: MAXP, auto: !!H.cfg.auto, left: H.autoAt ? Math.max(0, H.autoAt - Date.now()) : -1, players: list.map(p => ({a: p.avatar, n: p.name}))};
+}
+function hBroadcastLobby(force){
+  if (H.phase === 'play') return;
+  const m = hLobbyMsg(), sig = JSON.stringify([m.n, m.players, m.auto, H.autoAt]);
+  if (!force && sig === H.lobbySig) return; H.lobbySig = sig;
+  H.players.forEach(p => { if (p.online) hSend(p, m); });
+}
+function hGoLobby(text){
+  H.phase = 'lobby'; H.autoAt = 0; H.lobbySig = '';
+  H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: text || 'Gleich geht\'s los …', lobby: true}); }); hRender();
+}
+function hAutoTick(){
+  const now = Date.now(), n = hActive().length, sec = () => Math.max(0, Math.ceil((H.autoAt - now) / 1000));
+  if (!H.cfg.auto){ if (H.autoAt){ H.autoAt = 0; hBroadcastLobby(true); } $('hNext').textContent = '▶ Nächste Runde (Teams neu mischen)'; return; }
+  if (H.phase === 'lobby'){
+    if (n < MINP){ if (H.autoAt){ H.autoAt = 0; hBroadcastLobby(true); } H.autoN = n; return; }
+    if (!H.autoAt || n !== H.autoN){ H.autoN = n; H.autoAt = now + (n >= MAXP ? 5000 : 15000); hBroadcastLobby(true); }
+    $('hStartInfo').textContent = '⏱ Automatischer Start in ' + sec() + ' s';
+    if (now >= H.autoAt) hStart();
+  } else if (H.phase === 'result'){
+    if (!H.autoAt){ H.autoAt = now + 22000; hBroadcastLobby(true); }
+    $('hNext').textContent = '▶ Nächste Runde (' + sec() + ' s)';
+    if (now >= H.autoAt){ if (n >= MINP) hStart(); else hGoLobby(); }
+  } else H.autoAt = 0;
+}
 function hSyncPlayer(p){          // nach Beitritt / Neuverbindung: aktuellen Stand schicken
   if (H.phase === 'lobby' || !p.inRound){
-    hSend(p, {t: 'wait', text: H.phase === 'lobby' ? 'Gleich geht\'s los – schau auf den Beamer.' : 'Eine Runde läuft gerade. Du bist in der nächsten dabei!', lobby: H.phase === 'lobby'});
+    hSend(p, {t: 'wait', text: H.phase === 'lobby' ? 'Gleich geht\'s los …' : 'Eine Runde läuft gerade. Du bist in der nächsten dabei!', lobby: H.phase === 'lobby'});
     if (H.phase === 'result') hSend(p, hEndMsg(p));
+    if (H.phase !== 'play') hSend(p, hLobbyMsg());
     return;
   }
   hSend(p, hTaskMsg(p));
@@ -558,6 +638,10 @@ function hStart(){
   } else {
     const t = L.snakeTeams(list.map(p => p.pid), speedOf, H.round); list.forEach(p => p.team = t.A.includes(p.pid) ? 'A' : 'B');
   }
+  if (H.forceMe && H.me && H.me.online && list.includes(H.me) && H.me.team !== H.forceMe){
+    const other = list.find(x => x !== H.me && x.team === H.forceMe), old = H.me.team; H.me.team = H.forceMe; if (other) other.team = old;
+  }
+  H.autoAt = 0;
   H.players.forEach(p => { p.inRound = false; });
   list.forEach(p => { p.inRound = true; });
   const nA = hTeamMembers('A').length, nB = hTeamMembers('B').length;
@@ -583,10 +667,16 @@ function hWordView(t, p){
 function hTaskMsg(p){
   const t = p.team, wv = hWordView(t, p);
   return {t: 'task', round: H.round, mode: p.mode, team: t, slot: p.slot, step: p.step, e: p.e, errs: p.errs, done: p.done, t0: H.t0, now: Date.now(),
-    word: wv, mates: hMates(t), chat: H.cfg.chat, code: p.mode === 'decode' ? L.bits8(p.letter) : null, letter: p.mode === 'send' ? p.letter : null};
+    word: wv, mates: hMates(t), own: hTeamView(t), opp: hTeamView(t === 'A' ? 'B' : 'A'), chat: H.cfg.chat, code: p.mode === 'decode' ? L.bits8(p.letter) : null, letter: p.mode === 'send' ? p.letter : null};
 }
-function hProg(t){
-  hTeamMembers(t).forEach(p => { const wv = hWordView(t, p); hSend(p, {t: 'prog', word: wv, mates: hMates(t)}); });
+function hTeamView(t){
+  const mem = hTeamMembers(t), word = H.words[t];
+  return {len: word.length, steps: STEPS[H.curMode], full: H.curMode === 'send' ? word : null,
+    slots: mem.map(p => ({slot: p.slot, avatar: p.avatar, name: p.name, step: p.step, done: p.done, online: p.online, letter: p.done ? p.letter : null}))};
+}
+function hProg(){
+  ['A', 'B'].forEach(t => { const o = t === 'A' ? 'B' : 'A';
+    hTeamMembers(t).forEach(p => { hSend(p, {t: 'prog', word: hWordView(t, p), mates: hMates(t), own: hTeamView(t), opp: hTeamView(o)}); }); });
 }
 
 /* ---- Prüfung ---- */
@@ -605,21 +695,22 @@ function hChk(p, m){
   hSend(p, {t: 'res', kind: m.kind, ok, e: p.e, errs: p.errs, step: p.step, done: p.done});
   if (ok) p.view = {bits: '01000000', step: p.step, num: '', letter: ''};
   hForwardPeek(p);
-  if (p.done){ hProg(p.team); hCheckWin(p.team); }
+  if (ok) hProg();
+  if (p.done) hCheckWin(p.team);
   hRender();
 }
 function hForceDone(p){          // Notfall: Lehrkraft schaltet Buchstaben frei
   if (H.phase !== 'play' || !p.inRound || p.done) return;
   p.done = true; p.doneAt = Date.now(); p.time = null; p.step = STEPS[p.mode];
   hSend(p, {t: 'res', kind: 'skip', ok: true, e: 0, errs: p.errs, step: p.step, done: true});
-  hForwardPeek(p); hProg(p.team); hCheckWin(p.team); hRender();
+  hForwardPeek(p); hProg(); hCheckWin(p.team); hRender();
 }
 function hCheckWin(t){
   if (H.phase !== 'play') return;
   if (hTeamMembers(t).every(p => p.done)) hWin(t);
 }
 function hWin(t){
-  H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots();
+  H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots(); H.autoAt = H.cfg.auto ? Date.now() + 22000 : 0; H.lobbySig = '';
   const mem = hOrdered().filter(p => p.inRound), dur = (H.tEnd - H.t0) / 1000;
   const adj = mem.map(p => ({p, a: L.adjTime(p.done && p.time != null ? p.time : dur * 1.3 + PENALTY * p.errs, p.letter)}));
   const med = L.median(adj.map(x => x.a)) || 1;
@@ -717,6 +808,8 @@ function renderSettings(){
   mk('setMode', [['decode', '📥 Entschlüsseln'], ['send', '📤 Senden'], ['alt', '🔁 abwechselnd']], H.cfg.mode, v => H.cfg.mode = v);
   mk('setTheme', Object.entries(L.THEME_NAMES), H.cfg.theme, v => H.cfg.theme = v);
   mk('setChat', [['0', 'nur Vorschläge'], ['1', '+ Kurznachricht']], H.cfg.chat ? '1' : '0', v => H.cfg.chat = v === '1');
+  mk('setAuto', [['0', '👩‍🏫 Lehrkraft startet'], ['1', '⏱ automatisch']], H.cfg.auto ? '1' : '0', v => { H.cfg.auto = v === '1'; H.autoAt = 0; H.lobbySig = ''; hRender(); });
+  mk('setMeTeam', [['', '🎲 zufällig'], ['A', '◆ Blau'], ['B', '▲ Rot']], H.forceMe, v => H.forceMe = v);
   mk('setTempo', [['mixed', '🎲 gemischt'], ['fast', '⚡ schnell'], ['normal', '🙂 normal'], ['slow', '🐢 langsam']], H.tempo, v => H.tempo = v);
 }
 function hRender(){
@@ -726,6 +819,7 @@ function hRender(){
   else if (H.phase === 'play') hRenderPlay();
   else hRenderResult();
   if (H.detailsOpen) hRenderDetails();
+  hBroadcastLobby();
 }
 function hRenderLobby(){
   const list = hOrdered();
@@ -741,7 +835,8 @@ function hRenderPlay(){
   $('hModeInfo').textContent = H.curMode === 'decode' ? '📥 Entschlüsseln: Code → Zahl → Buchstabe' : '📤 Senden: Buchstabe → Zahl → Binärcode';
   $('hTeams').innerHTML = ['A', 'B'].map(t => {
     const mem = hTeamMembers(t), done = mem.filter(p => p.done).length, word = H.words[t];
-    const slots = [...word].map((c, i) => `<div class="slot ${mem.some(p => p.done && p.slot === i) ? 'on' : ''}">${mem.some(p => p.done && p.slot === i) ? '✓' : ''}</div>`).join('');
+    const slots = [...word].map((c, i) => { const o = mem.find(p => p.slot === i), d = o && o.done;
+      return `<div class="slotc"><div class="slot ${d ? 'on' : ''}">${d ? '✓' : ''}</div>${o ? `<span class="pips">${[...Array(STEPS[H.curMode])].map((_, k) => `<i class="${d || k < o.step ? 'f' : ''}"></i>`).join('')}</span><span class="who">${esc(o.avatar)}<small>${esc([...o.name].slice(0, 6).join(''))}</small></span>` : ''}</div>`; }).join('');
     return `<div class="team ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${done}/${mem.length}</span></h2>
       <div class="bar t${t}"><i style="width:${mem.length ? done / mem.length * 100 : 0}%"></i></div>
       <div class="muted" style="margin-top:6px">Passwort mit ${word.length} Zeichen</div>
@@ -781,7 +876,7 @@ function hRenderDetails(){
 function hBind(){
   $('hStart').onclick = () => { ac(); hStart(); };
   $('hNext').onclick = () => { ac(); hStart(); };
-  $('hToLobby').onclick = () => { H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: 'Gleich geht\'s los – schau auf den Beamer.', lobby: true}); }); hRender(); };
+  $('hToLobby').onclick = () => { H.autoAt = 0; H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: 'Gleich geht\'s los …', lobby: true}); }); hRender(); };
   $('hAbort').onclick = () => { if (confirm('Runde wirklich abbrechen?')){ hStopBots(); H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: 'Runde abgebrochen.', lobby: true}); }); hRender(); } };
   const tgl = (btn, id) => { btn.onclick = () => { const el = $(id); el.classList.toggle('hidden'); H.detailsOpen = !el.classList.contains('hidden'); if (H.detailsOpen) hRenderDetails(); }; };
   tgl($('hDetailsBtn'), 'hDetails'); tgl($('hDetailsBtn2'), 'hDetails2');
@@ -796,18 +891,23 @@ function hBind(){
   fullscreenBtn($('hFs'));
   $('stuBack').onclick = () => hShowStudent(false);
 }
-function hAddMe(){
-  const p = hNewPlayer('me-local', 'Ich (Test)', '🧑‍🏫'); p.local = true; p.recv = sOnMsg; H.me = p;
-  S.local = true; S.pid = p.pid; S.send = m => setTimeout(() => hFromPlayer(p, m), 0);
+function hAddMe(name, avatar){
+  const p = hNewPlayer('me-local', name || 'Ich (Test)', avatar || '🧑‍🏫'); p.local = true; p.recv = sOnMsg; H.me = p;
+  S.local = true; S.pid = p.pid; S.name = p.name; S.avatar = p.avatar; S.code = H.code; S.send = m => setTimeout(() => hFromPlayer(p, m), 0);
   hSend(p, {t: 'welcome', v: APP_VERSION, name: p.name, avatar: p.avatar, chat: H.cfg.chat}); hSyncPlayer(p); hRender();
 }
-function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', on && !!H.me); if (on) sRender(); }
+function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', on && !!H.me); if (on) sRender(); else document.body.classList.remove('tmB'); }
+function hOpenGame(name, avatar, offline){
+  H.openGame = true; H.cfg.auto = true;
+  hOpen(!!offline); hAddMe(name, avatar); renderSettings(); hShowStudent(true);
+  try { if (localStorage.getItem('code-intro-seen') !== '1') introOpen($('stuIntro'), false); } catch(e){}
+}
 
 /* =====================================================================
    SCHÜLER
    ===================================================================== */
 const S = {phase: 'join', pid: '', name: '', avatar: '', code: '', local: false, send: null, team: 'A', mode: 'decode', slot: 0, step: 0, e: 0, errs: 0, done: false,
-  code8: '', letter: '', word: null, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', sug: null, peek: null, hBits: [0,1,0,0,0,0,0,0], helpKey: '', stepAt: 0, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
+  code8: '', letter: '', word: null, own: null, opp: null, lobby: null, lobbyAt: 0, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', sug: null, peek: null, hBits: [0,1,0,0,0,0,0,0], helpKey: '', stepAt: 0, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
 const BITS_FIX = [0, 1, 0];
 const sBitsStr = () => S.bits.join('');
 function sSendState(){ if (S.send) S.send({t: 'st', bits: sBitsStr(), step: S.step, num: S.num, letter: S.let}); }
@@ -832,14 +932,29 @@ function cConnect(){
   } else if (C.peer.open) go(); else C.peer.once('open', go);
   S.send = m => { try { if (C.conn && C.conn.open) C.conn.send(m); } catch(e){} };
 }
+const J = {mode: 'join', avatar: ''};
+function jRenderEmojis(){
+  const el = $('jEmoji'); el.innerHTML = EMOJIS.map(e => `<button type="button" class="${e === J.avatar ? 'on' : ''}" data-e="${e}">${e}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { J.avatar = b.dataset.e; jRenderEmojis(); });
+}
+function jShow(mode){
+  J.mode = mode; show('home', false); show('join');
+  $('jTitle').textContent = mode === 'open' ? 'Offenes Spiel eröffnen' : 'Beitreten';
+  show('jCodeWrap', mode !== 'open'); $('jGo').textContent = mode === 'open' ? '🎲 Spiel eröffnen' : 'Los geht\'s';
+}
+function jGo(){
+  if (J.mode !== 'open') return sJoin();
+  const name = $('jName').value.trim(); if (!name){ toast('Bitte einen Namen eingeben.'); return; }
+  ac(); try { localStorage.setItem('code-name', name); localStorage.setItem('code-avatar', J.avatar); } catch(e){}
+  hOpenGame(name, J.avatar, false);
+}
 function sJoin(){
   const code = $('jCode').value.trim().toUpperCase(), name = $('jName').value.trim();
   if (code.length !== 4 || !name){ toast('Bitte Code (4 Zeichen) und Namen eingeben.'); return; }
   ac();
   let pid; try { pid = localStorage.getItem('code-pid'); if (!pid){ pid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('code-pid', pid); } localStorage.setItem('code-name', name); } catch(e){ pid = Math.random().toString(36).slice(2); }
   S.pid = pid; S.name = name; S.code = code;
-  try { S.avatar = localStorage.getItem('code-avatar') || ''; } catch(e){}
-  if (!S.avatar){ S.avatar = EMOJIS[rnd(EMOJIS.length)]; try { localStorage.setItem('code-avatar', S.avatar); } catch(e){} }
+  S.avatar = J.avatar; try { localStorage.setItem('code-avatar', S.avatar); } catch(e){}
   show('join', false); show('stu'); S.phase = 'wait'; S.wait = 'Verbinde …'; sRender(); cConnect();
   try { if (localStorage.getItem('code-intro-seen') !== '1') introOpen($('stuIntro'), false); } catch(e){}
 }
@@ -850,11 +965,12 @@ function sOnMsg(m){
   else if (m.t === 'full'){ netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).'); }
   else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
   else if (m.t === 'task'){
-    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, sug: null, peek: null});
+    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, own: m.own, opp: m.opp, lobby: null, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, sug: null, peek: null});
     if (!S.sameRound || S.sameRound !== m.round){ S.sameRound = m.round; S.num = ''; S.let = ''; S.bits = [0,1,0,0,0,0,0,0]; }
     S.stepAt = Date.now(); introStudentClose();
     sRender();
-  } else if (m.t === 'prog'){ S.word = m.word; S.mates = m.mates; sPartial(); }
+  } else if (m.t === 'prog'){ S.word = m.word; S.mates = m.mates; S.own = m.own; S.opp = m.opp; sPartial(); }
+  else if (m.t === 'lobby'){ S.lobby = m; S.lobbyAt = Date.now(); updLobby(); }
   else if (m.t === 'res'){ sOnRes(m); }
   else if (m.t === 'sug'){ S.sug = m; sPing(); toast(`🤝 ${m.avatar} ${m.name} hat dir einen Vorschlag geschickt`, 'chat'); sPartial(); }
   else if (m.t === 'sugok'){ toast('Vorschlag gesendet ✓'); }
@@ -952,18 +1068,52 @@ function sSchedule(){
 }
 
 function sWordBox(){
+  if (S.own) return sTeamRow(S.own, S.team, true) + sTeamRow(S.opp, S.team === 'A' ? 'B' : 'A', false);
   const w = S.word; if (!w) return '';
   if (w.full) return '<div class="wordBox">' + [...w.full].map((c, i) => `<div class="wslot ${w.done.includes(i) ? 'on' : 'dim'} ${i === S.slot ? 'me' : ''}">${c}</div>`).join('') + '</div>';
   return '<div class="wordBox">' + w.letters.map((c, i) => `<div class="wslot ${c ? 'on' : ''} ${i === S.slot ? 'me' : ''}">${c || '_'}</div>`).join('') + '</div>';
 }
+function sTheme(){
+  const t = S.phase === 'play' ? S.team : (S.phase === 'end' && S.end ? S.end.mine : '');
+  $('stu').classList.toggle('tmB', t === 'B'); document.body.classList.toggle('tmB', t === 'B' && !$('stu').classList.contains('hidden'));
+}
+function sTeamRow(v, t, mine){
+  if (!v) return '';
+  const cells = [...Array(v.len)].map((_, i) => {
+    const o = v.slots.find(x => x.slot === i), done = !!(o && o.done), me = mine && i === S.slot;
+    const ch = v.full ? v.full[i] : (o && o.letter) || '_';
+    const pips = o ? `<span class="pips">${[...Array(v.steps)].map((_, k) => `<i class="${done || k < o.step ? 'f' : ''}"></i>`).join('')}</span>` : '';
+    const who = o ? `<span class="who">${esc(o.avatar)}<small>${me ? 'DU' : esc([...o.name].slice(0, 4).join(''))}</small></span>` : '';
+    return `<div class="wcol ${o && !o.online ? 'off' : ''}"><div class="wslot ${done ? 'on' : ''} ${v.full && !done ? 'dim' : ''} ${me ? 'me' : ''}">${esc(ch)}</div>${pips}${who}</div>`;
+  }).join('');
+  return `<div class="tm ${t} ${mine ? 'mine' : 'opp'}"><div class="rowHead t${t}">${TEAM[t].sym} ${TEAM[t].name} · ${mine ? 'dein Team' : 'Gegner'}</div><div class="wordBox">${cells}</div></div>`;
+}
+function updLobby(){
+  const el = $('lobbyBox'); if (!el) return; const l = S.lobby; if (!l){ el.innerHTML = ''; return; }
+  let line = '';
+  if (l.left >= 0){ const sec = Math.max(0, Math.ceil((l.left - (Date.now() - S.lobbyAt)) / 1000)); line = `⏱ Nächste Runde startet in ${sec} s`; }
+  else if (l.n < l.need) line = `Noch ${l.need - l.n} Spieler fehlen (mindestens ${l.need})`;
+  else if (!l.auto) line = 'Warte auf den Start …';
+  el.innerHTML = `<div class="cdLine">${line}</div><div class="roster">${l.players.map(p => `<span class="rchip">${esc(p.a)} ${esc(p.n)}</span>`).join('')}</div>`;
+}
+function sInviteHtml(){
+  if (!(S.local && H.openGame)) return '';
+  return `<div class="card invite"><div class="muted" style="font-weight:800">Mitspieler einladen</div><div class="code mono">${esc(H.code)}</div><div class="muted" style="word-break:break-all;font-size:.85rem">${esc($('hUrl').textContent)}</div><div class="qr">${$('hQr').innerHTML}</div>
+    <div class="row2"><button class="go" data-startnow>▶ Jetzt starten</button><button class="small ghost" data-addbot>🤖 +1 Bot (Test)</button></div></div>`;
+}
+function bindHostBtns(root){
+  root.querySelectorAll('[data-startnow]').forEach(b => b.onclick = () => { ac(); hStart(); });
+  root.querySelectorAll('[data-addbot]').forEach(b => b.onclick = () => hAddBots(1));
+}
 function sRender(){
   const el = $('stuMain'); if (!el) return;
+  sTheme();
   const focusId = document.activeElement && document.activeElement.id;
   if (S.phase === 'join' || S.phase === 'wait'){
     el.innerHTML = `<div class="stuTop"><span class="badge">${esc(S.avatar)} ${esc(S.name)}</span><span class="muted mono">${esc(S.code)}</span></div>
-      <div class="card waitBox"><div class="spin">💾</div><h2>${esc(S.wait || 'Warte …')}</h2><p class="muted">Der Rechner fährt gleich hoch.</p>
-      <button data-introopen>📖 Einführung ansehen</button></div>`;
-    sBind(); return;
+      <div class="card waitBox"><div class="spin">💾</div><h2>${esc(S.wait || 'Warte …')}</h2><div id="lobbyBox" class="lobbyBox"></div>
+      <button data-introopen>📖 Einführung ansehen</button></div>${sInviteHtml()}`;
+    sBind(); updLobby(); return;
   }
   if (S.phase === 'end'){ sRenderEnd(); return; }
   const T = S.team, tn = TEAM[T];
@@ -1120,7 +1270,7 @@ function sBind(){
   const chk = $('btnCheck'); if (chk) chk.onclick = sCheck;
   const nI = $('inNum'); if (nI){ nI.oninput = () => { nI.value = nI.value.replace(/\D/g, '').slice(0, 3); S.num = nI.value; sSendState(); }; nI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
   const lI = $('inLet'); if (lI){ lI.oninput = () => { lI.value = lI.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase(); S.let = lI.value; sSendState(); }; lI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
-  bindMates(root); bindHelp(); bindInbox();
+  bindMates(root); bindHelp(); bindInbox(); bindHostBtns(root);
   root.querySelectorAll('[data-seqsnd]').forEach(b => b.onclick = () => { ac(); SEQ.sound = !SEQ.sound; document.querySelectorAll('[data-seqsnd]').forEach(x => x.textContent = SEQ.sound ? '🔊 Ton an' : '🔇 Ton aus'); if (SEQ.sound){ beep(1046, .09, 'square', .07); setTimeout(thump, 150); } });
   root.querySelectorAll('[data-introopen]').forEach(b => b.onclick = () => introOpen($('stuIntro'), false));
 }
@@ -1133,12 +1283,14 @@ function sCheck(){
   S.send({t: 'chk', kind, v});
 }
 function sRenderEnd(){
+  sTheme();
   const m = S.end, win = m.win === m.mine, tn = TEAM[m.win];
   $('stuMain').innerHTML = `<div class="stuTop"><span class="badge ${m.mine}">${TEAM[m.mine].sym} ${TEAM[m.mine].name}</span></div>
     <div class="card winBox"><div class="winTitle t${m.win}">${win ? '🎉 Ihr habt gewonnen!' : tn.sym + ' ' + tn.name + ' war schneller'}</div>
     <div class="wordRow">${[...m.words[m.mine]].map((c, i) => `<div class="wl ${win ? '' : 'lose'}" style="animation-delay:${i * .15}s">${c}</div>`).join('')}</div>
     <div class="muted">Euer Passwort · Zeit der Runde: <b>${fmtT(m.dur)}</b></div>
-    ${win ? '' : '<p class="muted">Nächste Runde klappt es! 💪</p>'}<p class="muted">Warte auf die nächste Runde …</p></div>`;
+    ${win ? '' : '<p class="muted">Nächste Runde klappt es! 💪</p>'}<div id="lobbyBox" class="lobbyBox"></div>${S.local && H.openGame ? '<button class="go" data-startnow>▶ Gleich nächste Runde</button>' : ''}</div>`;
+  bindHostBtns($('stuMain')); updLobby();
   $('stuSheet').innerHTML = '';
   if (!sRenderEnd.k || sRenderEnd.k !== m.dur){ sRenderEnd.k = m.dur; win ? sWin() : sPing(); }
 }
@@ -1202,18 +1354,24 @@ function init(){
   hBind();
   $('btnHost').onclick = () => { ac(); hOpen(false); };
   $('btnOffline').onclick = () => { ac(); hOpen(true); };
-  $('btnJoin').onclick = () => { show('home', false); show('join'); };
+  try { J.avatar = localStorage.getItem('code-avatar') || ''; } catch(e){}
+  if (!EMOJIS.includes(J.avatar)) J.avatar = EMOJIS[rnd(EMOJIS.length)];
+  jRenderEmojis();
+  $('btnOpen').onclick = () => { ac(); jShow('open'); };
+  $('btnJoin').onclick = () => jShow('join');
   $('jBack').onclick = () => { show('join', false); show('home'); };
-  $('jGo').onclick = sJoin;
-  $('jName').onkeydown = $('jCode').onkeydown = e => { if (e.key === 'Enter') sJoin(); };
+  $('jGo').onclick = jGo;
+  $('jName').onkeydown = $('jCode').onkeydown = e => { if (e.key === 'Enter') jGo(); };
   try { $('jName').value = localStorage.getItem('code-name') || ''; } catch(e){}
   const jc = (Q.get('join') || '').toUpperCase().slice(0, 4);
-  if (jc){ $('jCode').value = jc; show('home', false); show('join'); }
+  if (jc){ $('jCode').value = jc; jShow('join'); }
   $('hIntroBtn').onclick = () => { ac(); introOpen($('hIntro'), true); };
   setInterval(seqTick, 260);
+  setInterval(hAutoTick, 1000);
+  setInterval(() => { if (S.phase === 'wait' || S.phase === 'end') updLobby(); }, 1000);
   setInterval(() => { if (H.phase === 'play') $('hTimer').textContent = fmtT((Date.now() - H.t0) / 1000); }, 500);
   if (Q.get('test') === '1') hOpen(true);
-  window.__code = {H, S, hStart, hAddBots, hAddMe, hShowStudent, hStartBots, hStopBots};   // für Tests
+  window.__code = {H, S, hOpenGame, hAutoTick, hStart, hAddBots, hAddMe, hShowStudent, hStartBots, hStopBots};   // für Tests
 }
 init();
 })();

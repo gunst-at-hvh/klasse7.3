@@ -37,6 +37,13 @@ Technik wie die anderen Live-Spiele (PeerJS, kein eigener Server). Teststart ohn
 - Schwere Buchstaben gehen an die Schnelleren. Beide Wörter haben ähnlichen Schwierigkeitsschnitt (max. ca. 0,2 Einsen/Buchstabe Unterschied).
 - Der Beamer zeigt nur Teamfortschritt, keine Einzelzeiten. Einzelheiten nur unter „Details (nur Lehrkraft)“.
 
+## Offenes Spiel, Teamansicht, Farben
+- Startseite „🎲 Offenes Spiel eröffnen“: Name und Emoji wählen, das Gerät ist Raum und Spieler zugleich, keine Lehrer-Ansicht. Runden starten automatisch (ab 4 Spielern 15 s nach dem letzten Beitritt, nach dem Ergebnis 22 s Pause, Teams werden neu gemischt). Der Spielleitungs-Knopf oben rechts öffnet die Einstellungen. Das Gerät muss offen bleiben.
+- Auch im Lehrer-Raum gibt es „Rundenstart: automatisch“.
+- Oben sieht jedes Kind beide Teams: unter jedem Buchstaben Emoji, Namenskürzel und Fortschrittspunkte (Schritt für Schritt). Gegner-Buchstaben erscheinen, sobald sie sitzen.
+- Team Rot hat eine rote Oberfläche (Schalter, Knöpfe, Hintergrund). Zum Testen in der Lobby unter „Ich spiele in“ Blau/Rot wählen.
+- Wartebildschirm: Countdown und Liste aller Mitspieler.
+
 ## Notfall
 - Kind fällt aus oder hängt: Details → „Buchstabe freischalten“.
 
