@@ -13,13 +13,23 @@ Technik wie die anderen Live-Spiele (PeerJS, kein eigener Server). Teststart ohn
 
 ## Fehler und Hilfen (pro Schritt)
 - Falsch: wackelt, 2 s Sperre, +5 s Strafzeit (nur intern für die Team-Mischung).
-- 2. Fehler: Live-Summe bzw. falsche Schalter mit ! markiert bzw. Zahlenbereich / Zeile in der Tabelle markiert.
-- 3. Fehler: Rechenhinweis (z. B. 64 + 4) bzw. Zeile markiert. Die Lösung wird nie direkt angezeigt.
+- Hilfestufe = höhere Zahl aus Fehlern und Zeit (nach 20 s, 45 s, 70 s im selben Schritt).
+- **Zahl ausrechnen:** ab Stufe 1 leuchten die Schalter auf I, darunter steht die Plus-Rechnung „64 + 4 = ?“ (Hinweis: die 64 zählt mit). Ab Stufe 2 steht die Summe da.
+- Andere Schritte: ab Stufe 2 falsche Schalter mit ! bzw. Zeile in der Tabelle markiert bzw. Zahlenbereich; ab Stufe 3 Zeile markiert. Die Lösung wird nie direkt angezeigt.
 
-## Chat
-- Nur wer fertig ist, nur an einzelne Teamkameraden, die noch rechnen. Standard: Hinweis-Knöpfe; Freitext optional (Lobby-Schalter).
-- 👀 Zuschauen: Fertige sehen lesend die Schalter eines Teamkameraden.
-- Lehrkraft sieht das Protokoll unter „Details“.
+## Sequencer
+- Über jedem Code läuft ein 8-Schritt-Sequencer (Pads 128 bis 1, LED-Leiste, Pause am Ende, dann von vorn). 1 = lauter Beep, 0 = dumpfes Bub.
+- Ton ist pro Kind per Knopf an/aus (Standard aus, damit im PC-Raum kein Lärm entsteht). Beim Senden spielt er die eigenen Schalter live.
+
+## Hilfe unter Teamkameraden
+- Nur wer fertig ist, nur einzeln, nur im eigenen Team, nur für Kinder, die noch rechnen.
+- „👀 Helfen“ zeigt den Bildschirm des Teamkameraden live (Schalter, Eingabe, Fehler). Darunter schickt man einen **Vorschlag**: Schalter-Stellung, Rechnung (z. B. 64 + 4 mit automatischem Ergebnis), Zahl oder Buchstabe.
+- Der Teamkamerad sieht ein Banner mit „Übernehmen“. Das trägt den Vorschlag ein, gedrückt werden muss „Prüfen“ trotzdem selbst.
+- Optional (Lobby): kurze Nachricht dazu. Die Lehrkraft sieht alle Vorschläge unter „Details“.
+
+## Einführung
+- 6 Folien (Auftrag, 0/I-Schalter zum Ausprobieren, Rechnen mit der 64, ASCII-Tabelle, Ablauf, Teamwork).
+- Kinder: öffnet sich beim ersten Beitritt automatisch, später über 📖. Lehrkraft: Knopf „📖 Einführung“ zeigt sie groß am Beamer (Pfeiltasten, Esc).
 
 ## Teams neu mischen (ab Runde 2)
 - Geschwindigkeit je Kind = Zeit (mit Strafzeit), ausgeglichen nach Buchstaben-Schwierigkeit (Einsen in den 5 freien Stellen), gemittelt über Runden.

@@ -10,8 +10,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{min-height:100dvh;background:
-  linear-gradient(rgba(39,224,255,.05) 1px,transparent 1px) 0 0/36px 36px,
-  linear-gradient(90deg,rgba(39,224,255,.05) 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(rgba(39,224,255,.025) 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(90deg,rgba(39,224,255,.025) 1px,transparent 1px) 0 0/36px 36px,
   radial-gradient(1000px 600px at 15% -10%,#0d2a5a 0%,transparent 60%),var(--bg) fixed}
 .mono{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
 .hidden{display:none!important}
@@ -162,9 +162,102 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 .waitBox{text-align:center;margin-top:30px}
 .waitBox .spin{font-size:3rem;animation:blink 1.2s infinite}
 .peek{border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-top:10px}
+
+/* Hintergrund: Schaltkreise */
+#bgCircuit{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bgCircuit .tr{fill:none;stroke:#27e0ff;stroke-width:2;opacity:.24}
+#bgCircuit .ic{fill:rgba(39,224,255,.04);stroke:#27e0ff;stroke-width:2;opacity:.32}
+#bgCircuit .pins{fill:none;stroke:#27e0ff;stroke-width:8;stroke-dasharray:3 9;opacity:.26}
+#bgCircuit .nd{fill:#050b17;stroke:#27e0ff;stroke-width:2;opacity:.45}
+#bgCircuit .pulse{fill:none;stroke:#27e0ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:40 900;opacity:.55;animation:trace 9s linear infinite}
+#bgCircuit .pulse.o{stroke:#ff6a3c;animation-duration:12s;animation-delay:-4s}
+@keyframes trace{from{stroke-dashoffset:940}to{stroke-dashoffset:0}}
+#home,#join,#host,#stu{position:relative;z-index:1}
+
+/* Sequencer */
+.seq{background:#040a16;border:2px solid var(--line);border-radius:14px;padding:8px 10px 6px;margin:4px 0 10px;box-shadow:inset 0 0 18px rgba(39,224,255,.08)}
+.seqTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.seqTitle{font:800 .72rem ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--mut)}
+.seqLeds{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-bottom:4px}
+.seqLeds i{height:6px;border-radius:3px;background:#0b1c36}
+.seqLeds i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.seqPads{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.pad{height:46px;border-radius:8px;border:2px solid #16345e;background:#07142b;display:grid;place-items:center;font:900 1.1rem ui-monospace,Consolas,monospace;color:#2a4a78;transition:transform .06s,background .06s,box-shadow .06s}
+.pad.fx{border-style:dashed}
+.pad.on{background:#0b3a55;border-color:var(--A);color:var(--A)}
+.seq.B .pad.on{background:#4a1d0c;border-color:var(--B);color:var(--B)}
+.pad.play{transform:translateY(2px) scale(.95);outline:2px solid #fff}
+.pad.on.play{background:var(--A);color:#001222;box-shadow:0 0 20px var(--A)}
+.seq.B .pad.on.play{background:var(--B);color:#1b0600;box-shadow:0 0 20px var(--B)}
+.pad:not(.on).play{background:#030a18;box-shadow:inset 0 0 12px rgba(0,0,0,.8)}
+.seqLbl{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:3px}
+.seqLbl span{text-align:center;font:700 .65rem ui-monospace,Consolas,monospace;color:var(--mut)}
+
+/* Plus-Rechnung und Leuchten */
+.formula{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0;font:900 1.5rem ui-monospace,Consolas,monospace}
+.fchip{background:#06122a;border:2px solid var(--A);color:var(--A);border-radius:10px;padding:2px 10px;animation:glowpulse 1.6s infinite}
+.fplus{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+.fq{border:2px dashed var(--mut);border-radius:10px;padding:2px 12px;min-width:48px;text-align:center}
+.B .fchip{border-color:var(--B);color:var(--B)}
+.rock.glow{animation:glowpulse 1.6s infinite}
+.swh.glowh{color:var(--gold);text-shadow:0 0 8px var(--gold)}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 0 0 rgba(39,224,255,0)}50%{box-shadow:0 0 16px 3px rgba(39,224,255,.75)}}
+.B .rock.glow,.B .fchip{animation-name:glowpulseB}
+@keyframes glowpulseB{0%,100%{box-shadow:0 0 0 0 rgba(255,106,60,0)}50%{box-shadow:0 0 16px 3px rgba(255,106,60,.75)}}
+
+/* Hilfe */
+.helpTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.helpForm{margin-top:10px;border-top:2px dashed var(--line);padding-top:10px}
+.inbox.sug{border-color:var(--ok);color:var(--ink)}
+.inbox.sug .codeShow{margin:6px 0}
+
+/* Einführung */
+.intro{position:fixed;inset:0;z-index:80;background:#050b17;overflow:auto;padding:14px}
+.introBox{max-width:680px;margin:0 auto;padding-bottom:30px}
+.intro.big .introBox{max-width:1050px;font-size:1.35rem}
+.intro h1{font-size:clamp(1.5rem,5vw,2.4rem);color:var(--A);margin:.2em 0 .4em}
+.intro .lead{font-size:1.2em}
+.introList{line-height:1.7;padding-left:1.2em}
+.introTeams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.itm{border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.itm.A{border-color:var(--A)} .itm.B{border-color:var(--B)}
+.introNav{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;background:linear-gradient(transparent,rgba(5,11,23,.98) 30%)}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#16345e}
+.dots i.on{background:var(--A);box-shadow:0 0 8px var(--A)}
+.introClose{position:absolute;right:14px;top:10px}
+.introTable{max-width:260px}
+.introSteps{counter-reset:s;list-style:none;padding:0}
+.introSteps li{counter-increment:s;margin:8px 0;padding:8px 12px 8px 46px;border:2px solid var(--line);border-radius:12px;position:relative}
+.introSteps li::before{content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--A);color:#001222;display:grid;place-items:center;font-weight:900}
 </style>
 </head>
 <body>
+<svg id="bgCircuit" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <g>
+    <path class="tr" d="M0 140H260L320 200H620L680 140H980L1040 200H1600"/>
+    <path class="tr" d="M0 430H140L200 370H520L580 430H900L960 370H1240L1300 430H1600"/>
+    <path class="tr" d="M200 900V760L260 700H600L660 640V470"/>
+    <path class="tr" d="M1100 0V160L1160 220H1400L1460 280V540"/>
+    <path class="tr" d="M1600 720H1280L1220 780H900L840 840H500L440 900"/>
+    <path class="tr" d="M700 0V90L760 150H830"/>
+    <path class="tr" d="M0 640H110L170 580H330"/>
+    <path class="tr" d="M1000 900V820L1060 760H1180"/>
+    <rect class="ic" x="640" y="470" width="170" height="120" rx="8"/><rect class="pins" x="636" y="466" width="178" height="128" rx="8"/>
+    <rect class="ic" x="1180" y="560" width="120" height="100" rx="8"/><rect class="pins" x="1176" y="556" width="128" height="108" rx="8"/>
+    <rect class="ic" x="330" y="520" width="110" height="90" rx="8"/><rect class="pins" x="326" y="516" width="118" height="98" rx="8"/>
+    <circle class="nd" cx="260" cy="140" r="6"/><circle class="nd" cx="620" cy="200" r="6"/><circle class="nd" cx="980" cy="140" r="6"/>
+    <circle class="nd" cx="520" cy="370" r="6"/><circle class="nd" cx="900" cy="430" r="6"/><circle class="nd" cx="1240" cy="370" r="6"/>
+    <circle class="nd" cx="1400" cy="220" r="6"/><circle class="nd" cx="600" cy="700" r="6"/><circle class="nd" cx="1220" cy="780" r="6"/>
+    <circle class="nd" cx="830" cy="150" r="6"/><circle class="nd" cx="330" cy="580" r="6"/><circle class="nd" cx="1180" cy="760" r="6"/>
+  </g>
+  <path class="pulse" d="M0 140H260L320 200H620L680 140H980L1040 200H1600"/>
+  <path class="pulse o" d="M0 430H140L200 370H520L580 430H900L960 370H1240L1300 430H1600"/>
+  <path class="pulse" d="M1100 0V160L1160 220H1400L1460 280V540"/>
+  <path class="pulse o" d="M1600 720H1280L1220 780H900L840 840H500L440 900"/>
+  <path class="pulse" d="M200 900V760L260 700H600L660 640V470"/>
+</svg>
+<div id="hIntro" class="intro big hidden"></div>
 <div id="netInfo" class="hidden"></div>
 <div id="toast"></div>
 
@@ -203,6 +296,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
     <span class="muted" id="hLamp"></span>
     <button class="small ghost" id="hSound">🔊</button>
     <button class="small ghost" id="hFs">⛶ Vollbild</button>
+    <button class="small ghost" id="hIntroBtn">📖 Einführung</button>
     <button class="small" id="hPlayerView">👤 Spieler-Ansicht</button>
   </div>
 
@@ -224,7 +318,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
           <div class="row" id="setMode"></div>
           <label class="lbl">Wörter</label>
           <div class="row" id="setTheme"></div>
-          <label class="lbl">Chat unter Fertigen</label>
+          <label class="lbl">Hilfe unter Fertigen</label>
           <div class="row" id="setChat"></div>
         </div>
         <div class="card" style="margin-top:12px">
@@ -282,6 +376,7 @@ label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercas
 
 <!-- Schüler -->
 <section id="stu" class="hidden">
+  <div id="stuIntro" class="intro hidden"></div>
   <button class="floatBtn small hidden" id="stuBack">↩ Lehrer-Ansicht</button>
   <div id="stuMain"></div>
   <div id="stuSheet"></div>
@@ -430,7 +525,7 @@ function hNewPlayer(pid, name, avatar){
 function hFromPlayer(p, m){
   if (m.t === 'chk') hChk(p, m);
   else if (m.t === 'st'){ p.view = {bits: String(m.bits || '').slice(0, 8), step: m.step | 0, num: String(m.num || '').slice(0, 4), letter: String(m.letter || '').slice(0, 1)}; hForwardPeek(p); }
-  else if (m.t === 'chat') hChat(p, m);
+  else if (m.t === 'sug') hSug(p, m);
   else if (m.t === 'peek'){ p.peek = m.pid || null; if (p.peek) hSendPeek(p, H.players.get(p.peek)); }
 }
 function hSyncPlayer(p){          // nach Beitritt / Neuverbindung: aktuellen Stand schicken
@@ -471,7 +566,7 @@ function hStart(){
     const mem = hTeamMembers(t), slots = L.assignSlots(mem.map(p => p.pid), H.words[t], pid => speedOf(pid));
     mem.forEach(p => {
       p.slot = slots[p.pid]; p.letter = H.words[t][p.slot]; p.step = 0; p.e = 0; p.errs = 0; p.done = false; p.doneAt = 0; p.time = null;
-      p.mode = H.curMode; p.peek = null; p.view = {bits: '', step: 0, num: '', letter: ''};
+      p.mode = H.curMode; p.peek = null; p.view = {bits: '01000000', step: 0, num: '', letter: ''};
     });
   });
   H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play'; H.chatLog = [];
@@ -508,7 +603,8 @@ function hChk(p, m){
     if (p.step >= kinds.length){ p.done = true; p.doneAt = Date.now(); p.time = (p.doneAt - H.t0) / 1000 + PENALTY * p.errs; }
   } else { p.e++; p.errs++; }
   hSend(p, {t: 'res', kind: m.kind, ok, e: p.e, errs: p.errs, step: p.step, done: p.done});
-  if (ok){ p.view = {bits: '', step: p.step, num: '', letter: ''}; hForwardPeek(p); }
+  if (ok) p.view = {bits: '01000000', step: p.step, num: '', letter: ''};
+  hForwardPeek(p);
   if (p.done){ hProg(p.team); hCheckWin(p.team); }
   hRender();
 }
@@ -516,7 +612,7 @@ function hForceDone(p){          // Notfall: Lehrkraft schaltet Buchstaben frei
   if (H.phase !== 'play' || !p.inRound || p.done) return;
   p.done = true; p.doneAt = Date.now(); p.time = null; p.step = STEPS[p.mode];
   hSend(p, {t: 'res', kind: 'skip', ok: true, e: 0, errs: p.errs, step: p.step, done: true});
-  hProg(p.team); hCheckWin(p.team); hRender();
+  hForwardPeek(p); hProg(p.team); hCheckWin(p.team); hRender();
 }
 function hCheckWin(t){
   if (H.phase !== 'play') return;
@@ -537,25 +633,30 @@ function hEndMsg(p){
     prog: {A: hTeamMembers('A').filter(x => x.done).length + '/' + hTeamMembers('A').length, B: hTeamMembers('B').filter(x => x.done).length + '/' + hTeamMembers('B').length}};
 }
 
-/* ---- Chat & Zuschauen (nur Fertige, nur 1:1 im eigenen Team) ---- */
-function hChat(p, m){
+/* ---- Hilfe: Fertige sehen den Bildschirm eines Teamkameraden und schicken einen Vorschlag (nur 1:1, nur im eigenen Team) ---- */
+function hKinds(p){ return p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits']; }
+function hSug(p, m){
   if (H.phase !== 'play' || !p.inRound || !p.done) return;
   const to = H.players.get(m.to);
   if (!to || !to.inRound || to.team !== p.team || to.done || to.pid === p.pid) return;
-  const now = Date.now(); if (p.lastChat && now - p.lastChat < 1500) return; p.lastChat = now;
-  let text = '';
-  if (m.k === 'hint'){ text = (L.HINTS[p.mode] || [])[m.i | 0] || ''; }
-  else if (m.k === 'text' && H.cfg.chat){ text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
-  if (!text) return;
-  H.chatLog.push({at: now, from: p.name, to: to.name, text});
-  hSend(to, {t: 'chat', from: p.pid, name: p.name, avatar: p.avatar, text});
-  hSend(p, {t: 'chatok'});
+  const now = Date.now(); if (p.lastChat && now - p.lastChat < 1200) return; p.lastChat = now;
+  const kind = hKinds(to)[to.step];
+  let val = String(m.val || '').trim().toUpperCase(), calc = String(m.calc || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (kind === 'bits' && !/^[01]{8}$/.test(val)) return;
+  if (kind === 'num'){ val = val.replace(/\D/g, '').slice(0, 3); if (!val) return; if (!/^[0-9+ ]*$/.test(calc)) calc = ''; } else calc = '';
+  if (kind === 'letter' && !/^[A-Z]$/.test(val)) return;
+  const msg = H.cfg.chat ? String(m.msg || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  H.chatLog.push({at: now, from: p.name, to: to.name, text: (calc ? calc + ' = ' : '') + val + (msg ? ' · ' + msg : '')});
+  hSend(to, {t: 'sug', from: p.pid, name: p.name, avatar: p.avatar, kind, step: to.step, val, calc, msg});
+  hSend(p, {t: 'sugok'});
   if (H.detailsOpen) hRenderDetails();
 }
 function hSendPeek(p, target){
-  if (!target || !target.inRound || target.team !== p.team || !p.done) return;
+  if (!target || !p.done || !target.inRound || target.team !== p.team) return;
+  if (target.done){ hSend(p, {t: 'peek', pid: target.pid, gone: true}); return; }
   const v = target.view || {};
-  hSend(p, {t: 'peek', pid: target.pid, name: target.name, avatar: target.avatar, mode: target.mode, bits: v.bits || '', step: target.step, num: v.num || '', letter: v.letter || '', done: target.done, code: target.mode === 'decode' ? L.bits8(target.letter) : null, ltr: target.mode === 'send' ? target.letter : null});
+  hSend(p, {t: 'peek', pid: target.pid, name: target.name, avatar: target.avatar, mode: target.mode, bits: v.bits || '01000000', step: target.step, num: v.num || '', letter: v.letter || '',
+    e: target.e, errs: target.errs, code: target.mode === 'decode' ? L.bits8(target.letter) : null, ltr: target.mode === 'send' ? target.letter : null});
 }
 function hForwardPeek(target){
   H.players.forEach(p => { if (p.peek === target.pid) hSendPeek(p, target); });
@@ -590,20 +691,22 @@ function hBotNext(p){
     if (H.botErr && Math.random() < 0.18){
       const wrong = kind === 'bits' ? L.bits8(String.fromCharCode(65 + rnd(26))) : kind === 'num' ? String(65 + rnd(26)) : String.fromCharCode(65 + rnd(26));
       hChk(p, {kind, v: wrong}); }
-    p.view = {bits: kind === 'bits' ? right : '', step: p.step, num: '', letter: ''};
+    p.view = {bits: kind === 'bits' ? right : '01000000', step: p.step, num: '', letter: ''};
     hChk(p, {kind, v: right});
     if (p.done){ hBotHelp(p); } else hBotNext(p);
   }, delay);
   H.botTimers.add(tm);
 }
-function hBotHelp(p){          // Bots testen den Chat: fertige Bots schicken einem Teamkameraden einen Hinweis
+function hBotHelp(p){          // fertige Bots schicken einem Menschen im Team einen Vorschlag (zum Testen)
   const tm = setTimeout(() => {
     H.botTimers.delete(tm); if (H.phase !== 'play') return;
     const mates = hTeamMembers(p.team).filter(x => !x.done && !x.bot);
     if (!mates.length) return;
-    const to = mates[rnd(mates.length)];
-    hChat(p, {k: H.cfg.chat && Math.random() < .5 ? 'text' : 'hint', i: rnd(6), to: to.pid, text: 'Hey, brauchst du Hilfe? 🙂'});
-  }, 2000 + Math.random() * 4000);
+    const to = mates[rnd(mates.length)], kind = hKinds(to)[to.step];
+    const val = kind === 'bits' ? L.bits8(to.letter) : kind === 'num' ? String(L.code(to.letter)) : to.letter;
+    const calc = (kind === 'num' && to.mode === 'decode') ? L.bits8(to.letter).split('').map((b, i) => b === '1' ? 128 >> i : 0).filter(Boolean).join(' + ') : '';
+    hSug(p, {to: to.pid, val, calc, msg: 'So geht\'s 🙂'});
+  }, 2500 + Math.random() * 3000);
   H.botTimers.add(tm);
 }
 
@@ -613,7 +716,7 @@ function renderSettings(){
     el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); renderSettings(); }); };
   mk('setMode', [['decode', '📥 Entschlüsseln'], ['send', '📤 Senden'], ['alt', '🔁 abwechselnd']], H.cfg.mode, v => H.cfg.mode = v);
   mk('setTheme', Object.entries(L.THEME_NAMES), H.cfg.theme, v => H.cfg.theme = v);
-  mk('setChat', [['0', 'nur Hinweis-Knöpfe'], ['1', '+ Freitext']], H.cfg.chat ? '1' : '0', v => H.cfg.chat = v === '1');
+  mk('setChat', [['0', 'nur Vorschläge'], ['1', '+ Kurznachricht']], H.cfg.chat ? '1' : '0', v => H.cfg.chat = v === '1');
   mk('setTempo', [['mixed', '🎲 gemischt'], ['fast', '⚡ schnell'], ['normal', '🙂 normal'], ['slow', '🐢 langsam']], H.tempo, v => H.tempo = v);
 }
 function hRender(){
@@ -704,7 +807,7 @@ function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', o
    SCHÜLER
    ===================================================================== */
 const S = {phase: 'join', pid: '', name: '', avatar: '', code: '', local: false, send: null, team: 'A', mode: 'decode', slot: 0, step: 0, e: 0, errs: 0, done: false,
-  code8: '', letter: '', word: null, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', msgs: [], peek: null, sheet: null, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
+  code8: '', letter: '', word: null, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', sug: null, peek: null, hBits: [0,1,0,0,0,0,0,0], helpKey: '', stepAt: 0, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
 const BITS_FIX = [0, 1, 0];
 const sBitsStr = () => S.bits.join('');
 function sSendState(){ if (S.send) S.send({t: 'st', bits: sBitsStr(), step: S.step, num: S.num, letter: S.let}); }
@@ -738,6 +841,7 @@ function sJoin(){
   try { S.avatar = localStorage.getItem('code-avatar') || ''; } catch(e){}
   if (!S.avatar){ S.avatar = EMOJIS[rnd(EMOJIS.length)]; try { localStorage.setItem('code-avatar', S.avatar); } catch(e){} }
   show('join', false); show('stu'); S.phase = 'wait'; S.wait = 'Verbinde …'; sRender(); cConnect();
+  try { if (localStorage.getItem('code-intro-seen') !== '1') introOpen($('stuIntro'), false); } catch(e){}
 }
 
 function sOnMsg(m){
@@ -746,20 +850,26 @@ function sOnMsg(m){
   else if (m.t === 'full'){ netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).'); }
   else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
   else if (m.t === 'task'){
-    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, msgs: [], peek: null, sheet: null});
+    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, sug: null, peek: null});
     if (!S.sameRound || S.sameRound !== m.round){ S.sameRound = m.round; S.num = ''; S.let = ''; S.bits = [0,1,0,0,0,0,0,0]; }
+    S.stepAt = Date.now(); introStudentClose();
     sRender();
   } else if (m.t === 'prog'){ S.word = m.word; S.mates = m.mates; sPartial(); }
   else if (m.t === 'res'){ sOnRes(m); }
-  else if (m.t === 'chat'){ S.msgs.push({name: m.name, avatar: m.avatar, text: m.text}); sPing(); toast(`💬 ${m.avatar} ${m.name}: ${m.text}`, 'chat'); sPartial(); }
-  else if (m.t === 'peek'){ S.peek = m; sPartial(); }
-  else if (m.t === 'chatok'){ toast('Hinweis gesendet ✓'); }
-  else if (m.t === 'end'){ S.phase = 'end'; S.end = m; S.sheet = null; S.peek = null; sRender(); }
+  else if (m.t === 'sug'){ S.sug = m; sPing(); toast(`🤝 ${m.avatar} ${m.name} hat dir einen Vorschlag geschickt`, 'chat'); sPartial(); }
+  else if (m.t === 'sugok'){ toast('Vorschlag gesendet ✓'); }
+  else if (m.t === 'peek'){
+    if (m.gone){ S.peek = null; toast('Dein Teamkamerad ist jetzt auch fertig 🎉'); sPartial(); return; }
+    const key = m.pid + '|' + m.step;
+    if (S.helpKey !== key){ S.helpKey = key; S.hBits = bitsFrom(m.bits); }
+    S.peek = m; sPartial();
+  }
+  else if (m.t === 'end'){ S.phase = 'end'; S.end = m; S.peek = null; S.sug = null; introStudentClose(); sRender(); }
 }
 function sOnRes(m){
   S.errs = m.errs; S.e = m.e;
   if (m.ok){
-    S.step = m.step; S.done = m.done; S.e = 0; S.flash = 'okflash'; sOk(); S.num = ''; S.let = '';
+    S.step = m.step; S.done = m.done; S.e = 0; S.flash = 'okflash'; sOk(); S.num = ''; S.let = ''; S.stepAt = Date.now(); S.sug = null;
     if (S.done) toast('✅ Dein Chip sitzt!');
   } else { S.flash = 'shake'; S.cool = Date.now() + 1800; sErr(); setTimeout(() => { const b = $('btnCheck'); if (b) b.disabled = false; }, 1850); }
   sRender(); sSendState();
@@ -772,21 +882,78 @@ function sTable(withBits, hlNum){
   for (let c = 65; c <= 90; c++) h += `<div class="trow ${hlNum === c ? 'hl' : ''}"><b>${c}</b><i>${String.fromCharCode(c)}</i>${withBits ? `<code>${c.toString(2).padStart(8, '0')}</code>` : ''}</div>`;
   return h + '</div>';
 }
-/* ---- Schalter ---- */
+const bitsFrom = str => { const a = String(str || '').padEnd(8, '0').slice(0, 8).split('').map(Number); a[0] = 0; a[1] = 1; a[2] = 0; return a; };
+const termsOf = code => String(code).split('').map((b, i) => b === '1' ? 128 >> i : 0).filter(Boolean);
+
+/* ---- Schalter (0/I-Kippschalter) ---- */
 function sSwitches(bits, opts){
   opts = opts || {};
-  const heads = [128, 64, 32, 16, 8, 4, 2, 1];
+  const heads = [128, 64, 32, 16, 8, 4, 2, 1], attr = opts.attr || 'data-sw';
   return '<div class="sws">' + heads.map((v, i) => {
-    const on = bits[i] === 1, fixed = i < 3 || opts.locked, bad = opts.bad && opts.bad.includes(i);
-    return `<div class="swc ${i < 3 ? 'fixed' : ''}"><div class="swh">${v}</div>
-      <button class="rock ${on ? 'on' : 'off'} ${fixed ? 'lock' : ''} ${bad ? 'bad' : ''}" data-sw="${i}" ${fixed ? 'tabindex="-1"' : ''} aria-label="Stelle ${v}: ${on ? 1 : 0}"><span class="knob">${on ? 'I' : '0'}</span></button></div>`;
+    const on = bits[i] === 1, fixed = i < 3 || opts.locked, bad = opts.bad && opts.bad.includes(i), glow = opts.glow && on;
+    return `<div class="swc ${i < 3 ? 'fixed' : ''}"><div class="swh ${glow ? 'glowh' : ''}">${v}</div>
+      <button class="rock ${on ? 'on' : 'off'} ${fixed ? 'lock' : ''} ${bad ? 'bad' : ''} ${glow ? 'glow' : ''}" ${attr}="${i}" ${fixed ? 'tabindex="-1"' : ''} aria-label="Stelle ${v}: ${on ? 1 : 0}"><span class="knob">${on ? 'I' : '0'}</span></button></div>`;
   }).join('') + '</div>';
 }
+/* ---- Plus-Rechnung aus den Einsen ---- */
+function sFormula(code, withSum){
+  const terms = termsOf(code), sum = terms.reduce((a, b) => a + b, 0);
+  return `<div class="formula">${terms.map((t, i) => `${i ? `<span class="fplus" style="animation-delay:${i * .45 - .2}s">+</span>` : ''}<span class="fchip" style="animation-delay:${i * .45}s">${t}</span>`).join('')}<span class="fplus">=</span><span class="fq">${withSum ? sum : '?'}</span></div>`;
+}
+
+/* ---- Sequencer: spielt den Code Bit für Bit (Beep = 1, dumpfes Bub = 0) ---- */
+const SEQ = {step: -1, sound: false, timer: null};
+function seqHtml(src, bits, team){
+  const heads = [128, 64, 32, 16, 8, 4, 2, 1];
+  return `<div class="seq ${team === 'B' ? 'B' : ''}" data-src="${src}" data-bits="${bits || ''}">
+    <div class="seqTop"><span class="seqTitle">▶ SIGNAL</span><button class="small ghost" data-seqsnd>${SEQ.sound ? '🔊 Ton an' : '🔇 Ton aus'}</button></div>
+    <div class="seqLeds">${heads.map(() => '<i></i>').join('')}</div>
+    <div class="seqPads">${heads.map((h, i) => `<div class="pad ${i < 3 ? 'fx' : ''}"><b>0</b></div>`).join('')}</div>
+    <div class="seqLbl">${heads.map(h => `<span>${h}</span>`).join('')}</div></div>`;
+}
+function seqBits(el){
+  const src = el.dataset.src;
+  if (src === 'live') return S.bits.join('');
+  if (src === 'intro') return INTRO.bits.join('');
+  return el.dataset.bits || '00000000';
+}
+function thump(){
+  if (!SND.on) return; const c = ac(); if (!c) return;
+  try { const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(48, t + .16);
+    g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .22); } catch(e){}
+}
+function seqTick(){
+  const els = [...document.querySelectorAll('.seq')].filter(e => e.offsetParent !== null); if (!els.length) return;
+  SEQ.step = (SEQ.step + 1) % 9;                      // 8 Schritte + 1 Pause, dann von vorn
+  let first = true;
+  els.forEach(el => {
+    const bits = seqBits(el);
+    el.querySelectorAll('.pad').forEach((pad, i) => {
+      const on = bits[i] === '1'; pad.classList.toggle('on', on); pad.firstChild.textContent = on ? 'I' : '0'; pad.classList.toggle('play', i === SEQ.step);
+    });
+    el.querySelectorAll('.seqLeds i').forEach((led, i) => led.classList.toggle('on', i === SEQ.step));
+    if (first && SEQ.sound && SEQ.step < 8){ first = false; if (bits[SEQ.step] === '1') beep(1046, .09, 'square', .07); else thump(); }
+  });
+}
+
+/* ---- Hilfe-Stufe: nach Fehlern ODER nach einiger Zeit ---- */
+function sLvl(){
+  const t = (Date.now() - (S.stepAt || Date.now())) / 1000, tl = t >= 70 ? 3 : t >= 45 ? 2 : t >= 20 ? 1 : 0;
+  return Math.max(S.e, tl);
+}
+function sSchedule(){
+  (sSchedule.t || []).forEach(clearTimeout); sSchedule.t = [];
+  if (S.phase !== 'play' || S.done) return;
+  const key = S.step + '|' + S.stepAt;
+  [20, 45, 70].forEach(sec => { const ms = sec * 1000 - (Date.now() - S.stepAt);
+    if (ms > 0) sSchedule.t.push(setTimeout(() => { if (S.phase === 'play' && !S.done && key === S.step + '|' + S.stepAt && !(document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.value)) sRender(); }, ms)); });
+}
+
 function sWordBox(){
   const w = S.word; if (!w) return '';
-  if (w.full){
-    return '<div class="wordBox">' + [...w.full].map((c, i) => `<div class="wslot ${w.done.includes(i) ? 'on' : 'dim'} ${i === S.slot ? 'me' : ''}">${c}</div>`).join('') + '</div>';
-  }
+  if (w.full) return '<div class="wordBox">' + [...w.full].map((c, i) => `<div class="wslot ${w.done.includes(i) ? 'on' : 'dim'} ${i === S.slot ? 'me' : ''}">${c}</div>`).join('') + '</div>';
   return '<div class="wordBox">' + w.letters.map((c, i) => `<div class="wslot ${c ? 'on' : ''} ${i === S.slot ? 'me' : ''}">${c || '_'}</div>`).join('') + '</div>';
 }
 function sRender(){
@@ -794,127 +961,168 @@ function sRender(){
   const focusId = document.activeElement && document.activeElement.id;
   if (S.phase === 'join' || S.phase === 'wait'){
     el.innerHTML = `<div class="stuTop"><span class="badge">${esc(S.avatar)} ${esc(S.name)}</span><span class="muted mono">${esc(S.code)}</span></div>
-      <div class="card waitBox"><div class="spin">💾</div><h2>${esc(S.wait || 'Warte …')}</h2><p class="muted">Der Rechner fährt gleich hoch.</p></div>`;
-    $('stuSheet').innerHTML = ''; return;
+      <div class="card waitBox"><div class="spin">💾</div><h2>${esc(S.wait || 'Warte …')}</h2><p class="muted">Der Rechner fährt gleich hoch.</p>
+      <button data-introopen>📖 Einführung ansehen</button></div>`;
+    sBind(); return;
   }
   if (S.phase === 'end'){ sRenderEnd(); return; }
   const T = S.team, tn = TEAM[T];
-  let html = `<div class="stuTop"><span class="badge ${T}">${tn.sym} ${tn.name}</span><span class="muted">${S.mode === 'decode' ? '📥 Entschlüsseln' : '📤 Senden'}</span></div>`;
+  let html = `<div class="stuTop"><span class="badge ${T}">${tn.sym} ${tn.name}</span><span class="muted">${S.mode === 'decode' ? '📥 Entschlüsseln' : '📤 Senden'}</span><button class="small ghost" data-introopen>📖</button></div>`;
   html += '<div id="wordWrap">' + sWordBox() + '</div>';
   html += `<div class="task ${T} ${S.flash}" id="taskCard">`;
   if (S.done){
-    html += `<div class="card doneBox"><div class="big">✅</div><h2>Dein Chip sitzt!</h2><p class="muted">Dein Buchstabe ist im Passwort. Warte auf dein Team – oder hilf einem Teamkameraden.</p></div>`;
-    html += '<div id="matesWrap">' + sMatesHtml() + '</div>';
+    const fin = S.mode === 'decode' ? S.code8 : L.bits8(S.letter);
+    html += `<div class="card doneBox"><div class="big">✅</div><h2>Dein Chip sitzt!</h2>${seqHtml('static', fin, T)}<p class="muted">Warte auf dein Team – oder hilf einem Teamkameraden.</p></div>`;
+    html += '<div id="matesWrap">' + (S.peek ? sHelpHtml() : sMatesHtml()) + '</div>';
   } else html += sTaskHtml();
-  html += '</div>';
-  html += '<div id="inboxWrap">' + sInboxHtml() + '</div><div id="peekWrap">' + (S.done && S.peek ? sPeekHtml() : '') + '</div>';
-  el.innerHTML = html;
-  sBind();
-  $('stuSheet').innerHTML = S.sheet ? sSheetHtml() : '';
-  if (S.sheet) sBindSheet();
+  html += '</div><div id="inboxWrap">' + sInboxHtml() + '</div>';
+  el.innerHTML = html; sBind(); sSchedule();
   if (focusId){ const f = $(focusId); if (f){ f.focus(); try { const l = f.value.length; f.setSelectionRange(l, l); } catch(e){} } }
 }
-function sInboxHtml(){
-  if (S.done || !S.msgs.length) return '';
-  return `<div class="inbox"><b>💬 Nachrichten</b>${S.msgs.slice(-3).map(m => `<div>${esc(m.avatar)} ${esc(m.name)}: ${esc(m.text)}</div>`).join('')}<div class="muted" style="font-size:.8rem">Antworten dürfen nur Fertige.</div></div>`;
-}
-/* Gezieltes Aktualisieren, ohne die Aufgabe neu zu zeichnen (sonst gehen Klicks verloren) */
+/* Gezieltes Aktualisieren, ohne die Aufgabe neu zu zeichnen (sonst gehen Klicks und Eingaben verloren) */
 function sPartial(){
   if (S.phase !== 'play' || !$('wordWrap')){ sRender(); return; }
   $('wordWrap').innerHTML = sWordBox();
-  if (S.done && $('matesWrap')){ $('matesWrap').innerHTML = sMatesHtml(); bindMates($('matesWrap')); }
-  $('inboxWrap').innerHTML = sInboxHtml();
-  $('peekWrap').innerHTML = S.done && S.peek ? sPeekHtml() : '';
-  const pc = $('btnPeekClose'); if (pc) pc.onclick = () => { S.peek = null; S.send({t: 'peek', pid: null}); sPartial(); };
-}
-function bindMates(root){
-  root.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { S.sheet = {to: b.dataset.chat}; sRender(); });
-  root.querySelectorAll('[data-peek]').forEach(b => b.onclick = () => { S.send({t: 'peek', pid: b.dataset.peek}); });
+  if (S.done && $('matesWrap')){
+    if (S.peek && $('helpMirror')){
+      $('helpMirror').innerHTML = sMirrorHtml(S.peek);
+      const f = $('helpForm'); if (f.dataset.key !== S.helpKey){ f.innerHTML = sHelpFormHtml(S.peek); f.dataset.key = S.helpKey; bindHelp(); }
+    } else { $('matesWrap').innerHTML = S.peek ? sHelpHtml() : sMatesHtml(); bindMates($('matesWrap')); bindHelp(); }
+  }
+  $('inboxWrap').innerHTML = sInboxHtml(); bindInbox();
 }
 function sBadCols(){
   const target = S.mode === 'decode' ? S.code8 : L.bits8(S.letter);
   return S.bits.map((b, i) => b !== +target[i] ? i : -1).filter(i => i >= 0);
 }
 function sTaskHtml(){
-  const cur = S.bits, e = S.e, num = L.code(S.mode === 'send' ? S.letter : String.fromCharCode(parseInt(S.code8, 2)));
+  const lvl = sLvl(), cur = S.bits, T = S.team;
+  const tgt = S.mode === 'send' ? L.code(S.letter) : parseInt(S.code8, 2);
+  const cd = S.cool > Date.now() ? 'disabled' : '';
   let h = '<div class="card">';
   if (S.mode === 'decode'){
-    const c = S.code8;
+    const c = S.code8, arr = c.split('').map(Number);
+    h += seqHtml('static', c, T);
     if (S.step === 0){
       h += `<h3>Schritt 1 · Code eintragen</h3><p>Du hast einen Funkspruch empfangen. Stelle ihn mit den Schaltern ein: <b>I</b> = 1, <b>0</b> = 0.</p>
-        <div class="codeShow mono"><span class="fix">${c.slice(0, 3)}</span>${c.slice(3)}</div>${sSwitches(cur, {bad: e >= 2 ? sBadCols() : null})}
-        ${e >= 2 ? '<div class="hint">💡 Die Schalter mit ! stimmen noch nicht mit dem Funkspruch überein.</div>' : ''}
-        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>`;
+        <div class="codeShow mono"><span class="fix">${c.slice(0, 3)}</span>${c.slice(3)}</div>${sSwitches(cur, {bad: lvl >= 2 ? sBadCols() : null})}
+        ${lvl >= 2 ? '<div class="hint">💡 Die Schalter mit ! stimmen noch nicht mit dem Funkspruch überein.</div>' : ''}
+        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${cd}>Prüfen</button></div>`;
     } else if (S.step === 1){
-      const terms = c.split('').map((b, i) => b === '1' ? 128 >> i : 0).filter(Boolean);
-      h += `<h3>Schritt 2 · Zahl ausrechnen</h3><p>Zähle die Stellenwerte aller Schalter zusammen, die auf <b>I</b> stehen.</p>
-        ${sSwitches(c.split('').map(Number), {locked: true})}
-        ${e >= 2 ? `<div class="sumbox">Live-Summe: <span class="mono">${L.sumBits(c.split('').map(Number))}</span></div>` : ''}
-        ${e >= 3 ? `<div class="hint">💡 Rechne: ${terms.join(' + ')}</div>` : ''}
-        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>`;
+      h += `<h3>Schritt 2 · Zahl ausrechnen</h3><p>Zähle die Werte aller Schalter zusammen, die auf <b>I</b> stehen. <b>Die 64 gehört dazu!</b></p>
+        ${sSwitches(arr, {locked: true, glow: lvl >= 1})}
+        ${lvl >= 1 ? `<div class="hint">💡 Alle leuchtenden Schalter zählen mit – auch die 64!</div>${sFormula(c, lvl >= 2)}` : ''}
+        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${cd}>Prüfen</button></div>`;
     } else {
-      h += `<h3>Schritt 3 · Buchstabe finden</h3><p>Die Zahl ist <b class="mono">${num}</b>. Suche sie in der ASCII-Tabelle: Welcher Buchstabe gehört dazu?</p>
-        ${e >= 2 ? `<div class="hint">💡 Die markierte Zeile ist deine Zahl.</div>` : ''}
-        <div class="inrow"><input id="inLet" type="text" maxlength="1" placeholder="?" autocapitalize="characters" value="${esc(S.let)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>
-        ${sTable(true, e >= 2 ? num : 0)}`;
+      h += `<h3>Schritt 3 · Buchstabe finden</h3><p>Die Zahl ist <b class="mono">${tgt}</b>. Suche sie in der ASCII-Tabelle: Welcher Buchstabe gehört dazu?</p>
+        ${lvl >= 2 ? '<div class="hint">💡 Die markierte Zeile ist deine Zahl.</div>' : ''}
+        <div class="inrow"><input id="inLet" type="text" maxlength="1" placeholder="?" autocapitalize="characters" value="${esc(S.let)}"><button class="go" id="btnCheck" ${cd}>Prüfen</button></div>
+        ${sTable(true, lvl >= 2 ? tgt : 0)}`;
     }
   } else {
-    const L8 = L.bits8(S.letter), tgt = L.code(S.letter);
     if (S.step === 0){
       const lo = Math.floor(tgt / 5) * 5, hi = lo + 4;
       h += `<h3>Schritt 1 · Zahl finden</h3><p>Du sollst den Buchstaben senden:</p><div class="codeShow mono">${esc(S.letter)}</div><p>Suche ihn in der ASCII-Tabelle. Welche Zahl gehört dazu?</p>
-        ${e >= 2 ? `<div class="hint">💡 Die Zahl liegt zwischen ${lo} und ${hi}.</div>` : ''}
-        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>
-        ${sTable(false, e >= 3 ? tgt : 0)}`;
+        ${lvl >= 2 ? `<div class="hint">💡 Die Zahl liegt zwischen ${lo} und ${hi}.</div>` : ''}
+        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${cd}>Prüfen</button></div>
+        ${sTable(false, lvl >= 3 ? tgt : 0)}`;
     } else {
-      h += `<h3>Schritt 2 · Binär senden</h3><p>Stelle die Zahl <b class="mono">${tgt}</b> (Buchstabe ${esc(S.letter)}) mit den Schaltern ein.</p>
-        ${sSwitches(cur, {bad: e >= 2 ? sBadCols() : null})}
+      h += seqHtml('live', '', T);
+      h += `<h3>Schritt 2 · Binär senden</h3><p>Stelle die Zahl <b class="mono">${tgt}</b> (Buchstabe ${esc(S.letter)}) mit den Schaltern ein. Die 64 ist schon dabei.</p>
+        ${sSwitches(cur, {bad: lvl >= 2 ? sBadCols() : null})}
         <div class="sumbox">Live-Summe: <span class="mono">${L.sumBits(cur)}</span> von <span class="mono">${tgt}</span></div>
-        ${e >= 2 ? '<div class="hint">💡 Die Schalter mit ! stehen noch falsch.</div>' : ''}
-        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>📡 Senden</button></div>`;
+        ${lvl >= 1 ? `<div class="hint">💡 Fang bei der größten Spalte an, die noch in ${tgt} passt. Dann ziehst du ab und machst weiter.</div>` : ''}
+        ${lvl >= 2 ? '<div class="hint">💡 Die Schalter mit ! stehen noch falsch.</div>' : ''}
+        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${cd}>📡 Senden</button></div>`;
     }
   }
   return h + '</div>';
 }
+/* ---- Hilfe für Teamkameraden ---- */
 function sMatesHtml(){
   const open = S.mates.filter(m => !m.done && m.pid !== S.pid);
   if (!open.length) return '<div class="card" style="margin-top:10px"><b>Alle Chips sitzen – gleich geht es los!</b></div>';
-  return `<div class="card" style="margin-top:10px"><h3>🤝 Teamkameraden helfen</h3><div class="muted" style="font-size:.9rem">Nur Fertige dürfen helfen, und nur einzeln.</div><div class="mates">${open.map(m =>
-    `<div class="mate"><span>${esc(m.avatar)} ${esc(m.name)} <small class="muted">Schritt ${m.step + 1}/${STEPS[S.mode]}</small></span>
-     <span><button class="small ghost" data-peek="${esc(m.pid)}">👀</button> <button class="small" data-chat="${esc(m.pid)}">💬</button></span></div>`).join('')}</div></div>`;
+  return `<div class="card" style="margin-top:10px"><h3>🤝 Teamkameraden helfen</h3><div class="muted" style="font-size:.9rem">Du siehst den Bildschirm deines Teamkameraden und schickst einen Vorschlag, den er übernehmen kann.</div><div class="mates">${open.map(m =>
+    `<div class="mate"><span>${esc(m.avatar)} ${esc(m.name)} <small class="muted">Schritt ${m.step + 1}/${STEPS[S.mode]}</small></span><button class="small go" data-help="${esc(m.pid)}">👀 Helfen</button></div>`).join('')}</div></div>`;
 }
-function sPeekHtml(){
-  const p = S.peek, steps = ['bits', 'num', 'letter'];
-  let inner = '';
-  const bitsArr = (p.bits || '').padEnd(8, '0').split('').map(Number);
-  const stepName = p.mode === 'decode' ? ['Schritt 1: trägt den Code ein', 'Schritt 2: rechnet die Zahl', 'Schritt 3: sucht den Buchstaben'][p.step] : ['Schritt 1: sucht die Zahl', 'Schritt 2: stellt die Schalter ein'][p.step];
-  const showBits = (p.mode === 'decode' && p.step === 0) || (p.mode === 'send' && p.step === 1);
-  if (p.mode === 'decode' && p.step >= 1) inner += sSwitches(p.code.split('').map(Number), {locked: true});
-  else if (showBits) inner += sSwitches(bitsArr.length === 8 && p.bits ? bitsArr : [0,1,0,0,0,0,0,0], {locked: true});
-  const info = p.mode === 'decode' ? `Dein Teamkamerad hat den Code <b class="mono">${p.code}</b>.` : `Dein Teamkamerad soll den Buchstaben <b>${esc(p.ltr)}</b> senden (Zahl ${L.code(p.ltr)}).`;
-  return `<div class="peek"><b>👀 ${esc(p.avatar)} ${esc(p.name)}</b> <button class="small ghost" id="btnPeekClose">schließen</button><div>${info}</div><div class="muted">${stepName || ''}</div>${inner}</div>`;
+function sMirrorHtml(p){
+  const names = p.mode === 'decode' ? ['Schritt 1 · trägt den Code ein', 'Schritt 2 · rechnet die Zahl aus', 'Schritt 3 · sucht den Buchstaben'] : ['Schritt 1 · sucht die Zahl', 'Schritt 2 · stellt die Schalter ein'];
+  const info = p.mode === 'decode' ? `Funkspruch: <b class="mono">${p.code}</b>` : `Soll senden: <b class="mono">${esc(p.ltr)}</b> (Zahl ${L.code(p.ltr)})`;
+  let sw = '';
+  if (p.mode === 'decode') sw = sSwitches(p.step === 0 ? bitsFrom(p.bits) : p.code.split('').map(Number), {locked: true, glow: p.step === 1});
+  else if (p.step === 1) sw = sSwitches(bitsFrom(p.bits), {locked: true});
+  return `<div class="muted">${esc(names[p.step] || '')} · Fehler: <b>${p.errs}</b></div><div>${info}</div>${sw}
+    ${p.num ? `<div class="muted">Eingetippt: <b class="mono">${esc(p.num)}</b></div>` : ''}${p.letter ? `<div class="muted">Eingetippt: <b>${esc(p.letter)}</b></div>` : ''}`;
 }
-function sSheetHtml(){
-  const s = S.sheet, hints = L.HINTS[S.mode], m = S.mates.find(x => x.pid === s.to);
-  return `<div class="sheet"><b>💬 Hinweis an ${m ? esc(m.avatar + ' ' + m.name) : '…'}</b> <button class="small ghost" id="btnSheetClose" style="float:right">✕</button>
-    ${hints.map((t, i) => `<button class="opt" data-hint="${i}">${esc(t)}</button>`).join('')}
-    ${S.chatFree ? `<div class="inrow"><input id="inFree" maxlength="80" placeholder="Eigener Hinweis …"><button class="go" id="btnFree">Senden</button></div>` : ''}</div>`;
+function sHelpFormHtml(p){
+  const kind = (p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'])[p.step];
+  let h = '<b>✍️ Dein Vorschlag</b>';
+  if (kind === 'bits') h += `<p class="muted" style="margin:4px 0">So müssen die Schalter stehen:</p><div id="hSw">${sSwitches(S.hBits, {attr: 'data-hsw'})}</div><div class="sumbox">Summe: <span id="hSum" class="mono">${L.sumBits(S.hBits)}</span></div>`;
+  else if (kind === 'num' && p.mode === 'decode') h += `<p class="muted" style="margin:4px 0">Schreib die Rechnung auf, z. B. <b class="mono">64 + 4</b>:</p><div class="inrow"><input id="hCalc" maxlength="24" placeholder="64 + 4" autocomplete="off"></div>
+      <div class="inrow" style="align-items:center"><span class="mono" style="font-size:1.6rem">=</span><input id="hVal" type="text" inputmode="numeric" maxlength="3" placeholder="Ergebnis" autocomplete="off"></div>`;
+  else if (kind === 'num') h += `<p class="muted" style="margin:4px 0">Welche Zahl gehört zu ${esc(p.ltr)}?</p><div class="inrow"><input id="hVal" type="text" inputmode="numeric" maxlength="3" placeholder="Zahl" autocomplete="off"></div>`;
+  else h += `<p class="muted" style="margin:4px 0">Welcher Buchstabe ist es?</p><div class="inrow"><input id="hVal" type="text" maxlength="1" placeholder="?" autocapitalize="characters" autocomplete="off"></div>`;
+  if (S.chatFree) h += '<div class="inrow"><input id="hMsg" maxlength="60" placeholder="Kurze Nachricht (freiwillig)"></div>';
+  return h + '<div class="inrow"><button class="go" style="flex:1" id="btnSug">📨 Vorschlag senden</button></div>';
+}
+function sHelpHtml(){
+  const p = S.peek;
+  return `<div class="card helpCard" style="margin-top:10px"><div class="helpTop"><b>🤝 Du hilfst ${esc(p.avatar)} ${esc(p.name)}</b><button class="small ghost" data-helpclose>zurück</button></div>
+    <div id="helpMirror" class="peek">${sMirrorHtml(p)}</div><div id="helpForm" class="helpForm" data-key="${esc(S.helpKey)}">${sHelpFormHtml(p)}</div></div>`;
+}
+function sInboxHtml(){
+  const g = S.sug; if (S.done || !g || g.step !== S.step) return '';
+  let body;
+  if (g.kind === 'bits') body = sSwitches(bitsFrom(g.val), {locked: true});
+  else if (g.kind === 'num') body = `<div class="codeShow mono">${g.calc ? esc(g.calc) + ' = ' : ''}${esc(g.val)}</div>`;
+  else body = `<div class="codeShow mono">${esc(g.val)}</div>`;
+  return `<div class="inbox sug"><b>🤝 ${esc(g.avatar)} ${esc(g.name)} schlägt vor:</b>${body}${g.msg ? `<div>💬 ${esc(g.msg)}</div>` : ''}
+    <div class="inrow"><button class="go" style="flex:1" data-take>✔ Übernehmen</button><button class="ghost" data-nope>Nein danke</button></div>
+    <div class="muted" style="font-size:.8rem;margin-top:4px">Danach selbst auf „Prüfen“ drücken.</div></div>`;
+}
+function sTake(){
+  const g = S.sug; if (!g || g.step !== S.step) return;
+  if (g.kind === 'bits') S.bits = bitsFrom(g.val); else if (g.kind === 'num') S.num = String(g.val); else S.let = String(g.val);
+  S.sug = null; sSendState(); sRender();
+  const f = $('inNum') || $('inLet'); if (f) f.focus();
+}
+function bindInbox(){
+  const t = document.querySelector('[data-take]'); if (t) t.onclick = sTake;
+  const n = document.querySelector('[data-nope]'); if (n) n.onclick = () => { S.sug = null; sPartial(); };
+}
+function bindMates(root){
+  root.querySelectorAll('[data-help]').forEach(b => b.onclick = () => { S.helpKey = ''; S.send({t: 'peek', pid: b.dataset.help}); });
+  root.querySelectorAll('[data-helpclose]').forEach(b => b.onclick = () => { S.peek = null; S.send({t: 'peek', pid: null}); sPartial(); });
+}
+function bindHelp(){
+  const root = $('helpForm'); if (!root) return;
+  root.querySelectorAll('[data-hsw]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.hsw; if (i < 3) return; S.hBits[i] = S.hBits[i] ? 0 : 1;
+    $('hSw').innerHTML = sSwitches(S.hBits, {attr: 'data-hsw'}); $('hSum').textContent = L.sumBits(S.hBits); bindHelp();
+  });
+  const calc = $('hCalc'), val = $('hVal');
+  if (calc) calc.oninput = () => { calc.value = calc.value.replace(/[^0-9+ ]/g, ''); const parts = calc.value.split('+').map(x => x.trim()).filter(x => x !== ''); if (parts.length) val.value = String(parts.reduce((a, x) => a + (+x || 0), 0)); };
+  if (val){ const letterMode = S.peek && S.peek.mode === 'decode' && S.peek.step === 2;
+    val.oninput = () => { val.value = letterMode ? val.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase() : val.value.replace(/\D/g, '').slice(0, 3); }; }
+  const go = $('btnSug'); if (go) go.onclick = () => {
+    const p = S.peek; if (!p) return;
+    const kind = (p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'])[p.step];
+    const v = kind === 'bits' ? S.hBits.join('') : (val ? val.value.trim() : '');
+    if (!v){ toast('Trag erst dein Ergebnis ein.'); return; }
+    S.send({t: 'sug', to: p.pid, val: v, calc: calc ? calc.value.trim() : '', msg: $('hMsg') ? $('hMsg').value : ''});
+  };
 }
 function sBind(){
   const root = $('stuMain');
   root.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.sw; if (i < 3 || S.done) return; S.bits[i] = S.bits[i] ? 0 : 1; sSendState(); sRender();
+    const i = +b.dataset.sw; if (i < 3 || S.done || b.classList.contains('lock')) return; S.bits[i] = S.bits[i] ? 0 : 1; sSendState(); sRender();
   });
   const chk = $('btnCheck'); if (chk) chk.onclick = sCheck;
   const nI = $('inNum'); if (nI){ nI.oninput = () => { nI.value = nI.value.replace(/\D/g, '').slice(0, 3); S.num = nI.value; sSendState(); }; nI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
   const lI = $('inLet'); if (lI){ lI.oninput = () => { lI.value = lI.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase(); S.let = lI.value; sSendState(); }; lI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
-  bindMates(root);
-  const pc = $('btnPeekClose'); if (pc) pc.onclick = () => { S.peek = null; S.send({t: 'peek', pid: null}); sPartial(); };
-}
-function sBindSheet(){
-  document.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { S.send({t: 'chat', to: S.sheet.to, k: 'hint', i: +b.dataset.hint}); S.sheet = null; sRender(); });
-  const f = $('btnFree'); if (f) f.onclick = () => { const v = $('inFree').value.trim(); if (!v) return; S.send({t: 'chat', to: S.sheet.to, k: 'text', text: v}); S.sheet = null; sRender(); };
-  $('btnSheetClose').onclick = () => { S.sheet = null; sRender(); };
+  bindMates(root); bindHelp(); bindInbox();
+  root.querySelectorAll('[data-seqsnd]').forEach(b => b.onclick = () => { ac(); SEQ.sound = !SEQ.sound; document.querySelectorAll('[data-seqsnd]').forEach(x => x.textContent = SEQ.sound ? '🔊 Ton an' : '🔇 Ton aus'); if (SEQ.sound){ beep(1046, .09, 'square', .07); setTimeout(thump, 150); } });
+  root.querySelectorAll('[data-introopen]').forEach(b => b.onclick = () => introOpen($('stuIntro'), false));
 }
 function sCheck(){
   if (S.cool > Date.now()) return;
@@ -935,6 +1143,58 @@ function sRenderEnd(){
   if (!sRenderEnd.k || sRenderEnd.k !== m.dur){ sRenderEnd.k = m.dur; win ? sWin() : sPing(); }
 }
 
+
+/* =====================================================================
+   Einführung (Schüler-Handy und Beamer)
+   ===================================================================== */
+const INTRO = {i: 0, bits: [0,1,0,0,0,1,0,1], host: false, el: null};
+const INTRO_N = 6;
+function introSlide(i){
+  const sw = (bits, o) => sSwitches(bits, Object.assign({attr: 'data-isw'}, o || {}));
+  if (i === 0) return `<h1>🎯 Euer Auftrag</h1><p class="lead">Knackt das Passwort – <b>bevor das andere Team es schafft!</b></p>
+    <div class="introTeams"><div class="itm A"><b class="tA">◆ Team Blau</b><div class="wordBox">${[0,1,2,3,4].map(k => `<div class="wslot ${k === 2 ? 'me' : ''}">${k === 2 ? 'D' : '_'}</div>`).join('')}</div></div>
+    <div class="itm B"><b class="tB">▲ Team Rot</b><div class="wordBox">${[0,1,2,3].map(() => '<div class="wslot">_</div>').join('')}</div></div></div>
+    <ul class="introList"><li>Ihr spielt in <b>zwei Teams</b>: Blau ◆ gegen Rot ▲.</li><li>Jedes Kind hat <b>einen Buchstaben</b> des Team-Passworts.</li><li>Sitzt jeder Buchstabe, <b>bootet euer Rechner</b>. Wer zuerst fertig ist, gewinnt!</li></ul>`;
+  if (i === 1) return `<h1>💡 Der Computer kennt nur 0 und 1</h1><p>Jeder Schalter hat einen <b>Wert</b>. Steht er auf <b>I</b>, zählt der Wert. Steht er auf <b>0</b>, zählt er nicht.</p>
+    ${seqHtml('intro', '', 'A')}${sw(INTRO.bits)}<div class="sumbox">Summe: <span class="mono">${L.sumBits(INTRO.bits)}</span></div>
+    <p class="muted">👆 Probier es aus: Tippe auf die Schalter! Die drei linken sind fest eingebaut 🔒. Tipp: Schalte den Ton am Signal an.</p>`;
+  if (i === 2){ const c = '01000100'; return `<h1>➕ So rechnest du</h1><p>Zähle nur die Schalter zusammen, die auf <b>I</b> stehen:</p>
+    ${sSwitches(c.split('').map(Number), {locked: true, glow: true})}${sFormula(c, true)}
+    <p class="hint">⚠️ Die <b>64</b> ist immer dabei! Sie ist fest eingebaut. Vergiss nicht, sie mitzuzählen.</p>`; }
+  if (i === 3) return `<h1>🔤 Von der Zahl zum Buchstaben</h1><p>In der <b>ASCII-Tabelle</b> hat jeder Buchstabe eine Zahl. Du suchst deine Zahl und liest den Buchstaben ab.</p>
+    <div class="ascii introTable">${[65, 66, 67, 68, 69, 70].map(c => `<div class="trow ${c === 68 ? 'hl' : ''}"><b>${c}</b><i>${String.fromCharCode(c)}</i><code>${c.toString(2).padStart(8, '0')}</code></div>`).join('')}<div class="trow"><b>…</b></div></div>
+    <p class="lead"><b>68 → D</b> ✔</p>`;
+  if (i === 4) return `<h1>🧭 So läuft eine Runde</h1><p><b>📥 Entschlüsseln</b></p><ol class="introSteps"><li>Stelle den Funkspruch mit den Schaltern ein.</li><li>Rechne die Zahl aus (die 64 nicht vergessen!).</li><li>Suche die Zahl in der Tabelle und tippe den Buchstaben ein.</li></ol>
+    <p><b>📤 Senden</b> (umgekehrt)</p><ol class="introSteps"><li>Suche deinen Buchstaben in der Tabelle: Welche Zahl ist es?</li><li>Stelle die Zahl mit den Schaltern ein.</li></ol>
+    <p class="muted">Falsch? Kein Problem! Nach einem Fehler oder wenn es länger dauert, bekommst du Hilfen.</p>`;
+  return `<h1>🤝 Teamwork</h1><ul class="introList"><li>Wer <b>fertig</b> ist, kann Teamkameraden helfen.</li><li>Du siehst dann <b>ihren Bildschirm</b> 👀 und schickst einen <b>Vorschlag</b>, zum Beispiel <b class="mono">64 + 4 = 68</b>.</li><li>Dein Teamkamerad kann den Vorschlag <b>übernehmen</b> und selbst auf „Prüfen“ drücken.</li><li>Erst wenn <b>alle Chips sitzen</b>, bootet euer Rechner. 🚀</li></ul>`;
+}
+function introOpen(el, host){
+  if (!el) return; INTRO.el = el; INTRO.host = !!host; INTRO.i = 0; el.classList.remove('hidden'); introRender();
+}
+function introClose(seen){
+  if (!INTRO.el) return; INTRO.el.classList.add('hidden'); INTRO.el.innerHTML = ''; INTRO.el = null;
+  if (seen){ try { localStorage.setItem('code-intro-seen', '1'); } catch(e){} }
+}
+function introStudentClose(){ if (INTRO.el && !INTRO.host) introClose(true); }
+function introRender(){
+  const el = INTRO.el; if (!el) return; const i = INTRO.i, last = i === INTRO_N - 1;
+  el.innerHTML = `<button class="small ghost introClose" data-iclose>✕ schließen</button><div class="introBox">${introSlide(i)}
+    <div class="introNav"><button data-iprev ${i === 0 ? 'disabled' : ''}>← Zurück</button><span class="dots">${[...Array(INTRO_N)].map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>
+    <button class="go" data-inext>${last ? '✔ Verstanden' : 'Weiter →'}</button></div></div>`;
+  el.querySelectorAll('[data-isw]').forEach(b => b.onclick = () => { const k = +b.dataset.isw; if (k < 3) return; INTRO.bits[k] = INTRO.bits[k] ? 0 : 1; introRender(); });
+  el.querySelector('[data-iprev]').onclick = () => { if (INTRO.i > 0){ INTRO.i--; introRender(); } };
+  el.querySelector('[data-inext]').onclick = () => { if (last) introClose(!INTRO.host); else { INTRO.i++; introRender(); } };
+  el.querySelector('[data-iclose]').onclick = () => introClose(!INTRO.host);
+  el.querySelectorAll('[data-seqsnd]').forEach(b => b.onclick = () => { ac(); SEQ.sound = !SEQ.sound; document.querySelectorAll('[data-seqsnd]').forEach(x => x.textContent = SEQ.sound ? '🔊 Ton an' : '🔇 Ton aus'); if (SEQ.sound){ beep(1046, .09, 'square', .07); setTimeout(thump, 150); } });
+}
+document.addEventListener('keydown', e => {
+  if (!INTRO.el) return;
+  if (e.key === 'ArrowRight' && INTRO.i < INTRO_N - 1){ INTRO.i++; introRender(); }
+  else if (e.key === 'ArrowLeft' && INTRO.i > 0){ INTRO.i--; introRender(); }
+  else if (e.key === 'Escape') introClose(!INTRO.host);
+});
+
 /* =====================================================================
    Start
    ===================================================================== */
@@ -949,9 +1209,11 @@ function init(){
   try { $('jName').value = localStorage.getItem('code-name') || ''; } catch(e){}
   const jc = (Q.get('join') || '').toUpperCase().slice(0, 4);
   if (jc){ $('jCode').value = jc; show('home', false); show('join'); }
+  $('hIntroBtn').onclick = () => { ac(); introOpen($('hIntro'), true); };
+  setInterval(seqTick, 260);
   setInterval(() => { if (H.phase === 'play') $('hTimer').textContent = fmtT((Date.now() - H.t0) / 1000); }, 500);
   if (Q.get('test') === '1') hOpen(true);
-  window.__code = {H, S, hStart, hAddBots, hAddMe, hShowStudent};   // für Tests
+  window.__code = {H, S, hStart, hAddBots, hAddMe, hShowStudent, hStartBots, hStopBots};   // für Tests
 }
 init();
 })();
