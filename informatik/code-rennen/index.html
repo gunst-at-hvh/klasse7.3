@@ -274,6 +274,10 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
 .slotc{display:flex;flex-direction:column;align-items:center;gap:3px}
 .slotc .who{font-size:1rem} .slotc .who small{font-size:.7rem}
 .slotc .pips{width:100%}
+.wslot.mn{border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,210,74,.35)}
+.chipsRow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
+#stu.hasBack{padding-top:48px}
+.badge{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -315,6 +319,7 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
       <button class="go" id="btnHost">👩‍🏫 Lehrkraft: Raum erstellen</button>
       <button id="btnOpen">🎲 Offenes Spiel eröffnen <small style="display:block;font-weight:600;opacity:.8;font-size:.8rem">ohne Lehrer-Ansicht · Runden starten automatisch</small></button>
       <button id="btnJoin">🎮 Spieler: Beitreten</button>
+      <button id="btnPractice">🧑‍💻 Übungsmodus (allein) <small style="display:block;font-weight:600;opacity:.8;font-size:.8rem">ohne Internet · auf deinem Tempo</small></button>
       <button class="ghost small" id="btnOffline">🧪 Test ohne Internet (nur Lehrer-Ansicht + Bots)</button>
     </div>
     <p class="muted" style="font-size:.85rem;margin-top:16px">Braucht Internet. Hakt die Verbindung, hilft der <a href="../../mathe/spiele/verbindungstest/" style="color:var(--A)">Verbindungstest</a>.</p>
@@ -329,6 +334,11 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
     <input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" class="mono" style="font-size:2rem;text-align:center;letter-spacing:.2em;text-transform:uppercase"></div>
     <label class="lbl" for="jName">Dein Name</label>
     <input id="jName" maxlength="16" autocomplete="off" placeholder="z. B. Mo">
+    <div id="jPractice" class="hidden">
+      <label class="lbl">Aufgabe</label><div class="chipsRow" id="pMode"></div>
+      <label class="lbl">Wortlänge</label><div class="chipsRow" id="pLen"></div>
+      <label class="lbl">Gegner (Computer)</label><div class="chipsRow" id="pOpp"></div>
+    </div>
     <label class="lbl">Dein Emoji</label>
     <div class="emojis" id="jEmoji"></div>
     <div class="choices"><button class="go" id="jGo">Los geht's</button><button class="ghost small" id="jBack">Zurück</button></div>
@@ -456,7 +466,7 @@ const APP_VERSION = '2026-12-08a';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
 const TEAM = {A: {name: 'Team Blau', sym: '◆'}, B: {name: 'Team Rot', sym: '▲'}};
-const MAXP = 16, MINP = 4, PENALTY = 5;
+const MAXP = 16, MINP = 2, PENALTY = 5;
 const STEPS = {decode: 3, send: 2};
 
 function netInfo(msg){ $('netInfo').textContent = msg; show('netInfo', !!msg); }
@@ -502,7 +512,7 @@ function keepRegistered(getPeer, lampId){
    ===================================================================== */
 const H = {
   code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [],
-  cfg: {mode: 'decode', theme: 'mix', chat: false, auto: false}, forceMe: '', autoAt: 0, autoN: 0, lobbySig: '', openGame: false, tempo: 'mixed', botErr: true,
+  cfg: {mode: 'decode', theme: 'mix', chat: false, auto: false}, slotDone: {A: {}, B: {}}, botsIdle: false, solo: false, practice: false, lenFix: 0, autoDelay: 0, forceMe: '', autoAt: 0, autoN: 0, lobbySig: '', openGame: false, tempo: 'mixed', botErr: true,
   round: 0, used: new Set(), words: {A: '', B: ''}, curMode: 'decode', t0: 0, tEnd: 0, winner: null,
   chatLog: [], bots: [], me: null, ticker: null, botTimers: new Set(), lastRes: null
 };
@@ -602,7 +612,7 @@ function hAutoTick(){
     $('hStartInfo').textContent = '⏱ Automatischer Start in ' + sec() + ' s';
     if (now >= H.autoAt) hStart();
   } else if (H.phase === 'result'){
-    if (!H.autoAt){ H.autoAt = now + 22000; hBroadcastLobby(true); }
+    if (!H.autoAt){ H.autoAt = now + (H.autoDelay || 22000); hBroadcastLobby(true); }
     $('hNext').textContent = '▶ Nächste Runde (' + sec() + ' s)';
     if (now >= H.autoAt){ if (n >= MINP) hStart(); else hGoLobby(); }
   } else H.autoAt = 0;
@@ -645,74 +655,98 @@ function hStart(){
   H.players.forEach(p => { p.inRound = false; });
   list.forEach(p => { p.inRound = true; });
   const nA = hTeamMembers('A').length, nB = hTeamMembers('B').length;
-  const w = L.pickWords(nA, nB, H.cfg.theme, H.used); H.words = {A: w.a, B: w.b}; H.used.add(w.a); H.used.add(w.b);
+  if (!nA || !nB){ H.round--; H.players.forEach(p => { p.inRound = false; }); toast('Beide Teams brauchen mindestens 1 Spieler.'); return; }
+  const lenOf = n => H.lenFix || (n >= 3 ? n : 4);
+  const w = L.pickWords(lenOf(nA), lenOf(nB), H.cfg.theme, H.used); H.words = {A: w.a, B: w.b}; H.used.add(w.a); H.used.add(w.b);
   ['A', 'B'].forEach(t => {
-    const mem = hTeamMembers(t), slots = L.assignSlots(mem.map(p => p.pid), H.words[t], pid => speedOf(pid));
+    const mem = hTeamMembers(t), word = H.words[t], pids = mem.map(p => p.pid); let map = {};
+    if (mem.length === word.length){ const sl = L.assignSlots(pids, word, pid => speedOf(pid)); pids.forEach(id => { map[id] = [sl[id]]; }); }
+    else map = L.assignMulti(pids, word, pid => speedOf(pid));
     mem.forEach(p => {
-      p.slot = slots[p.pid]; p.letter = H.words[t][p.slot]; p.step = 0; p.e = 0; p.errs = 0; p.done = false; p.doneAt = 0; p.time = null;
+      p.queue = map[p.pid].map(i => ({slot: i, letter: word[i]})); p.qi = 0; p.slot = p.queue[0].slot; p.letter = p.queue[0].letter;
+      p.step = 0; p.e = 0; p.errs = 0; p.errsL = 0; p.done = false; p.doneAt = 0; p.time = null; p.times = [];
       p.mode = H.curMode; p.peek = null; p.view = {bits: '01000000', step: 0, num: '', letter: ''};
     });
   });
-  H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play'; H.chatLog = [];
+  H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play'; H.chatLog = []; H.slotDone = {A: {}, B: {}};
+  list.forEach(p => { p.letterT0 = H.t0; });
   H.players.forEach(p => { if (p.inRound) hSend(p, hTaskMsg(p)); else hSend(p, {t: 'wait', text: 'Eine Runde läuft gerade. Du bist in der nächsten dabei!'}); });
   hStartBots(); hRender();
 }
 function hMates(t){ return hTeamMembers(t).map(p => ({pid: p.pid, name: p.name, avatar: p.avatar, slot: p.slot, done: p.done, step: p.step, online: p.online})); }
-function hWordView(t, p){
+function hOwner(t, i){ return hTeamMembers(t).find(p => p.queue && p.queue.some(q => q.slot === i)); }
+function hDoneCount(t){ return Object.keys(H.slotDone[t] || {}).length; }
+function hWordView(t){
   const word = H.words[t];
-  if (p.mode === 'send') return {full: word, done: hTeamMembers(t).filter(x => x.done).map(x => x.slot)};
-  const arr = [...word].map(() => null); hTeamMembers(t).forEach(x => { if (x.done) arr[x.slot] = x.letter; });
-  return {letters: arr, len: word.length};
+  if (H.curMode === 'send') return {full: word, done: Object.keys(H.slotDone[t]).map(Number)};
+  return {letters: [...word].map((c, i) => H.slotDone[t][i] ? c : null), len: word.length};
 }
-function hTaskMsg(p){
-  const t = p.team, wv = hWordView(t, p);
-  return {t: 'task', round: H.round, mode: p.mode, team: t, slot: p.slot, step: p.step, e: p.e, errs: p.errs, done: p.done, t0: H.t0, now: Date.now(),
+function hTaskMsg(p, next){
+  const t = p.team, wv = hWordView(t);
+  return {t: 'task', li: p.qi, lt: p.queue.length, next: !!next, round: H.round, mode: p.mode, team: t, slot: p.slot, step: p.step, e: p.e, errs: p.errs, done: p.done, t0: H.t0, now: Date.now(),
     word: wv, mates: hMates(t), own: hTeamView(t), opp: hTeamView(t === 'A' ? 'B' : 'A'), chat: H.cfg.chat, code: p.mode === 'decode' ? L.bits8(p.letter) : null, letter: p.mode === 'send' ? p.letter : null};
 }
 function hTeamView(t){
-  const mem = hTeamMembers(t), word = H.words[t];
-  return {len: word.length, steps: STEPS[H.curMode], full: H.curMode === 'send' ? word : null,
-    slots: mem.map(p => ({slot: p.slot, avatar: p.avatar, name: p.name, step: p.step, done: p.done, online: p.online, letter: p.done ? p.letter : null}))};
+  const word = H.words[t], steps = STEPS[H.curMode];
+  return {len: word.length, steps, full: H.curMode === 'send' ? word : null,
+    slots: [...word].map((c, i) => { const o = hOwner(t, i), d = !!H.slotDone[t][i];
+      return {slot: i, pid: o ? o.pid : '', avatar: o ? o.avatar : '', name: o ? o.name : '', step: d ? steps : (o && o.slot === i && !o.done ? o.step : 0), done: d, online: o ? o.online : true, letter: d ? c : null}; })};
 }
 function hProg(){
   ['A', 'B'].forEach(t => { const o = t === 'A' ? 'B' : 'A';
-    hTeamMembers(t).forEach(p => { hSend(p, {t: 'prog', word: hWordView(t, p), mates: hMates(t), own: hTeamView(t), opp: hTeamView(o)}); }); });
+    hTeamMembers(t).forEach(p => { hSend(p, {t: 'prog', word: hWordView(t), mates: hMates(t), own: hTeamView(t), opp: hTeamView(o)}); }); });
 }
 
 /* ---- Prüfung ---- */
+function hStepDone(p, force){      // aktueller Buchstabe fertig → nächster oder ganz fertig; gibt true zurück, wenn ein weiterer Buchstabe folgt
+  const now = Date.now();
+  if (!force) p.times.push({t: (now - p.letterT0) / 1000 + PENALTY * p.errsL, letter: p.letter});
+  H.slotDone[p.team][p.slot] = true; p.qi++;
+  if (p.qi >= p.queue.length){ p.done = true; p.doneAt = now; p.time = force ? null : (now - H.t0) / 1000 + PENALTY * p.errs; return false; }
+  const q = p.queue[p.qi]; p.slot = q.slot; p.letter = q.letter; p.step = 0; p.e = 0; p.errsL = 0; p.letterT0 = now;
+  p.view = {bits: '01000000', step: 0, num: '', letter: ''}; return true;
+}
 function hChk(p, m){
   if (H.phase !== 'play' || !p.inRound || p.done) return;
-  const kinds = p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'];
+  const kinds = hKinds(p);
   if (m.kind !== kinds[p.step]) return;
   const v = m.v; let ok = false;
   if (m.kind === 'bits') ok = String(v) === L.bits8(p.letter);
   else if (m.kind === 'num') ok = Number(v) === L.code(p.letter) && String(v).trim() !== '';
   else ok = String(v).trim().toUpperCase() === p.letter;
   if (ok){
-    p.step++; p.e = 0;
-    if (p.step >= kinds.length){ p.done = true; p.doneAt = Date.now(); p.time = (p.doneAt - H.t0) / 1000 + PENALTY * p.errs; }
-  } else { p.e++; p.errs++; }
-  hSend(p, {t: 'res', kind: m.kind, ok, e: p.e, errs: p.errs, step: p.step, done: p.done});
-  if (ok) p.view = {bits: '01000000', step: p.step, num: '', letter: ''};
+    if (p.step + 1 >= kinds.length){
+      const nxt = hStepDone(p);
+      hSend(p, {t: 'res', kind: m.kind, ok: true, e: 0, errs: p.errs, step: kinds.length, done: p.done, next: nxt});
+      if (nxt) hSend(p, hTaskMsg(p, true));
+    } else {
+      p.step++; p.e = 0; p.view = {bits: '01000000', step: p.step, num: '', letter: ''};
+      hSend(p, {t: 'res', kind: m.kind, ok: true, e: 0, errs: p.errs, step: p.step, done: false});
+    }
+  } else {
+    p.e++; p.errs++; p.errsL++;
+    hSend(p, {t: 'res', kind: m.kind, ok: false, e: p.e, errs: p.errs, step: p.step, done: false});
+  }
   hForwardPeek(p);
   if (ok) hProg();
-  if (p.done) hCheckWin(p.team);
+  hCheckWin(p.team);
   hRender();
 }
-function hForceDone(p){          // Notfall: Lehrkraft schaltet Buchstaben frei
+function hForceDone(p){          // Notfall: Lehrkraft schaltet den aktuellen Buchstaben frei
   if (H.phase !== 'play' || !p.inRound || p.done) return;
-  p.done = true; p.doneAt = Date.now(); p.time = null; p.step = STEPS[p.mode];
-  hSend(p, {t: 'res', kind: 'skip', ok: true, e: 0, errs: p.errs, step: p.step, done: true});
+  const nxt = hStepDone(p, true);
+  hSend(p, {t: 'res', kind: 'skip', ok: true, e: 0, errs: p.errs, step: STEPS[p.mode], done: p.done, next: nxt});
+  if (nxt) hSend(p, hTaskMsg(p, true));
   hForwardPeek(p); hProg(); hCheckWin(p.team); hRender();
 }
 function hCheckWin(t){
   if (H.phase !== 'play') return;
-  if (hTeamMembers(t).every(p => p.done)) hWin(t);
+  if (hDoneCount(t) >= H.words[t].length) hWin(t);
 }
 function hWin(t){
-  H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots(); H.autoAt = H.cfg.auto ? Date.now() + 22000 : 0; H.lobbySig = '';
+  H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots(); H.autoAt = H.cfg.auto ? Date.now() + (H.autoDelay || 22000) : 0; H.lobbySig = '';
   const mem = hOrdered().filter(p => p.inRound), dur = (H.tEnd - H.t0) / 1000;
-  const adj = mem.map(p => ({p, a: L.adjTime(p.done && p.time != null ? p.time : dur * 1.3 + PENALTY * p.errs, p.letter)}));
+  const adj = mem.map(p => ({p, a: p.times && p.times.length ? p.times.reduce((sum, x) => sum + L.adjTime(x.t, x.letter), 0) / p.times.length : L.adjTime((dur * 1.3 + PENALTY * p.errs) / p.queue.length, p.letter)}));
   const med = L.median(adj.map(x => x.a)) || 1;
   adj.forEach(x => { const n = x.a / med; x.p.speed = x.p.speed == null ? n : (x.p.speed + n) / 2; });
   H.players.forEach(p => { if (p.inRound) hSend(p, hEndMsg(p)); });
@@ -721,7 +755,7 @@ function hWin(t){
 function hEndMsg(p){
   const dur = (H.tEnd - H.t0) / 1000;
   return {t: 'end', win: H.winner, mine: p.team, words: H.words, dur,
-    prog: {A: hTeamMembers('A').filter(x => x.done).length + '/' + hTeamMembers('A').length, B: hTeamMembers('B').filter(x => x.done).length + '/' + hTeamMembers('B').length}};
+    prog: {A: hDoneCount('A') + '/' + H.words.A.length, B: hDoneCount('B') + '/' + H.words.B.length}};
 }
 
 /* ---- Hilfe: Fertige sehen den Bildschirm eines Teamkameraden und schicken einen Vorschlag (nur 1:1, nur im eigenen Team) ---- */
@@ -746,7 +780,7 @@ function hSendPeek(p, target){
   if (!target || !p.done || !target.inRound || target.team !== p.team) return;
   if (target.done){ hSend(p, {t: 'peek', pid: target.pid, gone: true}); return; }
   const v = target.view || {};
-  hSend(p, {t: 'peek', pid: target.pid, name: target.name, avatar: target.avatar, mode: target.mode, bits: v.bits || '01000000', step: target.step, num: v.num || '', letter: v.letter || '',
+  hSend(p, {t: 'peek', pid: target.pid, li: target.qi, name: target.name, avatar: target.avatar, mode: target.mode, bits: v.bits || '01000000', step: target.step, num: v.num || '', letter: v.letter || '',
     e: target.e, errs: target.errs, code: target.mode === 'decode' ? L.bits8(target.letter) : null, ltr: target.mode === 'send' ? target.letter : null});
 }
 function hForwardPeek(target){
@@ -766,7 +800,7 @@ function hAddBots(n){
 }
 function hBotSteps(p){ return STEPS[p.mode]; }
 function hStartBots(){
-  hStopBots();
+  hStopBots(); if (H.botsIdle) return;
   H.players.forEach(p => { if (p.bot && p.inRound) hBotNext(p); });
 }
 function hStopBots(){ H.botTimers.forEach(t => clearTimeout(t)); H.botTimers.clear(); }
@@ -828,17 +862,17 @@ function hRenderLobby(){
   $('hPlist').querySelectorAll('.pchip').forEach(el => el.onclick = () => { const p = H.players.get(el.dataset.pid); if (p){ p.team = p.team === 'A' ? 'B' : 'A'; hRender(); } });
   const n = hActive().length;
   $('hStart').disabled = n < MINP;
-  $('hStartInfo').textContent = n < MINP ? `Mindestens ${MINP} Spieler (sinnvoll ab 6) – oder Bots dazuholen.` : `${n} Spieler → Wörter mit ca. ${Math.floor(n / 2)}–${Math.ceil(n / 2)} Buchstaben.`;
+  $('hStartInfo').textContent = n < MINP ? `Mindestens ${MINP} Spieler – oder Bots dazuholen.` : n < 6 ? `${n} Spieler → Wörter mit 3–4 Buchstaben, jeder bekommt ggf. mehrere nacheinander.` : `${n} Spieler → Wörter mit ca. ${Math.floor(n / 2)}–${Math.ceil(n / 2)} Buchstaben.`;
   $('btnMe').textContent = H.me ? '👤 Selbst mitspielen: ansehen' : '👤 Selbst mitspielen (Test)';
 }
 function hRenderPlay(){
   $('hModeInfo').textContent = H.curMode === 'decode' ? '📥 Entschlüsseln: Code → Zahl → Buchstabe' : '📤 Senden: Buchstabe → Zahl → Binärcode';
   $('hTeams').innerHTML = ['A', 'B'].map(t => {
-    const mem = hTeamMembers(t), done = mem.filter(p => p.done).length, word = H.words[t];
-    const slots = [...word].map((c, i) => { const o = mem.find(p => p.slot === i), d = o && o.done;
-      return `<div class="slotc"><div class="slot ${d ? 'on' : ''}">${d ? '✓' : ''}</div>${o ? `<span class="pips">${[...Array(STEPS[H.curMode])].map((_, k) => `<i class="${d || k < o.step ? 'f' : ''}"></i>`).join('')}</span><span class="who">${esc(o.avatar)}<small>${esc([...o.name].slice(0, 6).join(''))}</small></span>` : ''}</div>`; }).join('');
-    return `<div class="team ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${done}/${mem.length}</span></h2>
-      <div class="bar t${t}"><i style="width:${mem.length ? done / mem.length * 100 : 0}%"></i></div>
+    const mem = hTeamMembers(t), done = hDoneCount(t), word = H.words[t];
+    const slots = [...word].map((c, i) => { const o = hOwner(t, i), d = !!H.slotDone[t][i], st = d ? 9 : (o && o.slot === i ? o.step : 0);
+      return `<div class="slotc"><div class="slot ${d ? 'on' : ''}">${d ? '✓' : ''}</div>${o ? `<span class="pips">${[...Array(STEPS[H.curMode])].map((_, k) => `<i class="${k < st ? 'f' : ''}"></i>`).join('')}</span><span class="who">${esc(o.avatar)}<small>${esc([...o.name].slice(0, 6).join(''))}</small></span>` : ''}</div>`; }).join('');
+    return `<div class="team ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${done}/${word.length}</span></h2>
+      <div class="bar t${t}"><i style="width:${word.length ? done / word.length * 100 : 0}%"></i></div>
       <div class="muted" style="margin-top:6px">Passwort mit ${word.length} Zeichen</div>
       <div class="slots">${slots}</div>
       <div class="pl">${mem.map(p => `<span class="pill ${p.done ? 'done' : ''}">${esc(p.avatar)} ${esc(p.name)} ${p.done ? '✓' : ''}</span>`).join('')}</div></div>`;
@@ -846,12 +880,12 @@ function hRenderPlay(){
 }
 function hRenderResult(){
   const t = H.winner, other = t === 'A' ? 'B' : 'A', dur = (H.tEnd - H.t0) / 1000;
-  const memO = hTeamMembers(other), doneO = memO.filter(p => p.done).length;
+  const memO = hTeamMembers(other), doneO = hDoneCount(other);
   const lines = ['> prüfe Chips … OK', '> Passwort wird entschlüsselt …', '> ' + TEAM[t].name + ': ACCESS GRANTED', '> System startet …'];
   $('hWin').innerHTML = `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} bootet zuerst!</div>
     <div class="boot mono" id="hBoot"></div>
     <div class="wordRow" id="hWordRow"></div>
-    <div class="muted">Zeit: <b>${fmtT(dur)}</b> · ${TEAM[other].name}: ${doneO}/${memO.length} Chips · Passwort von ${TEAM[other].name}: <b class="mono">${H.words[other]}</b></div>`;
+    <div class="muted">Zeit: <b>${fmtT(dur)}</b> · ${TEAM[other].name}: ${doneO}/${H.words[other].length} Chips · Passwort von ${TEAM[other].name}: <b class="mono">${H.words[other]}</b></div>`;
   (hRenderResult.timers || []).forEach(clearTimeout); hRenderResult.timers = [];
   if (!hRenderResult.shown || hRenderResult.shown !== H.round + '-' + H.tEnd){
     hRenderResult.shown = H.round + '-' + H.tEnd; sWin();
@@ -866,7 +900,7 @@ function hRenderResult(){
 function hRenderDetails(){
   const html = ['A', 'B'].map(t => `<h3 class="t${t}">${TEAM[t].sym} ${TEAM[t].name}: <span class="mono">${H.words[t] || ''}</span></h3>
     <table><tr><th>Spieler</th><th>Stand</th><th>Fehler</th><th>Zeit</th><th></th></tr>${hTeamMembers(t).map(p =>
-      `<tr><td>${esc(p.avatar)} ${esc(p.name)}${p.online ? '' : ' (weg)'}</td><td>${p.done ? '✓ fertig' : 'Schritt ' + (p.step + 1) + '/' + STEPS[p.mode]}</td><td>${p.errs}</td><td>${p.done && p.time != null ? fmtT(p.time) : '–'}</td>
+      `<tr><td>${esc(p.avatar)} ${esc(p.name)}${p.online ? '' : ' (weg)'}</td><td>${p.done ? '✓ fertig' : (p.queue.length > 1 ? 'Buchst. ' + (p.qi + 1) + '/' + p.queue.length + ' · ' : '') + 'Schritt ' + (p.step + 1) + '/' + STEPS[p.mode]}</td><td>${p.errs}</td><td>${p.done && p.time != null ? fmtT(p.time) : '–'}</td>
       <td>${H.phase === 'play' && !p.done ? `<button class="small ghost" data-skip="${esc(p.pid)}">✔ Buchstabe freischalten</button>` : ''}</td></tr>`).join('')}</table>`).join('');
   const log = H.chatLog.length ? `<h3>💬 Chat-Protokoll</h3><div class="chatlog">${H.chatLog.map(c => `<div>${esc(c.from)} → ${esc(c.to)}: ${esc(c.text)}</div>`).join('')}</div>` : '';
   ['hDetails', 'hDetails2'].forEach(id => { const el = $(id); if (!el.classList.contains('hidden')){ el.innerHTML = html + log;
@@ -896,7 +930,12 @@ function hAddMe(name, avatar){
   S.local = true; S.pid = p.pid; S.name = p.name; S.avatar = p.avatar; S.code = H.code; S.send = m => setTimeout(() => hFromPlayer(p, m), 0);
   hSend(p, {t: 'welcome', v: APP_VERSION, name: p.name, avatar: p.avatar, chat: H.cfg.chat}); hSyncPlayer(p); hRender();
 }
-function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', on && !!H.me); if (on) sRender(); else document.body.classList.remove('tmB'); }
+function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', on && !!H.me && !H.practice); $('stu').classList.toggle('hasBack', on && !!H.me && !H.practice); if (on) sRender(); else document.body.classList.remove('tmB'); }
+function hOpenPractice(name, avatar){
+  H.openGame = true; H.practice = true; H.cfg.mode = P.mode; H.cfg.auto = true; H.lenFix = P.len; H.autoDelay = 10000;
+  H.botsIdle = P.opp === 'none'; H.solo = H.botsIdle; H.tempo = H.botsIdle ? 'slow' : P.opp;
+  hOpen(true); hAddMe(name, avatar); hAddBots(1); hShowStudent(true); hStart();
+}
 function hOpenGame(name, avatar, offline){
   H.openGame = true; H.cfg.auto = true;
   hOpen(!!offline); hAddMe(name, avatar); renderSettings(); hShowStudent(true);
@@ -907,7 +946,7 @@ function hOpenGame(name, avatar, offline){
    SCHÜLER
    ===================================================================== */
 const S = {phase: 'join', pid: '', name: '', avatar: '', code: '', local: false, send: null, team: 'A', mode: 'decode', slot: 0, step: 0, e: 0, errs: 0, done: false,
-  code8: '', letter: '', word: null, own: null, opp: null, lobby: null, lobbyAt: 0, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', sug: null, peek: null, hBits: [0,1,0,0,0,0,0,0], helpKey: '', stepAt: 0, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
+  li: 0, lt: 1, code8: '', letter: '', word: null, own: null, opp: null, lobby: null, lobbyAt: 0, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', sug: null, peek: null, hBits: [0,1,0,0,0,0,0,0], helpKey: '', stepAt: 0, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
 const BITS_FIX = [0, 1, 0];
 const sBitsStr = () => S.bits.join('');
 function sSendState(){ if (S.send) S.send({t: 'st', bits: sBitsStr(), step: S.step, num: S.num, letter: S.let}); }
@@ -932,17 +971,28 @@ function cConnect(){
   } else if (C.peer.open) go(); else C.peer.once('open', go);
   S.send = m => { try { if (C.conn && C.conn.open) C.conn.send(m); } catch(e){} };
 }
-const J = {mode: 'join', avatar: ''};
+const J = {mode: 'join', avatar: ''}, P = {mode: 'decode', len: 4, opp: 'none'};
+function chipRow(id, items, cur, on){
+  const el = $(id); el.innerHTML = items.map(([v, t]) => `<button type="button" class="chip ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); renderPractice(); });
+}
+function renderPractice(){
+  chipRow('pMode', [['decode', '📥 Entschlüsseln'], ['send', '📤 Senden'], ['alt', '🔁 abwechselnd']], P.mode, v => P.mode = v);
+  chipRow('pLen', [['3', '3 Buchst.'], ['4', '4'], ['5', '5'], ['6', '6']], P.len, v => P.len = +v);
+  chipRow('pOpp', [['none', '🧘 ohne Gegner'], ['slow', '🐢 langsam'], ['normal', '🙂 normal'], ['fast', '⚡ schnell']], P.opp, v => P.opp = v);
+}
 function jRenderEmojis(){
   const el = $('jEmoji'); el.innerHTML = EMOJIS.map(e => `<button type="button" class="${e === J.avatar ? 'on' : ''}" data-e="${e}">${e}</button>`).join('');
   el.querySelectorAll('button').forEach(b => b.onclick = () => { J.avatar = b.dataset.e; jRenderEmojis(); });
 }
 function jShow(mode){
   J.mode = mode; show('home', false); show('join');
-  $('jTitle').textContent = mode === 'open' ? 'Offenes Spiel eröffnen' : 'Beitreten';
-  show('jCodeWrap', mode !== 'open'); $('jGo').textContent = mode === 'open' ? '🎲 Spiel eröffnen' : 'Los geht\'s';
+  $('jTitle').textContent = mode === 'open' ? 'Offenes Spiel eröffnen' : mode === 'practice' ? 'Übungsmodus' : 'Beitreten';
+  show('jCodeWrap', mode === 'join'); show('jPractice', mode === 'practice'); if (mode === 'practice') renderPractice();
+  $('jGo').textContent = mode === 'open' ? '🎲 Spiel eröffnen' : mode === 'practice' ? '▶ Üben' : 'Los geht\'s';
 }
 function jGo(){
+  if (J.mode === 'practice'){ const nm = $('jName').value.trim() || 'Ich'; ac(); try { localStorage.setItem('code-avatar', J.avatar); } catch(e){} hOpenPractice(nm, J.avatar); return; }
   if (J.mode !== 'open') return sJoin();
   const name = $('jName').value.trim(); if (!name){ toast('Bitte einen Namen eingeben.'); return; }
   ac(); try { localStorage.setItem('code-name', name); localStorage.setItem('code-avatar', J.avatar); } catch(e){}
@@ -965,9 +1015,10 @@ function sOnMsg(m){
   else if (m.t === 'full'){ netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).'); }
   else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
   else if (m.t === 'task'){
-    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, own: m.own, opp: m.opp, lobby: null, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, sug: null, peek: null});
-    if (!S.sameRound || S.sameRound !== m.round){ S.sameRound = m.round; S.num = ''; S.let = ''; S.bits = [0,1,0,0,0,0,0,0]; }
+    Object.assign(S, {li: m.li || 0, lt: m.lt || 1, phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, own: m.own, opp: m.opp, lobby: null, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, sug: null, peek: null});
+    if (S.sameRound !== m.round + '-' + (m.li || 0)){ S.sameRound = m.round + '-' + (m.li || 0); S.num = ''; S.let = ''; S.bits = [0,1,0,0,0,0,0,0]; }
     S.stepAt = Date.now(); introStudentClose();
+    if (m.next){ S.flash = 'okflash'; setTimeout(() => { S.flash = ''; }, 900); }
     sRender();
   } else if (m.t === 'prog'){ S.word = m.word; S.mates = m.mates; S.own = m.own; S.opp = m.opp; sPartial(); }
   else if (m.t === 'lobby'){ S.lobby = m; S.lobbyAt = Date.now(); updLobby(); }
@@ -976,7 +1027,7 @@ function sOnMsg(m){
   else if (m.t === 'sugok'){ toast('Vorschlag gesendet ✓'); }
   else if (m.t === 'peek'){
     if (m.gone){ S.peek = null; toast('Dein Teamkamerad ist jetzt auch fertig 🎉'); sPartial(); return; }
-    const key = m.pid + '|' + m.step;
+    const key = m.pid + '|' + (m.li || 0) + '|' + m.step;
     if (S.helpKey !== key){ S.helpKey = key; S.hBits = bitsFrom(m.bits); }
     S.peek = m; sPartial();
   }
@@ -984,6 +1035,7 @@ function sOnMsg(m){
 }
 function sOnRes(m){
   S.errs = m.errs; S.e = m.e;
+  if (m.ok && m.next){ sOk(); toast('✅ Buchstabe geschafft – der nächste kommt!'); return; }
   if (m.ok){
     S.step = m.step; S.done = m.done; S.e = 0; S.flash = 'okflash'; sOk(); S.num = ''; S.let = ''; S.stepAt = Date.now(); S.sug = null;
     if (S.done) toast('✅ Dein Chip sitzt!');
@@ -1068,7 +1120,7 @@ function sSchedule(){
 }
 
 function sWordBox(){
-  if (S.own) return sTeamRow(S.own, S.team, true) + sTeamRow(S.opp, S.team === 'A' ? 'B' : 'A', false);
+  if (S.own) return sTeamRow(S.own, S.team, true) + (H.solo && S.local ? '' : sTeamRow(S.opp, S.team === 'A' ? 'B' : 'A', false));
   const w = S.word; if (!w) return '';
   if (w.full) return '<div class="wordBox">' + [...w.full].map((c, i) => `<div class="wslot ${w.done.includes(i) ? 'on' : 'dim'} ${i === S.slot ? 'me' : ''}">${c}</div>`).join('') + '</div>';
   return '<div class="wordBox">' + w.letters.map((c, i) => `<div class="wslot ${c ? 'on' : ''} ${i === S.slot ? 'me' : ''}">${c || '_'}</div>`).join('') + '</div>';
@@ -1080,11 +1132,11 @@ function sTheme(){
 function sTeamRow(v, t, mine){
   if (!v) return '';
   const cells = [...Array(v.len)].map((_, i) => {
-    const o = v.slots.find(x => x.slot === i), done = !!(o && o.done), me = mine && i === S.slot;
+    const o = v.slots.find(x => x.slot === i), done = !!(o && o.done), own = !!(mine && o && o.pid === S.pid), me = own && i === S.slot && !S.done;
     const ch = v.full ? v.full[i] : (o && o.letter) || '_';
     const pips = o ? `<span class="pips">${[...Array(v.steps)].map((_, k) => `<i class="${done || k < o.step ? 'f' : ''}"></i>`).join('')}</span>` : '';
-    const who = o ? `<span class="who">${esc(o.avatar)}<small>${me ? 'DU' : esc([...o.name].slice(0, 4).join(''))}</small></span>` : '';
-    return `<div class="wcol ${o && !o.online ? 'off' : ''}"><div class="wslot ${done ? 'on' : ''} ${v.full && !done ? 'dim' : ''} ${me ? 'me' : ''}">${esc(ch)}</div>${pips}${who}</div>`;
+    const who = o ? `<span class="who">${esc(o.avatar)}<small>${own ? 'DU' : esc([...o.name].slice(0, 4).join(''))}</small></span>` : '';
+    return `<div class="wcol ${o && !o.online ? 'off' : ''}"><div class="wslot ${done ? 'on' : ''} ${v.full && !done ? 'dim' : ''} ${me ? 'me' : ''} ${own && !me && !done ? 'mn' : ''}">${esc(ch)}</div>${pips}${who}</div>`;
   }).join('');
   return `<div class="tm ${t} ${mine ? 'mine' : 'opp'}"><div class="rowHead t${t}">${TEAM[t].sym} ${TEAM[t].name} · ${mine ? 'dein Team' : 'Gegner'}</div><div class="wordBox">${cells}</div></div>`;
 }
@@ -1094,7 +1146,7 @@ function updLobby(){
   if (l.left >= 0){ const sec = Math.max(0, Math.ceil((l.left - (Date.now() - S.lobbyAt)) / 1000)); line = `⏱ Nächste Runde startet in ${sec} s`; }
   else if (l.n < l.need) line = `Noch ${l.need - l.n} Spieler fehlen (mindestens ${l.need})`;
   else if (!l.auto) line = 'Warte auf den Start …';
-  el.innerHTML = `<div class="cdLine">${line}</div><div class="roster">${l.players.map(p => `<span class="rchip">${esc(p.a)} ${esc(p.n)}</span>`).join('')}</div>`;
+  el.innerHTML = `<div class="cdLine">${line}</div><div class="roster">${H.practice ? [] : l.players.map(p => `<span class="rchip">${esc(p.a)} ${esc(p.n)}</span>`).join('')}</div>`;
 }
 function sInviteHtml(){
   if (!(S.local && H.openGame)) return '';
@@ -1104,6 +1156,7 @@ function sInviteHtml(){
 function bindHostBtns(root){
   root.querySelectorAll('[data-startnow]').forEach(b => b.onclick = () => { ac(); hStart(); });
   root.querySelectorAll('[data-addbot]').forEach(b => b.onclick = () => hAddBots(1));
+  root.querySelectorAll('[data-quit]').forEach(b => b.onclick = () => { location.href = location.pathname; });
 }
 function sRender(){
   const el = $('stuMain'); if (!el) return;
@@ -1117,7 +1170,8 @@ function sRender(){
   }
   if (S.phase === 'end'){ sRenderEnd(); return; }
   const T = S.team, tn = TEAM[T];
-  let html = `<div class="stuTop"><span class="badge ${T}">${tn.sym} ${tn.name}</span><span class="muted">${S.mode === 'decode' ? '📥 Entschlüsseln' : '📤 Senden'}</span><button class="small ghost" data-introopen>📖</button></div>`;
+  let html = `<div class="stuTop"><span class="badge ${T}">${tn.sym} ${tn.name}</span><span class="muted">${S.mode === 'decode' ? '📥 Entschlüsseln' : '📤 Senden'}</span>${H.practice && S.local ? '<button class="small ghost" data-quit>✖ Ende</button>' : ''}<button class="small ghost" data-introopen>📖</button></div>`;
+  if (S.lt > 1 && !S.done) html += `<div class="muted" style="text-align:center;font-weight:800">Dein Buchstabe ${S.li + 1} von ${S.lt}</div>`;
   html += '<div id="wordWrap">' + sWordBox() + '</div>';
   html += `<div class="task ${T} ${S.flash}" id="taskCard">`;
   if (S.done){
@@ -1289,7 +1343,7 @@ function sRenderEnd(){
     <div class="card winBox"><div class="winTitle t${m.win}">${win ? '🎉 Ihr habt gewonnen!' : tn.sym + ' ' + tn.name + ' war schneller'}</div>
     <div class="wordRow">${[...m.words[m.mine]].map((c, i) => `<div class="wl ${win ? '' : 'lose'}" style="animation-delay:${i * .15}s">${c}</div>`).join('')}</div>
     <div class="muted">Euer Passwort · Zeit der Runde: <b>${fmtT(m.dur)}</b></div>
-    ${win ? '' : '<p class="muted">Nächste Runde klappt es! 💪</p>'}<div id="lobbyBox" class="lobbyBox"></div>${S.local && H.openGame ? '<button class="go" data-startnow>▶ Gleich nächste Runde</button>' : ''}</div>`;
+    ${win ? '' : '<p class="muted">Nächste Runde klappt es! 💪</p>'}<div id="lobbyBox" class="lobbyBox"></div>${S.local && H.openGame ? '<button class="go" data-startnow>▶ Gleich nächste Runde</button>' : ''}${H.practice ? '<button class="ghost" data-quit>✖ Übung beenden</button>' : ''}</div>`;
   bindHostBtns($('stuMain')); updLobby();
   $('stuSheet').innerHTML = '';
   if (!sRenderEnd.k || sRenderEnd.k !== m.dur){ sRenderEnd.k = m.dur; win ? sWin() : sPing(); }
@@ -1306,7 +1360,7 @@ function introSlide(i){
   if (i === 0) return `<h1>🎯 Euer Auftrag</h1><p class="lead">Knackt das Passwort – <b>bevor das andere Team es schafft!</b></p>
     <div class="introTeams"><div class="itm A"><b class="tA">◆ Team Blau</b><div class="wordBox">${[0,1,2,3,4].map(k => `<div class="wslot ${k === 2 ? 'me' : ''}">${k === 2 ? 'D' : '_'}</div>`).join('')}</div></div>
     <div class="itm B"><b class="tB">▲ Team Rot</b><div class="wordBox">${[0,1,2,3].map(() => '<div class="wslot">_</div>').join('')}</div></div></div>
-    <ul class="introList"><li>Ihr spielt in <b>zwei Teams</b>: Blau ◆ gegen Rot ▲.</li><li>Jedes Kind hat <b>einen Buchstaben</b> des Team-Passworts.</li><li>Sitzt jeder Buchstabe, <b>bootet euer Rechner</b>. Wer zuerst fertig ist, gewinnt!</li></ul>`;
+    <ul class="introList"><li>Ihr spielt in <b>zwei Teams</b>: Blau ◆ gegen Rot ▲.</li><li>Jedes Kind hat <b>Buchstaben</b> des Team-Passworts. Bei kleinen Teams kommen mehrere <b>nacheinander</b>.</li><li>Sitzt jeder Buchstabe, <b>bootet euer Rechner</b>. Wer zuerst fertig ist, gewinnt!</li></ul>`;
   if (i === 1) return `<h1>💡 Der Computer kennt nur 0 und 1</h1><p>Jeder Schalter hat einen <b>Wert</b>. Steht er auf <b>I</b>, zählt der Wert. Steht er auf <b>0</b>, zählt er nicht.</p>
     ${seqHtml('intro', '', 'A')}${sw(INTRO.bits)}<div class="sumbox">Summe: <span class="mono">${L.sumBits(INTRO.bits)}</span></div>
     <p class="muted">👆 Probier es aus: Tippe auf die Schalter! Die drei linken sind fest eingebaut 🔒. Tipp: Schalte den Ton am Signal an.</p>`;
@@ -1358,6 +1412,7 @@ function init(){
   if (!EMOJIS.includes(J.avatar)) J.avatar = EMOJIS[rnd(EMOJIS.length)];
   jRenderEmojis();
   $('btnOpen').onclick = () => { ac(); jShow('open'); };
+  $('btnPractice').onclick = () => { ac(); jShow('practice'); };
   $('btnJoin').onclick = () => jShow('join');
   $('jBack').onclick = () => { show('join', false); show('home'); };
   $('jGo').onclick = jGo;
@@ -1371,7 +1426,7 @@ function init(){
   setInterval(() => { if (S.phase === 'wait' || S.phase === 'end') updLobby(); }, 1000);
   setInterval(() => { if (H.phase === 'play') $('hTimer').textContent = fmtT((Date.now() - H.t0) / 1000); }, 500);
   if (Q.get('test') === '1') hOpen(true);
-  window.__code = {H, S, hOpenGame, hAutoTick, hStart, hAddBots, hAddMe, hShowStudent, hStartBots, hStopBots};   // für Tests
+  window.__code = {H, S, P, hOpenPractice, hOpenGame, hAutoTick, hStart, hAddBots, hAddMe, hShowStudent, hStartBots, hStopBots};   // für Tests
 }
 init();
 })();

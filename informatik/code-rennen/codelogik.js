@@ -56,6 +56,21 @@
   }
 
   /* ---------- Wortwahl: beide Teams ähnlich schwer ---------- */
+  /* ---------- Mehrere Buchstaben pro Kind (wenige Spieler): fair nach Tempo und Schwierigkeit ---------- */
+  function assignMulti(pids, word, speedOf, rnd){
+    rnd = rnd || Math.random;
+    const n = pids.length, len = word.length, base = Math.floor(len / n), extra = len % n;
+    const ps = pids.map(p => ({p, s: speedOf(p) + rnd() * 0.01})).sort((a, b) => a.s - b.s);
+    const cap = {}, load = {}, out = {};
+    ps.forEach((x, k) => { cap[x.p] = base + (k < extra ? 1 : 0); load[x.p] = 0; out[x.p] = []; });
+    const letters = [...word].map((c, i) => ({i, d: 1 + ones(c) + rnd() * 0.3})).sort((a, b) => b.d - a.d);
+    letters.forEach(l => {
+      const cand = ps.filter(x => out[x.p].length < cap[x.p]).sort((a, b) => (load[a.p] + l.d) * a.s - (load[b.p] + l.d) * b.s)[0];
+      out[cand.p].push(l.i); load[cand.p] += l.d;
+    });
+    Object.keys(out).forEach(k => out[k].sort((a, b) => a - b));
+    return out;
+  }
   function pickWords(nA, nB, theme, used, rnd){
     rnd = rnd || Math.random; used = used || new Set();
     const get = (n, useUsed) => {
@@ -104,5 +119,5 @@
   function adjTime(t, letter){ return t / (0.7 + 0.15 * ones(letter)); }
   function median(a){ const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 
-  return {THEMES, THEME_NAMES, HINTS, code, bits8, ones, wordScore, sumBits, poolOf, pickWords, snakeTeams, assignSlots, adjTime, median};
+  return {THEMES, THEME_NAMES, HINTS, code, bits8, ones, wordScore, sumBits, poolOf, pickWords, snakeTeams, assignSlots, assignMulti, adjTime, median};
 });

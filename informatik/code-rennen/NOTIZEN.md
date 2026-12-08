@@ -44,6 +44,11 @@ Technik wie die anderen Live-Spiele (PeerJS, kein eigener Server). Teststart ohn
 - Team Rot hat eine rote Oberfläche (Schalter, Knöpfe, Hintergrund). Zum Testen in der Lobby unter „Ich spiele in“ Blau/Rot wählen.
 - Wartebildschirm: Countdown und Liste aller Mitspieler.
 
+## Wenige Spieler und Übungsmodus
+- Ab 2 Spielern. Teams mit 3 oder mehr Kindern: ein Buchstabe pro Kind. Teams mit 1 bis 2 Kindern: Wort mit 4 Buchstaben, jedes Kind bekommt mehrere nacheinander (Anzeige „Dein Buchstabe 2 von 3“). Schwere Buchstaben gehen an die Schnelleren, die Verteilung ist nach Tempo ausgeglichen.
+- Ein Team gewinnt, wenn alle Buchstaben stehen. Die Teamansicht zeigt Emoji und Fortschritt pro Buchstabe.
+- „🧑‍💻 Übungsmodus (allein)“ auf der Startseite: ohne Internet, Aufgabe, Wortlänge (3 bis 6) und Gegner wählbar (ohne Gegner, langsam, normal, schnell). Runden laufen automatisch weiter, „✖ Ende“ beendet.
+
 ## Notfall
 - Kind fällt aus oder hängt: Details → „Buchstabe freischalten“.
 
