@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b17">
+<title>Code-Rennen</title>
+<style>
+:root{--bg:#050b17;--panel:#0a1730;--panel2:#0d1f3f;--line:#1b3a66;--A:#27e0ff;--B:#ff6a3c;--ink:#e6f3ff;--mut:#86a2c4;--ok:#3dff9a;--bad:#ff4d5e;--gold:#ffd24a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;background:
+  linear-gradient(rgba(39,224,255,.05) 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(90deg,rgba(39,224,255,.05) 1px,transparent 1px) 0 0/36px 36px,
+  radial-gradient(1000px 600px at 15% -10%,#0d2a5a 0%,transparent 60%),var(--bg) fixed}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+.hidden{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--A);background:#06122a;color:var(--A);border-radius:10px;padding:9px 14px;font-weight:800;letter-spacing:.02em;transition:transform .08s,background .15s}
+button:hover:not(:disabled){background:#0a1f45}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.go{background:var(--A);color:#001222;border-color:var(--A)}
+button.go:hover:not(:disabled){background:#6aeeff}
+button.warn{border-color:var(--B);color:var(--B)}
+button.ghost{border-color:var(--line);color:var(--mut)}
+button.small{padding:5px 10px;font-size:.85rem}
+input[type=text],input[type=number],input:not([type]){background:#06122a;border:2px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);width:100%}
+input:focus{outline:none;border-color:var(--A);box-shadow:0 0 0 3px rgba(39,224,255,.2)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 0 24px rgba(39,224,255,.06)}
+.muted{color:var(--mut)}
+h1,h2,h3{margin:.2em 0}
+.tA{color:var(--A)} .tB{color:var(--B)}
+#netInfo{position:fixed;left:0;right:0;top:0;z-index:50;background:#3a1020;color:#ffd0d6;text-align:center;padding:6px 10px;font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;display:grid;gap:8px;width:min(92vw,420px);pointer-events:none}
+.toastItem{background:#0b1c3b;border:2px solid var(--A);color:var(--ink);border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:slideUp .3s ease both}
+.toastItem.chat{border-color:var(--gold)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(39,224,255,.0)}50%{box-shadow:0 0 18px 4px rgba(39,224,255,.5)}}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes drift{from{background-position:0 0}to{background-position:0 -400px}}
+
+/* Start */
+#home,#join{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.homeCard{width:min(520px,100%);text-align:center}
+.homeCard h1{font-size:2.2rem;letter-spacing:.04em;text-shadow:0 0 18px rgba(39,224,255,.6)}
+.homeCard .choices{display:grid;gap:12px;margin-top:18px}
+.homeCard .choices button{font-size:1.2rem;padding:16px}
+.brand{font-size:3rem}
+label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;margin:12px 0 4px;text-align:left}
+
+/* Host */
+#host{min-height:100dvh;padding:12px 16px 90px}
+.hbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hbar h1{margin:0;font-size:1.3rem;flex:1;min-width:150px}
+.codeSmall{font-weight:900;letter-spacing:.14em;background:#06122a;border:2px solid var(--A);border-radius:10px;padding:5px 12px;color:var(--A)}
+.lobbyGrid{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:16px}
+@media(max-width:900px){.lobbyGrid{grid-template-columns:1fr}}
+.joinbox{text-align:center}
+.joinbox .code{font-size:3.6rem;font-weight:900;letter-spacing:.14em;color:var(--A);line-height:1.1;text-shadow:0 0 16px rgba(39,224,255,.6)}
+.joinbox .url{word-break:break-all;font-weight:700;font-size:.95rem}
+.joinbox .qr{background:#fff;border-radius:12px;padding:8px;width:min(230px,70vw);margin:10px auto}
+.joinbox .qr svg{width:100%;height:auto;display:block}
+.joinbox .qr:empty{display:none}
+.settings .row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.chip{border:2px solid var(--line);color:var(--mut);background:#06122a;padding:7px 12px;border-radius:999px;font-weight:800;cursor:pointer}
+.chip.on{border-color:var(--A);color:var(--A);background:#0a1f45}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{display:flex;align-items:center;gap:6px;background:#06122a;border:2px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;font-weight:800;cursor:pointer;animation:pop .3s ease both}
+.pchip.A{border-color:var(--A)} .pchip.B{border-color:var(--B)}
+.pchip .sym{font-size:.9rem}
+.pchip.off{opacity:.45}
+.testbox{border:2px dashed var(--line);border-radius:14px;padding:10px;margin-top:12px}
+.testbox .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.startRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.startRow button.go{font-size:1.25rem;padding:14px 26px}
+
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.teams{grid-template-columns:1fr}}
+.team{border:3px solid var(--line);border-radius:18px;padding:14px;background:var(--panel)}
+.team.A{border-color:var(--A);box-shadow:0 0 28px rgba(39,224,255,.18)}
+.team.B{border-color:var(--B);box-shadow:0 0 28px rgba(255,106,60,.18)}
+.team h2{font-size:1.6rem;display:flex;justify-content:space-between;align-items:center}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.slot{width:38px;height:46px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:1.3rem}
+.team.A .slot.on{background:var(--A);border-color:var(--A);color:#001222;animation:pop .35s ease both}
+.team.B .slot.on{background:var(--B);border-color:var(--B);color:#1b0600;animation:pop .35s ease both}
+.team .pl{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.95rem}
+.pill.done{border-color:var(--ok);color:var(--ok)}
+.bigTimer{font-size:2.6rem;font-weight:900;text-align:center;letter-spacing:.06em;text-shadow:0 0 14px rgba(39,224,255,.5)}
+.bar{height:12px;background:#06122a;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:currentColor;transition:width .5s}
+.details{margin-top:12px}
+.details table{width:100%;border-collapse:collapse;font-size:.95rem}
+.details td,.details th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+.chatlog{max-height:160px;overflow:auto;font-size:.9rem;color:var(--mut)}
+
+/* Ergebnis */
+.winBox{text-align:center;padding:20px}
+.winTitle{font-size:clamp(2rem,6vw,4rem);font-weight:900;animation:pop .6s ease both}
+.boot{font-size:1.1rem;color:var(--ok);text-align:left;max-width:520px;margin:10px auto;min-height:120px}
+.boot div{animation:slideUp .3s ease both}
+.wordRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.wl{width:clamp(34px,7vw,64px);height:clamp(44px,9vw,80px);border:3px solid var(--gold);border-radius:10px;display:grid;place-items:center;font-size:clamp(1.4rem,4vw,2.8rem);font-weight:900;color:var(--gold);animation:flip .5s ease both;background:#1a1403}
+.wl.lose{border-color:var(--mut);color:var(--mut);background:#0a1020}
+
+/* Schüler */
+#stu{min-height:100dvh;padding:10px 10px 140px;max-width:640px;margin:0 auto}
+.stuTop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.badge{border:2px solid var(--A);color:var(--A);border-radius:999px;padding:4px 12px;font-weight:900}
+.badge.B{border-color:var(--B);color:var(--B)}
+.wordBox{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin:6px 0 10px}
+.wslot{width:clamp(30px,9vw,44px);height:clamp(40px,11vw,54px);border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:1.3rem;position:relative}
+.wslot.on{border-color:var(--ok);color:var(--ok);animation:pop .35s ease both}
+.wslot.me{border-color:var(--gold);animation:glow 1.6s infinite}
+.wslot.me::after{content:"DU";position:absolute;bottom:-17px;font-size:.6rem;color:var(--gold);font-weight:900}
+.wslot.dim{opacity:.55}
+.task{margin-top:18px}
+.task h3{font-size:1.05rem;color:var(--A)}
+.task.B h3{color:var(--B)}
+.codeShow{font-size:clamp(1.6rem,8vw,2.4rem);font-weight:900;letter-spacing:.12em;text-align:center;margin:8px 0}
+.codeShow .fix{opacity:.4}
+.sws{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:8px 0}
+.swc{text-align:center}
+.swh{font:800 .95rem ui-monospace,Consolas,monospace;color:var(--A);padding:2px 0}
+.swc.fixed .swh::after{content:"🔒";font-size:.6rem;display:block;line-height:.9}
+.rock{position:relative;height:88px;border:2px solid var(--A);border-radius:12px;background:#06122a;cursor:pointer;overflow:hidden;width:100%;padding:0}
+.rock .knob{position:absolute;left:3px;right:3px;height:calc(50% - 5px);border-radius:8px;display:grid;place-items:center;font:900 1.25rem ui-monospace,Consolas,monospace;transition:top .12s}
+.rock.on .knob{top:3px;background:var(--A);color:#001222}
+.rock.off .knob{top:calc(50% + 2px);background:#0d2a52;color:var(--A)}
+.rock.lock{opacity:.5;cursor:not-allowed;border-style:dashed}
+.rock.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,77,94,.4)}
+.rock.bad::after{content:"!";position:absolute;top:2px;right:6px;color:var(--bad);font-weight:900}
+.B .rock,.B .swh{border-color:var(--B);color:var(--B)}
+.B .rock.on .knob{background:var(--B);color:#1b0600}
+.B .rock.off .knob{background:#3a1608;color:var(--B)}
+.B .rock.bad{border-color:var(--bad)}
+.sumbox{text-align:center;font-weight:900;font-size:1.15rem;margin:6px 0;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.sumbox span{display:inline-block;background:#06122a;border:2px solid var(--line);border-radius:10px;padding:2px 14px;min-width:80px}
+.inrow{display:flex;gap:8px;margin-top:8px}
+.inrow input{font-size:1.6rem;font-weight:900;text-align:center}
+.ascii{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:10px;font-family:ui-monospace,Consolas,monospace}
+.trow{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:2px 4px}
+.trow b{color:var(--A)} .trow i{font-style:normal;font-weight:900;color:var(--gold)} .trow code{color:var(--mut)}
+.trow.hl{background:rgba(255,210,74,.2);outline:2px solid var(--gold);border-radius:6px}
+.hint{background:#1a1403;border:2px solid var(--gold);color:var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:700}
+.shake{animation:shake .4s}
+.okflash{animation:glow .8s}
+.doneBox{text-align:center;padding:14px}
+.doneBox .big{font-size:3rem;animation:pop .5s ease both}
+.mates{display:grid;gap:8px;margin-top:10px}
+.mate{display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.inbox{margin-top:12px;border:2px solid var(--gold);border-radius:12px;padding:8px 12px;color:var(--gold)}
+.inbox div{margin:3px 0;font-weight:700}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0b1c3b;border-top:3px solid var(--gold);border-radius:18px 18px 0 0;padding:14px;max-height:75dvh;overflow:auto;max-width:640px;margin:0 auto}
+.sheet .opt{display:block;width:100%;text-align:left;margin:6px 0;border-color:var(--line);color:var(--ink)}
+.floatBtn{position:fixed;right:10px;top:10px;z-index:45}
+.waitBox{text-align:center;margin-top:30px}
+.waitBox .spin{font-size:3rem;animation:blink 1.2s infinite}
+.peek{border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="netInfo" class="hidden"></div>
+<div id="toast"></div>
+
+<!-- Start -->
+<section id="home">
+  <div class="card homeCard">
+    <div class="brand">💾</div>
+    <h1>CODE-RENNEN</h1>
+    <p class="muted">Zwei Teams, ein Passwort: Wer entschlüsselt seine Buchstaben zuerst und bootet den Rechner?</p>
+    <div class="choices">
+      <button class="go" id="btnHost">👩‍🏫 Lehrkraft: Raum erstellen</button>
+      <button id="btnJoin">🎮 Spieler: Beitreten</button>
+      <button class="ghost small" id="btnOffline">🧪 Test ohne Internet (nur Lehrer-Ansicht + Bots)</button>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-top:16px">Braucht Internet. Hakt die Verbindung, hilft der <a href="../../mathe/spiele/verbindungstest/" style="color:var(--A)">Verbindungstest</a>.</p>
+  </div>
+</section>
+
+<!-- Beitreten -->
+<section id="join" class="hidden">
+  <div class="card homeCard">
+    <h1>Beitreten</h1>
+    <label class="lbl" for="jCode">Raum-Code</label>
+    <input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" class="mono" style="font-size:2rem;text-align:center;letter-spacing:.2em;text-transform:uppercase">
+    <label class="lbl" for="jName">Dein Name</label>
+    <input id="jName" maxlength="16" autocomplete="off" placeholder="z. B. Mo">
+    <div class="choices"><button class="go" id="jGo">Los geht's</button><button class="ghost small" id="jBack">Zurück</button></div>
+  </div>
+</section>
+
+<!-- Lehrer / Beamer -->
+<section id="host" class="hidden">
+  <div class="hbar">
+    <h1>💾 Code-Rennen <span class="muted" id="hRoundInfo"></span></h1>
+    <span class="codeSmall mono" id="hCodeSmall">----</span>
+    <span class="muted" id="hLamp"></span>
+    <button class="small ghost" id="hSound">🔊</button>
+    <button class="small ghost" id="hFs">⛶ Vollbild</button>
+    <button class="small" id="hPlayerView">👤 Spieler-Ansicht</button>
+  </div>
+
+  <!-- Lobby -->
+  <div id="hLobby">
+    <div class="lobbyGrid">
+      <div class="card joinbox">
+        <div class="muted" style="font-weight:800">Beitreten auf</div>
+        <div class="url" id="hUrl">…</div>
+        <div class="qr" id="hQr"></div>
+        <div class="muted" style="font-weight:800">Raum-Code</div>
+        <div class="code mono" id="hCode">----</div>
+        <div class="muted" id="hNet" style="margin-top:6px">Verbinde …</div>
+      </div>
+      <div>
+        <div class="card settings">
+          <h2>Einstellungen</h2>
+          <label class="lbl">Aufgabe</label>
+          <div class="row" id="setMode"></div>
+          <label class="lbl">Wörter</label>
+          <div class="row" id="setTheme"></div>
+          <label class="lbl">Chat unter Fertigen</label>
+          <div class="row" id="setChat"></div>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h2>Spieler <span class="muted" id="hCount"></span></h2>
+          <div class="muted" style="font-size:.9rem">Teams wechseln sich nach Beitritts-Reihenfolge ab. Namen antippen = Team tauschen. Ab Runde 2 werden Schnelle und Langsame gemischt.</div>
+          <div class="plist" id="hPlist"></div>
+          <div class="testbox">
+            <b>🤖 Testmodus</b> <span class="muted" style="font-size:.85rem">(Bots spielen auf diesem Gerät mit)</span>
+            <div class="row">
+              <button class="small" data-bot="1">+1 Bot</button>
+              <button class="small" data-bot="4">+4 Bots</button>
+              <button class="small" data-bot="fill8">auf 8 füllen</button>
+              <button class="small" data-bot="fill16">auf 16 füllen</button>
+              <button class="small warn" data-bot="clear">Bots entfernen</button>
+            </div>
+            <div class="row">
+              <span class="muted" style="font-size:.85rem">Tempo:</span>
+              <span id="setTempo" class="row" style="margin:0"></span>
+              <label class="muted" style="font-size:.9rem"><input type="checkbox" id="botErr" checked style="width:auto"> Bots machen Fehler</label>
+            </div>
+            <div class="row"><button class="small" id="btnMe">👤 Selbst mitspielen (Test)</button></div>
+          </div>
+          <div class="startRow">
+            <button class="go" id="hStart">▶ Runde starten</button>
+            <span class="muted" id="hStartInfo"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spiel -->
+  <div id="hPlay" class="hidden">
+    <div class="bigTimer mono" id="hTimer">0:00</div>
+    <div class="muted" style="text-align:center;margin-bottom:10px" id="hModeInfo"></div>
+    <div class="teams" id="hTeams"></div>
+    <div class="startRow" style="justify-content:center">
+      <button class="small ghost" id="hDetailsBtn">👁 Details (nur Lehrkraft)</button>
+      <button class="small warn" id="hAbort">✖ Runde abbrechen</button>
+    </div>
+    <div class="card details hidden" id="hDetails"></div>
+  </div>
+
+  <!-- Ergebnis -->
+  <div id="hResult" class="hidden">
+    <div class="card winBox" id="hWin"></div>
+    <div class="startRow" style="justify-content:center">
+      <button class="go" id="hNext">▶ Nächste Runde (Teams neu mischen)</button>
+      <button class="ghost" id="hToLobby">Zur Lobby</button>
+      <button class="small ghost" id="hDetailsBtn2">👁 Details (nur Lehrkraft)</button>
+    </div>
+    <div class="card details hidden" id="hDetails2"></div>
+  </div>
+</section>
+
+<!-- Schüler -->
+<section id="stu" class="hidden">
+  <button class="floatBtn small hidden" id="stuBack">↩ Lehrer-Ansicht</button>
+  <div id="stuMain"></div>
+  <div id="stuSheet"></div>
+</section>
+
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="codelogik.js"></script>
+<script>
+(() => {
+'use strict';
+const L = CodeLogik;
+const $ = id => document.getElementById(id);
+const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const Q = new URLSearchParams(location.search);
+const PEER_OPTS = Q.get('ph') ? {host: Q.get('ph'), port: +(Q.get('pp') || 9000), path: Q.get('ppath') || '/', secure: Q.get('ps') === '1'} : {};
+PEER_OPTS.config = {iceServers: [
+  {urls: 'stun:stun.relay.metered.ca:80'}, {urls: 'stun:stun.l.google.com:19302'},
+  {urls: 'turn:global.relay.metered.ca:80', username: 'a8c27e443d09af6572e14185', credential: 'lXvBAswWQlUTXAaL'},
+  {urls: 'turn:global.relay.metered.ca:80?transport=tcp', username: 'a8c27e443d09af6572e14185', credential: 'lXvBAswWQlUTXAaL'},
+  {urls: 'turn:global.relay.metered.ca:443', username: 'a8c27e443d09af6572e14185', credential: 'lXvBAswWQlUTXAaL'},
+  {urls: 'turns:global.relay.metered.ca:443?transport=tcp', username: 'a8c27e443d09af6572e14185', credential: 'lXvBAswWQlUTXAaL'}]};
+const PREFIX = 'hvh-coderennen-';
+const APP_VERSION = '2026-12-08a';
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
+const TEAM = {A: {name: 'Team Blau', sym: '◆'}, B: {name: 'Team Rot', sym: '▲'}};
+const MAXP = 16, MINP = 4, PENALTY = 5;
+const STEPS = {decode: 3, send: 2};
+
+function netInfo(msg){ $('netInfo').textContent = msg; show('netInfo', !!msg); }
+function toast(msg, cls){ const d = document.createElement('div'); d.className = 'toastItem ' + (cls || ''); d.textContent = msg; $('toast').appendChild(d); setTimeout(() => d.remove(), 4200); }
+function fmtT(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+/* ---------- Töne ---------- */
+const SND = {on: true, ctx: null};
+function ac(){ if (!SND.ctx){ try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } return SND.ctx; }
+function beep(freq, dur, type, vol, delay){
+  if (!SND.on) return; const c = ac(); if (!c) return;
+  try {
+    const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square'; o.frequency.value = freq; g.gain.setValueAtTime(vol || .05, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02);
+  } catch(e){}
+}
+const sOk = () => { beep(660, .12); beep(990, .18, 'square', .05, .1); };
+const sErr = () => beep(110, .3, 'sawtooth', .06);
+const sPing = () => { beep(880, .1, 'sine', .07); beep(1320, .15, 'sine', .07, .1); };
+const sWin = () => [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, .25, 'square', .05, i * .12));
+const sJoinSnd = () => beep(520, .08, 'triangle', .05);
+
+function fullscreenBtn(btn){
+  const root = document.documentElement, can = root.requestFullscreen || root.webkitRequestFullscreen;
+  if (!can){ btn.style.display = 'none'; return; }
+  const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  btn.onclick = () => isFs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : can.call(root);
+}
+function keepRegistered(getPeer, lampId){
+  const check = () => {
+    const peer = getPeer(); if (!peer || peer.destroyed) return;
+    const lamp = $(lampId);
+    if (peer.disconnected){ lamp.textContent = '🔴 verbindet neu …'; try { peer.reconnect(); } catch(e){} } else lamp.textContent = '🟢 erreichbar';
+  };
+  setInterval(check, 4000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  window.addEventListener('online', check);
+}
+
+/* =====================================================================
+   HOST  (Lehrkraft / Beamer) – hier läuft die ganze Spiellogik
+   ===================================================================== */
+const H = {
+  code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [],
+  cfg: {mode: 'decode', theme: 'mix', chat: false}, tempo: 'mixed', botErr: true,
+  round: 0, used: new Set(), words: {A: '', B: ''}, curMode: 'decode', t0: 0, tEnd: 0, winner: null,
+  chatLog: [], bots: [], me: null, ticker: null, botTimers: new Set(), lastRes: null
+};
+
+function hSend(p, msg){
+  if (p.local){ setTimeout(() => p.recv && p.recv(msg), 0); return; }
+  try { if (p.conn && p.conn.open) p.conn.send(msg); } catch(e){}
+}
+function hActive(){ return [...H.players.values()].filter(p => p.online); }
+function hOrdered(){ return H.order.map(id => H.players.get(id)).filter(Boolean); }
+function hNewCode(){ return [...Array(4)].map(() => CODE_CHARS[rnd(CODE_CHARS.length)]).join(''); }
+
+function joinUrl(code){
+  const u = new URL(location.href), keep = new URLSearchParams();
+  ['ph','pp','ps','ppath'].forEach(k => { if (Q.get(k)) keep.set(k, Q.get(k)); });
+  keep.set('join', code);
+  return u.origin + u.pathname + '?' + keep.toString();
+}
+
+function hOpen(offline){
+  H.offline = !!offline; show('home', false); show('host'); renderSettings();
+  if (offline){ H.code = 'TEST'; $('hCode').textContent = 'TEST'; $('hCodeSmall').textContent = 'TEST'; $('hUrl').textContent = '(Offline-Test, kein Beitritt von außen)'; $('hNet').textContent = '🧪 Offline-Test: nur Bots und Selbst-Mitspielen'; hRender(); return; }
+  hOpenPeer(); hRender();
+}
+function hOpenPeer(){
+  H.code = hNewCode(); $('hNet').textContent = 'Verbinde …';
+  if (typeof Peer === 'undefined'){ $('hNet').textContent = '⚠️ PeerJS nicht geladen'; return; }
+  const peer = new Peer(PREFIX + H.code, PEER_OPTS); H.peer = peer;
+  peer.on('open', () => {
+    $('hCode').textContent = H.code; $('hCodeSmall').textContent = H.code;
+    const url = joinUrl(H.code); $('hUrl').textContent = url.replace(/^https?:\/\//, '');
+    try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('hQr').innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch(e){}
+    $('hNet').textContent = '✅ Bereit – Spieler können beitreten.'; netInfo('');
+  });
+  peer.on('connection', conn => {
+    conn.on('data', m => hOnMsg(conn, m));
+    conn.on('close', () => { const p = hFrom(conn); if (p){ p.online = false; hRender(); } });
+  });
+  if (!H.keep){ H.keep = true; keepRegistered(() => H.peer, 'hLamp'); }
+  peer.on('error', err => {
+    if (err.type === 'unavailable-id'){ peer.destroy(); hOpenPeer(); return; }
+    $('hNet').textContent = '⚠️ Verbindungsproblem: ' + err.type; netInfo('⚠️ Netzwerk: ' + err.type);
+  });
+  peer.on('disconnected', () => { netInfo('Verbindung zum Vermittler unterbrochen – versuche neu …'); try { peer.reconnect(); } catch(e){} });
+}
+function hFrom(conn){ for (const p of H.players.values()) if (p.conn === conn) return p; return null; }
+
+/* ---- Nachrichten von Spielern (echte Spieler über conn, lokale direkt) ---- */
+function hOnMsg(conn, m){
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'hello'){
+    let p = H.players.get(m.pid);
+    const name = String(m.name || 'Spieler').slice(0, 16), avatar = String(m.avatar || '😀').slice(0, 8);
+    if (!p){
+      if (H.players.size >= MAXP){ try { conn.send({t: 'full'}); } catch(e){} return; }
+      p = hNewPlayer(m.pid, name, avatar); sJoinSnd();
+      if (H.phase !== 'lobby') toast(`${avatar} ${name} ist dabei (ab nächster Runde)`);
+    } else { p.name = name; p.avatar = avatar; }
+    p.conn = conn; p.online = true;
+    hSend(p, {t: 'welcome', v: APP_VERSION, name: p.name, avatar: p.avatar, chat: H.cfg.chat});
+    hSyncPlayer(p); hRender();
+  } else {
+    const p = hFrom(conn); if (p) hFromPlayer(p, m);
+  }
+}
+function hNewPlayer(pid, name, avatar){
+  const p = {pid, name, avatar, online: true, bot: false, local: false, speed: null, team: H.order.length % 2 ? 'B' : 'A', inRound: false};
+  H.players.set(pid, p); H.order.push(pid); return p;
+}
+function hFromPlayer(p, m){
+  if (m.t === 'chk') hChk(p, m);
+  else if (m.t === 'st'){ p.view = {bits: String(m.bits || '').slice(0, 8), step: m.step | 0, num: String(m.num || '').slice(0, 4), letter: String(m.letter || '').slice(0, 1)}; hForwardPeek(p); }
+  else if (m.t === 'chat') hChat(p, m);
+  else if (m.t === 'peek'){ p.peek = m.pid || null; if (p.peek) hSendPeek(p, H.players.get(p.peek)); }
+}
+function hSyncPlayer(p){          // nach Beitritt / Neuverbindung: aktuellen Stand schicken
+  if (H.phase === 'lobby' || !p.inRound){
+    hSend(p, {t: 'wait', text: H.phase === 'lobby' ? 'Gleich geht\'s los – schau auf den Beamer.' : 'Eine Runde läuft gerade. Du bist in der nächsten dabei!', lobby: H.phase === 'lobby'});
+    if (H.phase === 'result') hSend(p, hEndMsg(p));
+    return;
+  }
+  hSend(p, hTaskMsg(p));
+  if (H.phase === 'result') hSend(p, hEndMsg(p));
+}
+
+/* ---- Runde vorbereiten ---- */
+function hTeamMembers(t){ return hOrdered().filter(p => p.inRound && p.team === t); }
+function hBalanceLobby(list){
+  const A = list.filter(p => p.team === 'A'), B = list.filter(p => p.team === 'B');
+  let big = A.length > B.length ? A : B, small = big === A ? B : A, bt = big === A ? 'A' : 'B';
+  while (big.length - small.length > 1){ const mv = big.pop(); mv.team = bt === 'A' ? 'B' : 'A'; small.push(mv); }
+}
+function hStart(){
+  const list = hOrdered().filter(p => p.online);
+  if (list.length < MINP){ toast(`Mindestens ${MINP} Spieler nötig (Bots nutzen!)`); return; }
+  if (list.length > MAXP){ toast(`Höchstens ${MAXP} Spieler`); return; }
+  H.round++; H.curMode = H.cfg.mode === 'alt' ? (H.round % 2 ? 'decode' : 'send') : H.cfg.mode;
+  const known = list.filter(p => p.speed != null).map(p => p.speed), med = known.length ? L.median(known) : 1;
+  const speedOf = pid => { const p = H.players.get(pid); return p.speed == null ? med : p.speed; };
+  if (H.round === 1 || !known.length){
+    if (H.round > 1){ const t = L.snakeTeams(list.map(p => p.pid), speedOf, H.round); list.forEach(p => p.team = t.A.includes(p.pid) ? 'A' : 'B'); }
+    else hBalanceLobby(list);
+  } else {
+    const t = L.snakeTeams(list.map(p => p.pid), speedOf, H.round); list.forEach(p => p.team = t.A.includes(p.pid) ? 'A' : 'B');
+  }
+  H.players.forEach(p => { p.inRound = false; });
+  list.forEach(p => { p.inRound = true; });
+  const nA = hTeamMembers('A').length, nB = hTeamMembers('B').length;
+  const w = L.pickWords(nA, nB, H.cfg.theme, H.used); H.words = {A: w.a, B: w.b}; H.used.add(w.a); H.used.add(w.b);
+  ['A', 'B'].forEach(t => {
+    const mem = hTeamMembers(t), slots = L.assignSlots(mem.map(p => p.pid), H.words[t], pid => speedOf(pid));
+    mem.forEach(p => {
+      p.slot = slots[p.pid]; p.letter = H.words[t][p.slot]; p.step = 0; p.e = 0; p.errs = 0; p.done = false; p.doneAt = 0; p.time = null;
+      p.mode = H.curMode; p.peek = null; p.view = {bits: '', step: 0, num: '', letter: ''};
+    });
+  });
+  H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play'; H.chatLog = [];
+  H.players.forEach(p => { if (p.inRound) hSend(p, hTaskMsg(p)); else hSend(p, {t: 'wait', text: 'Eine Runde läuft gerade. Du bist in der nächsten dabei!'}); });
+  hStartBots(); hRender();
+}
+function hMates(t){ return hTeamMembers(t).map(p => ({pid: p.pid, name: p.name, avatar: p.avatar, slot: p.slot, done: p.done, step: p.step, online: p.online})); }
+function hWordView(t, p){
+  const word = H.words[t];
+  if (p.mode === 'send') return {full: word, done: hTeamMembers(t).filter(x => x.done).map(x => x.slot)};
+  const arr = [...word].map(() => null); hTeamMembers(t).forEach(x => { if (x.done) arr[x.slot] = x.letter; });
+  return {letters: arr, len: word.length};
+}
+function hTaskMsg(p){
+  const t = p.team, wv = hWordView(t, p);
+  return {t: 'task', round: H.round, mode: p.mode, team: t, slot: p.slot, step: p.step, e: p.e, errs: p.errs, done: p.done, t0: H.t0, now: Date.now(),
+    word: wv, mates: hMates(t), chat: H.cfg.chat, code: p.mode === 'decode' ? L.bits8(p.letter) : null, letter: p.mode === 'send' ? p.letter : null};
+}
+function hProg(t){
+  hTeamMembers(t).forEach(p => { const wv = hWordView(t, p); hSend(p, {t: 'prog', word: wv, mates: hMates(t)}); });
+}
+
+/* ---- Prüfung ---- */
+function hChk(p, m){
+  if (H.phase !== 'play' || !p.inRound || p.done) return;
+  const kinds = p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'];
+  if (m.kind !== kinds[p.step]) return;
+  const v = m.v; let ok = false;
+  if (m.kind === 'bits') ok = String(v) === L.bits8(p.letter);
+  else if (m.kind === 'num') ok = Number(v) === L.code(p.letter) && String(v).trim() !== '';
+  else ok = String(v).trim().toUpperCase() === p.letter;
+  if (ok){
+    p.step++; p.e = 0;
+    if (p.step >= kinds.length){ p.done = true; p.doneAt = Date.now(); p.time = (p.doneAt - H.t0) / 1000 + PENALTY * p.errs; }
+  } else { p.e++; p.errs++; }
+  hSend(p, {t: 'res', kind: m.kind, ok, e: p.e, errs: p.errs, step: p.step, done: p.done});
+  if (ok){ p.view = {bits: '', step: p.step, num: '', letter: ''}; hForwardPeek(p); }
+  if (p.done){ hProg(p.team); hCheckWin(p.team); }
+  hRender();
+}
+function hForceDone(p){          // Notfall: Lehrkraft schaltet Buchstaben frei
+  if (H.phase !== 'play' || !p.inRound || p.done) return;
+  p.done = true; p.doneAt = Date.now(); p.time = null; p.step = STEPS[p.mode];
+  hSend(p, {t: 'res', kind: 'skip', ok: true, e: 0, errs: p.errs, step: p.step, done: true});
+  hProg(p.team); hCheckWin(p.team); hRender();
+}
+function hCheckWin(t){
+  if (H.phase !== 'play') return;
+  if (hTeamMembers(t).every(p => p.done)) hWin(t);
+}
+function hWin(t){
+  H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots();
+  const mem = hOrdered().filter(p => p.inRound), dur = (H.tEnd - H.t0) / 1000;
+  const adj = mem.map(p => ({p, a: L.adjTime(p.done && p.time != null ? p.time : dur * 1.3 + PENALTY * p.errs, p.letter)}));
+  const med = L.median(adj.map(x => x.a)) || 1;
+  adj.forEach(x => { const n = x.a / med; x.p.speed = x.p.speed == null ? n : (x.p.speed + n) / 2; });
+  H.players.forEach(p => { if (p.inRound) hSend(p, hEndMsg(p)); });
+  hRender();
+}
+function hEndMsg(p){
+  const dur = (H.tEnd - H.t0) / 1000;
+  return {t: 'end', win: H.winner, mine: p.team, words: H.words, dur,
+    prog: {A: hTeamMembers('A').filter(x => x.done).length + '/' + hTeamMembers('A').length, B: hTeamMembers('B').filter(x => x.done).length + '/' + hTeamMembers('B').length}};
+}
+
+/* ---- Chat & Zuschauen (nur Fertige, nur 1:1 im eigenen Team) ---- */
+function hChat(p, m){
+  if (H.phase !== 'play' || !p.inRound || !p.done) return;
+  const to = H.players.get(m.to);
+  if (!to || !to.inRound || to.team !== p.team || to.done || to.pid === p.pid) return;
+  const now = Date.now(); if (p.lastChat && now - p.lastChat < 1500) return; p.lastChat = now;
+  let text = '';
+  if (m.k === 'hint'){ text = (L.HINTS[p.mode] || [])[m.i | 0] || ''; }
+  else if (m.k === 'text' && H.cfg.chat){ text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 80); }
+  if (!text) return;
+  H.chatLog.push({at: now, from: p.name, to: to.name, text});
+  hSend(to, {t: 'chat', from: p.pid, name: p.name, avatar: p.avatar, text});
+  hSend(p, {t: 'chatok'});
+  if (H.detailsOpen) hRenderDetails();
+}
+function hSendPeek(p, target){
+  if (!target || !target.inRound || target.team !== p.team || !p.done) return;
+  const v = target.view || {};
+  hSend(p, {t: 'peek', pid: target.pid, name: target.name, avatar: target.avatar, mode: target.mode, bits: v.bits || '', step: target.step, num: v.num || '', letter: v.letter || '', done: target.done, code: target.mode === 'decode' ? L.bits8(target.letter) : null, ltr: target.mode === 'send' ? target.letter : null});
+}
+function hForwardPeek(target){
+  H.players.forEach(p => { if (p.peek === target.pid) hSendPeek(p, target); });
+}
+
+/* ---- Bots ---- */
+const BOT_NAMES = ['Ada','Linus','Grace','Alan','Tim','Mia','Noah','Lena','Finn','Emma','Ben','Zoe','Leo','Ida','Max','Eva','Kai','Lou','Jan','Amy'];
+function hAddBots(n){
+  for (let i = 0; i < n; i++){
+    if (H.players.size >= MAXP) break;
+    const used = new Set([...H.players.values()].map(p => p.name)); const nm = BOT_NAMES.find(x => !used.has(x)) || ('Bot' + (H.players.size + 1));
+    const p = hNewPlayer('bot-' + Math.random().toString(36).slice(2, 8), nm, '🤖'); p.bot = true; p.local = true;
+    p.factor = 0.5 + Math.random() * 2; p.recv = () => {};
+  }
+  hRender();
+}
+function hBotSteps(p){ return STEPS[p.mode]; }
+function hStartBots(){
+  hStopBots();
+  H.players.forEach(p => { if (p.bot && p.inRound) hBotNext(p); });
+}
+function hStopBots(){ H.botTimers.forEach(t => clearTimeout(t)); H.botTimers.clear(); }
+function hBotNext(p){
+  if (H.phase !== 'play' || p.done) return;
+  const tempo = H.tempo === 'mixed' ? (p.factor < 0.9 ? 'fast' : p.factor < 1.8 ? 'normal' : 'slow') : H.tempo;
+  const base = {fast: 3000, normal: 10000, slow: 25000}[tempo] || 10000;
+  const delay = base * (0.6 + Math.random() * 0.8);
+  const tm = setTimeout(() => {
+    H.botTimers.delete(tm); if (H.phase !== 'play' || p.done) return;
+    const kinds = p.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'], kind = kinds[p.step];
+    const right = kind === 'bits' ? L.bits8(p.letter) : kind === 'num' ? String(L.code(p.letter)) : p.letter;
+    if (H.botErr && Math.random() < 0.18){
+      const wrong = kind === 'bits' ? L.bits8(String.fromCharCode(65 + rnd(26))) : kind === 'num' ? String(65 + rnd(26)) : String.fromCharCode(65 + rnd(26));
+      hChk(p, {kind, v: wrong}); }
+    p.view = {bits: kind === 'bits' ? right : '', step: p.step, num: '', letter: ''};
+    hChk(p, {kind, v: right});
+    if (p.done){ hBotHelp(p); } else hBotNext(p);
+  }, delay);
+  H.botTimers.add(tm);
+}
+function hBotHelp(p){          // Bots testen den Chat: fertige Bots schicken einem Teamkameraden einen Hinweis
+  const tm = setTimeout(() => {
+    H.botTimers.delete(tm); if (H.phase !== 'play') return;
+    const mates = hTeamMembers(p.team).filter(x => !x.done && !x.bot);
+    if (!mates.length) return;
+    const to = mates[rnd(mates.length)];
+    hChat(p, {k: H.cfg.chat && Math.random() < .5 ? 'text' : 'hint', i: rnd(6), to: to.pid, text: 'Hey, brauchst du Hilfe? 🙂'});
+  }, 2000 + Math.random() * 4000);
+  H.botTimers.add(tm);
+}
+
+/* ---- Lehrer-Rendering ---- */
+function renderSettings(){
+  const mk = (id, items, cur, on) => { const el = $(id); el.innerHTML = items.map(([v, t]) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('');
+    el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); renderSettings(); }); };
+  mk('setMode', [['decode', '📥 Entschlüsseln'], ['send', '📤 Senden'], ['alt', '🔁 abwechselnd']], H.cfg.mode, v => H.cfg.mode = v);
+  mk('setTheme', Object.entries(L.THEME_NAMES), H.cfg.theme, v => H.cfg.theme = v);
+  mk('setChat', [['0', 'nur Hinweis-Knöpfe'], ['1', '+ Freitext']], H.cfg.chat ? '1' : '0', v => H.cfg.chat = v === '1');
+  mk('setTempo', [['mixed', '🎲 gemischt'], ['fast', '⚡ schnell'], ['normal', '🙂 normal'], ['slow', '🐢 langsam']], H.tempo, v => H.tempo = v);
+}
+function hRender(){
+  show('hLobby', H.phase === 'lobby'); show('hPlay', H.phase === 'play'); show('hResult', H.phase === 'result');
+  $('hRoundInfo').textContent = H.round ? '· Runde ' + H.round : '';
+  if (H.phase === 'lobby') hRenderLobby();
+  else if (H.phase === 'play') hRenderPlay();
+  else hRenderResult();
+  if (H.detailsOpen) hRenderDetails();
+}
+function hRenderLobby(){
+  const list = hOrdered();
+  $('hCount').textContent = `(${hActive().length} online)`;
+  $('hPlist').innerHTML = list.map(p => `<span class="pchip ${p.team} ${p.online ? '' : 'off'}" data-pid="${esc(p.pid)}" title="Antippen = Team tauschen"><span class="sym t${p.team}">${TEAM[p.team].sym}</span>${esc(p.avatar)} ${esc(p.name)}${p.bot ? ' <small class="muted">Bot</small>' : ''}${p.online ? '' : ' <small>(weg)</small>'}</span>`).join('') || '<span class="muted">Noch niemand da …</span>';
+  $('hPlist').querySelectorAll('.pchip').forEach(el => el.onclick = () => { const p = H.players.get(el.dataset.pid); if (p){ p.team = p.team === 'A' ? 'B' : 'A'; hRender(); } });
+  const n = hActive().length;
+  $('hStart').disabled = n < MINP;
+  $('hStartInfo').textContent = n < MINP ? `Mindestens ${MINP} Spieler (sinnvoll ab 6) – oder Bots dazuholen.` : `${n} Spieler → Wörter mit ca. ${Math.floor(n / 2)}–${Math.ceil(n / 2)} Buchstaben.`;
+  $('btnMe').textContent = H.me ? '👤 Selbst mitspielen: ansehen' : '👤 Selbst mitspielen (Test)';
+}
+function hRenderPlay(){
+  $('hModeInfo').textContent = H.curMode === 'decode' ? '📥 Entschlüsseln: Code → Zahl → Buchstabe' : '📤 Senden: Buchstabe → Zahl → Binärcode';
+  $('hTeams').innerHTML = ['A', 'B'].map(t => {
+    const mem = hTeamMembers(t), done = mem.filter(p => p.done).length, word = H.words[t];
+    const slots = [...word].map((c, i) => `<div class="slot ${mem.some(p => p.done && p.slot === i) ? 'on' : ''}">${mem.some(p => p.done && p.slot === i) ? '✓' : ''}</div>`).join('');
+    return `<div class="team ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${done}/${mem.length}</span></h2>
+      <div class="bar t${t}"><i style="width:${mem.length ? done / mem.length * 100 : 0}%"></i></div>
+      <div class="muted" style="margin-top:6px">Passwort mit ${word.length} Zeichen</div>
+      <div class="slots">${slots}</div>
+      <div class="pl">${mem.map(p => `<span class="pill ${p.done ? 'done' : ''}">${esc(p.avatar)} ${esc(p.name)} ${p.done ? '✓' : ''}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+function hRenderResult(){
+  const t = H.winner, other = t === 'A' ? 'B' : 'A', dur = (H.tEnd - H.t0) / 1000;
+  const memO = hTeamMembers(other), doneO = memO.filter(p => p.done).length;
+  const lines = ['> prüfe Chips … OK', '> Passwort wird entschlüsselt …', '> ' + TEAM[t].name + ': ACCESS GRANTED', '> System startet …'];
+  $('hWin').innerHTML = `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} bootet zuerst!</div>
+    <div class="boot mono" id="hBoot"></div>
+    <div class="wordRow" id="hWordRow"></div>
+    <div class="muted">Zeit: <b>${fmtT(dur)}</b> · ${TEAM[other].name}: ${doneO}/${memO.length} Chips · Passwort von ${TEAM[other].name}: <b class="mono">${H.words[other]}</b></div>`;
+  (hRenderResult.timers || []).forEach(clearTimeout); hRenderResult.timers = [];
+  if (!hRenderResult.shown || hRenderResult.shown !== H.round + '-' + H.tEnd){
+    hRenderResult.shown = H.round + '-' + H.tEnd; sWin();
+    const T = hRenderResult.timers;
+    lines.forEach((l, i) => T.push(setTimeout(() => { const b = $('hBoot'); if (b) b.insertAdjacentHTML('beforeend', `<div>${l}</div>`); }, i * 600)));
+    [...H.words[t]].forEach((c, i) => T.push(setTimeout(() => { const r = $('hWordRow'); if (r) r.insertAdjacentHTML('beforeend', `<div class="wl">${c}</div>`); }, 2600 + i * 350)));
+  } else {
+    $('hBoot').innerHTML = lines.map(l => `<div style="animation:none">${l}</div>`).join('');
+    $('hWordRow').innerHTML = [...H.words[t]].map(c => `<div class="wl" style="animation:none">${c}</div>`).join('');
+  }
+}
+function hRenderDetails(){
+  const html = ['A', 'B'].map(t => `<h3 class="t${t}">${TEAM[t].sym} ${TEAM[t].name}: <span class="mono">${H.words[t] || ''}</span></h3>
+    <table><tr><th>Spieler</th><th>Stand</th><th>Fehler</th><th>Zeit</th><th></th></tr>${hTeamMembers(t).map(p =>
+      `<tr><td>${esc(p.avatar)} ${esc(p.name)}${p.online ? '' : ' (weg)'}</td><td>${p.done ? '✓ fertig' : 'Schritt ' + (p.step + 1) + '/' + STEPS[p.mode]}</td><td>${p.errs}</td><td>${p.done && p.time != null ? fmtT(p.time) : '–'}</td>
+      <td>${H.phase === 'play' && !p.done ? `<button class="small ghost" data-skip="${esc(p.pid)}">✔ Buchstabe freischalten</button>` : ''}</td></tr>`).join('')}</table>`).join('');
+  const log = H.chatLog.length ? `<h3>💬 Chat-Protokoll</h3><div class="chatlog">${H.chatLog.map(c => `<div>${esc(c.from)} → ${esc(c.to)}: ${esc(c.text)}</div>`).join('')}</div>` : '';
+  ['hDetails', 'hDetails2'].forEach(id => { const el = $(id); if (!el.classList.contains('hidden')){ el.innerHTML = html + log;
+    el.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => { const p = H.players.get(b.dataset.skip); if (p && confirm(`Buchstabe von ${p.name} freischalten?`)) hForceDone(p); }); } });
+}
+
+function hBind(){
+  $('hStart').onclick = () => { ac(); hStart(); };
+  $('hNext').onclick = () => { ac(); hStart(); };
+  $('hToLobby').onclick = () => { H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: 'Gleich geht\'s los – schau auf den Beamer.', lobby: true}); }); hRender(); };
+  $('hAbort').onclick = () => { if (confirm('Runde wirklich abbrechen?')){ hStopBots(); H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: 'Runde abgebrochen.', lobby: true}); }); hRender(); } };
+  const tgl = (btn, id) => { btn.onclick = () => { const el = $(id); el.classList.toggle('hidden'); H.detailsOpen = !el.classList.contains('hidden'); if (H.detailsOpen) hRenderDetails(); }; };
+  tgl($('hDetailsBtn'), 'hDetails'); tgl($('hDetailsBtn2'), 'hDetails2');
+  document.querySelectorAll('[data-bot]').forEach(b => b.onclick = () => {
+    const v = b.dataset.bot, n = hOrdered().length;
+    if (v === 'clear'){ [...H.players.values()].filter(p => p.bot).forEach(p => { H.players.delete(p.pid); H.order = H.order.filter(x => x !== p.pid); }); hRender(); }
+    else if (v === 'fill8') hAddBots(Math.max(0, 8 - n)); else if (v === 'fill16') hAddBots(Math.max(0, 16 - n)); else hAddBots(+v);
+  });
+  $('btnMe').onclick = () => { ac(); if (!H.me) hAddMe(); hShowStudent(true); };
+  $('hPlayerView').onclick = () => { if (!H.me) hAddMe(); hShowStudent(true); };
+  $('hSound').onclick = () => { SND.on = !SND.on; $('hSound').textContent = SND.on ? '🔊' : '🔇'; };
+  fullscreenBtn($('hFs'));
+  $('stuBack').onclick = () => hShowStudent(false);
+}
+function hAddMe(){
+  const p = hNewPlayer('me-local', 'Ich (Test)', '🧑‍🏫'); p.local = true; p.recv = sOnMsg; H.me = p;
+  S.local = true; S.pid = p.pid; S.send = m => setTimeout(() => hFromPlayer(p, m), 0);
+  hSend(p, {t: 'welcome', v: APP_VERSION, name: p.name, avatar: p.avatar, chat: H.cfg.chat}); hSyncPlayer(p); hRender();
+}
+function hShowStudent(on){ show('host', !on); show('stu', on); show('stuBack', on && !!H.me); if (on) sRender(); }
+
+/* =====================================================================
+   SCHÜLER
+   ===================================================================== */
+const S = {phase: 'join', pid: '', name: '', avatar: '', code: '', local: false, send: null, team: 'A', mode: 'decode', slot: 0, step: 0, e: 0, errs: 0, done: false,
+  code8: '', letter: '', word: null, mates: [], bits: [0,1,0,0,0,0,0,0], num: '', let: '', msgs: [], peek: null, sheet: null, wait: '', chatFree: false, end: null, cool: 0, flash: '', t0: 0};
+const BITS_FIX = [0, 1, 0];
+const sBitsStr = () => S.bits.join('');
+function sSendState(){ if (S.send) S.send({t: 'st', bits: sBitsStr(), step: S.step, num: S.num, letter: S.let}); }
+
+/* Verbindung (nur echte Spieler) */
+const C = {peer: null, conn: null, gen: 0};
+function cConnect(){
+  const g = ++C.gen;
+  const go = () => {
+    if (g !== C.gen) return;
+    const conn = C.peer.connect(PREFIX + S.code, {reliable: true}); C.conn = conn; let opened = false;
+    conn.on('open', () => { opened = true; netInfo(''); conn.send({t: 'hello', pid: S.pid, name: S.name, avatar: S.avatar, v: APP_VERSION}); });
+    conn.on('data', sOnMsg);
+    conn.on('close', () => { if (g !== C.gen) return; netInfo('Verbindung weg – verbinde neu …'); setTimeout(() => { if (g === C.gen) cConnect(); }, 1500); });
+    setTimeout(() => { if (!opened && g === C.gen){ try { conn.close(); } catch(e){} netInfo('Raum nicht erreichbar – versuche weiter … (Code richtig?)'); setTimeout(() => { if (g === C.gen) cConnect(); }, 1500); } }, 9000);
+  };
+  if (!C.peer || C.peer.destroyed){
+    C.peer = new Peer(undefined, PEER_OPTS);
+    C.peer.on('open', go);
+    C.peer.on('error', err => { if (err.type === 'peer-unavailable') netInfo('Raum nicht gefunden – Code prüfen.'); else netInfo('Netzwerk: ' + err.type); });
+    C.peer.on('disconnected', () => { try { C.peer.reconnect(); } catch(e){} });
+  } else if (C.peer.open) go(); else C.peer.once('open', go);
+  S.send = m => { try { if (C.conn && C.conn.open) C.conn.send(m); } catch(e){} };
+}
+function sJoin(){
+  const code = $('jCode').value.trim().toUpperCase(), name = $('jName').value.trim();
+  if (code.length !== 4 || !name){ toast('Bitte Code (4 Zeichen) und Namen eingeben.'); return; }
+  ac();
+  let pid; try { pid = localStorage.getItem('code-pid'); if (!pid){ pid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('code-pid', pid); } localStorage.setItem('code-name', name); } catch(e){ pid = Math.random().toString(36).slice(2); }
+  S.pid = pid; S.name = name; S.code = code;
+  try { S.avatar = localStorage.getItem('code-avatar') || ''; } catch(e){}
+  if (!S.avatar){ S.avatar = EMOJIS[rnd(EMOJIS.length)]; try { localStorage.setItem('code-avatar', S.avatar); } catch(e){} }
+  show('join', false); show('stu'); S.phase = 'wait'; S.wait = 'Verbinde …'; sRender(); cConnect();
+}
+
+function sOnMsg(m){
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'welcome'){ S.chatFree = !!m.chat; if (m.v && m.v !== APP_VERSION && !S.local){ let did = false; try { did = sessionStorage.getItem('vfix-' + m.v) === '1'; sessionStorage.setItem('vfix-' + m.v, '1'); } catch(e){} if (!did){ location.replace(location.pathname + '?join=' + S.code + '&_=' + Date.now()); return; } } }
+  else if (m.t === 'full'){ netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).'); }
+  else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
+  else if (m.t === 'task'){
+    Object.assign(S, {phase: 'play', team: m.team, mode: m.mode, slot: m.slot, step: m.step, e: m.e, errs: m.errs, done: m.done, word: m.word, mates: m.mates, chatFree: m.chat, code8: m.code, letter: m.letter, t0: m.t0, end: null, msgs: [], peek: null, sheet: null});
+    if (!S.sameRound || S.sameRound !== m.round){ S.sameRound = m.round; S.num = ''; S.let = ''; S.bits = [0,1,0,0,0,0,0,0]; }
+    sRender();
+  } else if (m.t === 'prog'){ S.word = m.word; S.mates = m.mates; sPartial(); }
+  else if (m.t === 'res'){ sOnRes(m); }
+  else if (m.t === 'chat'){ S.msgs.push({name: m.name, avatar: m.avatar, text: m.text}); sPing(); toast(`💬 ${m.avatar} ${m.name}: ${m.text}`, 'chat'); sPartial(); }
+  else if (m.t === 'peek'){ S.peek = m; sPartial(); }
+  else if (m.t === 'chatok'){ toast('Hinweis gesendet ✓'); }
+  else if (m.t === 'end'){ S.phase = 'end'; S.end = m; S.sheet = null; S.peek = null; sRender(); }
+}
+function sOnRes(m){
+  S.errs = m.errs; S.e = m.e;
+  if (m.ok){
+    S.step = m.step; S.done = m.done; S.e = 0; S.flash = 'okflash'; sOk(); S.num = ''; S.let = '';
+    if (S.done) toast('✅ Dein Chip sitzt!');
+  } else { S.flash = 'shake'; S.cool = Date.now() + 1800; sErr(); setTimeout(() => { const b = $('btnCheck'); if (b) b.disabled = false; }, 1850); }
+  sRender(); sSendState();
+  setTimeout(() => { S.flash = ''; }, 900);
+}
+
+/* ---- ASCII-Tabelle ---- */
+function sTable(withBits, hlNum){
+  let h = '<div class="ascii">';
+  for (let c = 65; c <= 90; c++) h += `<div class="trow ${hlNum === c ? 'hl' : ''}"><b>${c}</b><i>${String.fromCharCode(c)}</i>${withBits ? `<code>${c.toString(2).padStart(8, '0')}</code>` : ''}</div>`;
+  return h + '</div>';
+}
+/* ---- Schalter ---- */
+function sSwitches(bits, opts){
+  opts = opts || {};
+  const heads = [128, 64, 32, 16, 8, 4, 2, 1];
+  return '<div class="sws">' + heads.map((v, i) => {
+    const on = bits[i] === 1, fixed = i < 3 || opts.locked, bad = opts.bad && opts.bad.includes(i);
+    return `<div class="swc ${i < 3 ? 'fixed' : ''}"><div class="swh">${v}</div>
+      <button class="rock ${on ? 'on' : 'off'} ${fixed ? 'lock' : ''} ${bad ? 'bad' : ''}" data-sw="${i}" ${fixed ? 'tabindex="-1"' : ''} aria-label="Stelle ${v}: ${on ? 1 : 0}"><span class="knob">${on ? 'I' : '0'}</span></button></div>`;
+  }).join('') + '</div>';
+}
+function sWordBox(){
+  const w = S.word; if (!w) return '';
+  if (w.full){
+    return '<div class="wordBox">' + [...w.full].map((c, i) => `<div class="wslot ${w.done.includes(i) ? 'on' : 'dim'} ${i === S.slot ? 'me' : ''}">${c}</div>`).join('') + '</div>';
+  }
+  return '<div class="wordBox">' + w.letters.map((c, i) => `<div class="wslot ${c ? 'on' : ''} ${i === S.slot ? 'me' : ''}">${c || '_'}</div>`).join('') + '</div>';
+}
+function sRender(){
+  const el = $('stuMain'); if (!el) return;
+  const focusId = document.activeElement && document.activeElement.id;
+  if (S.phase === 'join' || S.phase === 'wait'){
+    el.innerHTML = `<div class="stuTop"><span class="badge">${esc(S.avatar)} ${esc(S.name)}</span><span class="muted mono">${esc(S.code)}</span></div>
+      <div class="card waitBox"><div class="spin">💾</div><h2>${esc(S.wait || 'Warte …')}</h2><p class="muted">Der Rechner fährt gleich hoch.</p></div>`;
+    $('stuSheet').innerHTML = ''; return;
+  }
+  if (S.phase === 'end'){ sRenderEnd(); return; }
+  const T = S.team, tn = TEAM[T];
+  let html = `<div class="stuTop"><span class="badge ${T}">${tn.sym} ${tn.name}</span><span class="muted">${S.mode === 'decode' ? '📥 Entschlüsseln' : '📤 Senden'}</span></div>`;
+  html += '<div id="wordWrap">' + sWordBox() + '</div>';
+  html += `<div class="task ${T} ${S.flash}" id="taskCard">`;
+  if (S.done){
+    html += `<div class="card doneBox"><div class="big">✅</div><h2>Dein Chip sitzt!</h2><p class="muted">Dein Buchstabe ist im Passwort. Warte auf dein Team – oder hilf einem Teamkameraden.</p></div>`;
+    html += '<div id="matesWrap">' + sMatesHtml() + '</div>';
+  } else html += sTaskHtml();
+  html += '</div>';
+  html += '<div id="inboxWrap">' + sInboxHtml() + '</div><div id="peekWrap">' + (S.done && S.peek ? sPeekHtml() : '') + '</div>';
+  el.innerHTML = html;
+  sBind();
+  $('stuSheet').innerHTML = S.sheet ? sSheetHtml() : '';
+  if (S.sheet) sBindSheet();
+  if (focusId){ const f = $(focusId); if (f){ f.focus(); try { const l = f.value.length; f.setSelectionRange(l, l); } catch(e){} } }
+}
+function sInboxHtml(){
+  if (S.done || !S.msgs.length) return '';
+  return `<div class="inbox"><b>💬 Nachrichten</b>${S.msgs.slice(-3).map(m => `<div>${esc(m.avatar)} ${esc(m.name)}: ${esc(m.text)}</div>`).join('')}<div class="muted" style="font-size:.8rem">Antworten dürfen nur Fertige.</div></div>`;
+}
+/* Gezieltes Aktualisieren, ohne die Aufgabe neu zu zeichnen (sonst gehen Klicks verloren) */
+function sPartial(){
+  if (S.phase !== 'play' || !$('wordWrap')){ sRender(); return; }
+  $('wordWrap').innerHTML = sWordBox();
+  if (S.done && $('matesWrap')){ $('matesWrap').innerHTML = sMatesHtml(); bindMates($('matesWrap')); }
+  $('inboxWrap').innerHTML = sInboxHtml();
+  $('peekWrap').innerHTML = S.done && S.peek ? sPeekHtml() : '';
+  const pc = $('btnPeekClose'); if (pc) pc.onclick = () => { S.peek = null; S.send({t: 'peek', pid: null}); sPartial(); };
+}
+function bindMates(root){
+  root.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { S.sheet = {to: b.dataset.chat}; sRender(); });
+  root.querySelectorAll('[data-peek]').forEach(b => b.onclick = () => { S.send({t: 'peek', pid: b.dataset.peek}); });
+}
+function sBadCols(){
+  const target = S.mode === 'decode' ? S.code8 : L.bits8(S.letter);
+  return S.bits.map((b, i) => b !== +target[i] ? i : -1).filter(i => i >= 0);
+}
+function sTaskHtml(){
+  const cur = S.bits, e = S.e, num = L.code(S.mode === 'send' ? S.letter : String.fromCharCode(parseInt(S.code8, 2)));
+  let h = '<div class="card">';
+  if (S.mode === 'decode'){
+    const c = S.code8;
+    if (S.step === 0){
+      h += `<h3>Schritt 1 · Code eintragen</h3><p>Du hast einen Funkspruch empfangen. Stelle ihn mit den Schaltern ein: <b>I</b> = 1, <b>0</b> = 0.</p>
+        <div class="codeShow mono"><span class="fix">${c.slice(0, 3)}</span>${c.slice(3)}</div>${sSwitches(cur, {bad: e >= 2 ? sBadCols() : null})}
+        ${e >= 2 ? '<div class="hint">💡 Die Schalter mit ! stimmen noch nicht mit dem Funkspruch überein.</div>' : ''}
+        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>`;
+    } else if (S.step === 1){
+      const terms = c.split('').map((b, i) => b === '1' ? 128 >> i : 0).filter(Boolean);
+      h += `<h3>Schritt 2 · Zahl ausrechnen</h3><p>Zähle die Stellenwerte aller Schalter zusammen, die auf <b>I</b> stehen.</p>
+        ${sSwitches(c.split('').map(Number), {locked: true})}
+        ${e >= 2 ? `<div class="sumbox">Live-Summe: <span class="mono">${L.sumBits(c.split('').map(Number))}</span></div>` : ''}
+        ${e >= 3 ? `<div class="hint">💡 Rechne: ${terms.join(' + ')}</div>` : ''}
+        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>`;
+    } else {
+      h += `<h3>Schritt 3 · Buchstabe finden</h3><p>Die Zahl ist <b class="mono">${num}</b>. Suche sie in der ASCII-Tabelle: Welcher Buchstabe gehört dazu?</p>
+        ${e >= 2 ? `<div class="hint">💡 Die markierte Zeile ist deine Zahl.</div>` : ''}
+        <div class="inrow"><input id="inLet" type="text" maxlength="1" placeholder="?" autocapitalize="characters" value="${esc(S.let)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>
+        ${sTable(true, e >= 2 ? num : 0)}`;
+    }
+  } else {
+    const L8 = L.bits8(S.letter), tgt = L.code(S.letter);
+    if (S.step === 0){
+      const lo = Math.floor(tgt / 5) * 5, hi = lo + 4;
+      h += `<h3>Schritt 1 · Zahl finden</h3><p>Du sollst den Buchstaben senden:</p><div class="codeShow mono">${esc(S.letter)}</div><p>Suche ihn in der ASCII-Tabelle. Welche Zahl gehört dazu?</p>
+        ${e >= 2 ? `<div class="hint">💡 Die Zahl liegt zwischen ${lo} und ${hi}.</div>` : ''}
+        <div class="inrow"><input id="inNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Zahl" value="${esc(S.num)}"><button class="go" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>Prüfen</button></div>
+        ${sTable(false, e >= 3 ? tgt : 0)}`;
+    } else {
+      h += `<h3>Schritt 2 · Binär senden</h3><p>Stelle die Zahl <b class="mono">${tgt}</b> (Buchstabe ${esc(S.letter)}) mit den Schaltern ein.</p>
+        ${sSwitches(cur, {bad: e >= 2 ? sBadCols() : null})}
+        <div class="sumbox">Live-Summe: <span class="mono">${L.sumBits(cur)}</span> von <span class="mono">${tgt}</span></div>
+        ${e >= 2 ? '<div class="hint">💡 Die Schalter mit ! stehen noch falsch.</div>' : ''}
+        <div class="inrow"><button class="go" style="flex:1" id="btnCheck" ${S.cool > Date.now() ? 'disabled' : ''}>📡 Senden</button></div>`;
+    }
+  }
+  return h + '</div>';
+}
+function sMatesHtml(){
+  const open = S.mates.filter(m => !m.done && m.pid !== S.pid);
+  if (!open.length) return '<div class="card" style="margin-top:10px"><b>Alle Chips sitzen – gleich geht es los!</b></div>';
+  return `<div class="card" style="margin-top:10px"><h3>🤝 Teamkameraden helfen</h3><div class="muted" style="font-size:.9rem">Nur Fertige dürfen helfen, und nur einzeln.</div><div class="mates">${open.map(m =>
+    `<div class="mate"><span>${esc(m.avatar)} ${esc(m.name)} <small class="muted">Schritt ${m.step + 1}/${STEPS[S.mode]}</small></span>
+     <span><button class="small ghost" data-peek="${esc(m.pid)}">👀</button> <button class="small" data-chat="${esc(m.pid)}">💬</button></span></div>`).join('')}</div></div>`;
+}
+function sPeekHtml(){
+  const p = S.peek, steps = ['bits', 'num', 'letter'];
+  let inner = '';
+  const bitsArr = (p.bits || '').padEnd(8, '0').split('').map(Number);
+  const stepName = p.mode === 'decode' ? ['Schritt 1: trägt den Code ein', 'Schritt 2: rechnet die Zahl', 'Schritt 3: sucht den Buchstaben'][p.step] : ['Schritt 1: sucht die Zahl', 'Schritt 2: stellt die Schalter ein'][p.step];
+  const showBits = (p.mode === 'decode' && p.step === 0) || (p.mode === 'send' && p.step === 1);
+  if (p.mode === 'decode' && p.step >= 1) inner += sSwitches(p.code.split('').map(Number), {locked: true});
+  else if (showBits) inner += sSwitches(bitsArr.length === 8 && p.bits ? bitsArr : [0,1,0,0,0,0,0,0], {locked: true});
+  const info = p.mode === 'decode' ? `Dein Teamkamerad hat den Code <b class="mono">${p.code}</b>.` : `Dein Teamkamerad soll den Buchstaben <b>${esc(p.ltr)}</b> senden (Zahl ${L.code(p.ltr)}).`;
+  return `<div class="peek"><b>👀 ${esc(p.avatar)} ${esc(p.name)}</b> <button class="small ghost" id="btnPeekClose">schließen</button><div>${info}</div><div class="muted">${stepName || ''}</div>${inner}</div>`;
+}
+function sSheetHtml(){
+  const s = S.sheet, hints = L.HINTS[S.mode], m = S.mates.find(x => x.pid === s.to);
+  return `<div class="sheet"><b>💬 Hinweis an ${m ? esc(m.avatar + ' ' + m.name) : '…'}</b> <button class="small ghost" id="btnSheetClose" style="float:right">✕</button>
+    ${hints.map((t, i) => `<button class="opt" data-hint="${i}">${esc(t)}</button>`).join('')}
+    ${S.chatFree ? `<div class="inrow"><input id="inFree" maxlength="80" placeholder="Eigener Hinweis …"><button class="go" id="btnFree">Senden</button></div>` : ''}</div>`;
+}
+function sBind(){
+  const root = $('stuMain');
+  root.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.sw; if (i < 3 || S.done) return; S.bits[i] = S.bits[i] ? 0 : 1; sSendState(); sRender();
+  });
+  const chk = $('btnCheck'); if (chk) chk.onclick = sCheck;
+  const nI = $('inNum'); if (nI){ nI.oninput = () => { nI.value = nI.value.replace(/\D/g, '').slice(0, 3); S.num = nI.value; sSendState(); }; nI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
+  const lI = $('inLet'); if (lI){ lI.oninput = () => { lI.value = lI.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase(); S.let = lI.value; sSendState(); }; lI.onkeydown = e => { if (e.key === 'Enter') sCheck(); }; }
+  bindMates(root);
+  const pc = $('btnPeekClose'); if (pc) pc.onclick = () => { S.peek = null; S.send({t: 'peek', pid: null}); sPartial(); };
+}
+function sBindSheet(){
+  document.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { S.send({t: 'chat', to: S.sheet.to, k: 'hint', i: +b.dataset.hint}); S.sheet = null; sRender(); });
+  const f = $('btnFree'); if (f) f.onclick = () => { const v = $('inFree').value.trim(); if (!v) return; S.send({t: 'chat', to: S.sheet.to, k: 'text', text: v}); S.sheet = null; sRender(); };
+  $('btnSheetClose').onclick = () => { S.sheet = null; sRender(); };
+}
+function sCheck(){
+  if (S.cool > Date.now()) return;
+  const kinds = S.mode === 'decode' ? ['bits', 'num', 'letter'] : ['num', 'bits'], kind = kinds[S.step];
+  let v;
+  if (kind === 'bits') v = sBitsStr(); else if (kind === 'num') v = S.num; else v = S.let;
+  if (!String(v).trim()){ toast('Trag erst etwas ein.'); return; }
+  S.send({t: 'chk', kind, v});
+}
+function sRenderEnd(){
+  const m = S.end, win = m.win === m.mine, tn = TEAM[m.win];
+  $('stuMain').innerHTML = `<div class="stuTop"><span class="badge ${m.mine}">${TEAM[m.mine].sym} ${TEAM[m.mine].name}</span></div>
+    <div class="card winBox"><div class="winTitle t${m.win}">${win ? '🎉 Ihr habt gewonnen!' : tn.sym + ' ' + tn.name + ' war schneller'}</div>
+    <div class="wordRow">${[...m.words[m.mine]].map((c, i) => `<div class="wl ${win ? '' : 'lose'}" style="animation-delay:${i * .15}s">${c}</div>`).join('')}</div>
+    <div class="muted">Euer Passwort · Zeit der Runde: <b>${fmtT(m.dur)}</b></div>
+    ${win ? '' : '<p class="muted">Nächste Runde klappt es! 💪</p>'}<p class="muted">Warte auf die nächste Runde …</p></div>`;
+  $('stuSheet').innerHTML = '';
+  if (!sRenderEnd.k || sRenderEnd.k !== m.dur){ sRenderEnd.k = m.dur; win ? sWin() : sPing(); }
+}
+
+/* =====================================================================
+   Start
+   ===================================================================== */
+function init(){
+  hBind();
+  $('btnHost').onclick = () => { ac(); hOpen(false); };
+  $('btnOffline').onclick = () => { ac(); hOpen(true); };
+  $('btnJoin').onclick = () => { show('home', false); show('join'); };
+  $('jBack').onclick = () => { show('join', false); show('home'); };
+  $('jGo').onclick = sJoin;
+  $('jName').onkeydown = $('jCode').onkeydown = e => { if (e.key === 'Enter') sJoin(); };
+  try { $('jName').value = localStorage.getItem('code-name') || ''; } catch(e){}
+  const jc = (Q.get('join') || '').toUpperCase().slice(0, 4);
+  if (jc){ $('jCode').value = jc; show('home', false); show('join'); }
+  setInterval(() => { if (H.phase === 'play') $('hTimer').textContent = fmtT((Date.now() - H.t0) / 1000); }, 500);
+  if (Q.get('test') === '1') hOpen(true);
+  window.__code = {H, S, hStart, hAddBots, hAddMe, hShowStudent};   // für Tests
+}
+init();
+})();
+</script>
+</body>
+</html>
