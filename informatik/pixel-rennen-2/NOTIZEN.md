@@ -13,3 +13,6 @@ Nach dem Sieg baut sich das Haus des Siegerteams Zeile für Zeile auf (ca. 1 s p
 ## Beamer ohne Scrollen
 `fitBeamer()` skaliert die beiden Häuser so, dass der Splitscreen (Spiel und Ergebnis) genau ins Fenster passt (Haus bleibt ca. quadratisch; Schilder und Dächer skalieren mit). Läuft nach jedem Rendern und beim Ändern der Fenstergröße. Unter 800 px Breite (Handy als Beamer) stehen die Häuser untereinander und es wird gescrollt.
 Knopf „📲 Beitreten (QR)“ im Spiel und im Ergebnis zeigt Code, Link, Kopier-Knopf und QR in groß. Test: „⚔️ 1 gegen 1 sofort“ (du gegen einen Bot).
+
+## Free-Modus (🤝)
+Lobby → Spielmodus „Free-Modus“: Alle Spieler bauen zusammen EIN Haus (Team „Alle zusammen“, kein Gegner, ab 1 Spieler). Wort: 🧑‍🏫 Lehrkraft gibt es vor (Feld in der Lobby oder oben im Spiel), ✍️ alle geben es gemeinsam oben ein (Eingabefeld auf jedem Gerät) oder 🎲 Zufallswort. Erlaubt sind alle druckbaren ASCII-Zeichen (32–126, auch Kleinbuchstaben, Ziffern, Leerzeichen), 1–8 Zeichen; nicht genutzte Zeilen bleiben dunkel. Das Wort kann jederzeit geändert werden, Zeilen, die schon passen, rasten sofort ein. Sind alle Zeilen richtig, wird die Zeit gestoppt (Auflösung wie im Duell). Tabelle = komplette ASCII-Tabelle mit Zahl und 8 Bits. Intern: unbenutzte Zeilen = Zeichen `\0` im Wort und gesperrt.

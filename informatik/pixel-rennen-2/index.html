@@ -363,6 +363,16 @@ body{background:linear-gradient(#050818 0%,#0b1038 50%,#241f5c 85%,#47306e 100%)
 #night svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:36%;opacity:.9}
 #night .lw1{animation:flk 7s infinite}#night .lw2{animation:flk 11s -3s infinite}#night .lw3{animation:flk 9s -6s infinite}
 @keyframes flk{0%,86%,100%{opacity:1}90%{opacity:.15}}
+/* Free-Modus */
+.pxL.ok{animation:none}
+.pxSplit.one{grid-template-columns:minmax(0,820px);justify-content:center}
+.freeBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;margin:4px 0;border-radius:12px}
+.freeBar input{width:auto;flex:1;min-width:160px;max-width:340px;padding:6px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em}
+.freeIn{display:flex;gap:6px;margin:0 0 8px}.freeIn input{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+.pxWord.empty{text-align:center;color:var(--mut);font-weight:800;padding:14px;display:block}
+.pxRow.unused .pxc.void{opacity:.18;box-shadow:none;background:#0a0d33}
+.pxRow.unused .pxL.void{border-color:transparent;background:transparent;box-shadow:none}
+.tblGrid.asc{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.tblGrid.asc div{gap:8px;align-items:baseline}.tblGrid.asc small{color:var(--mut);font-size:.75rem}
 /* Auflösung */
 @keyframes winOn{0%{opacity:0;transform:scale(.4);filter:brightness(2.5)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:none;filter:none}}
 .pxRow.rev .pxc.on{animation:winOn .45s calc(var(--i)*70ms) both}
@@ -457,6 +467,13 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
           <h2>Einstellungen</h2>
           <label class="lbl">Wörter (immer 8 Buchstaben)</label>
           <div class="row" id="setTheme"></div>
+          <label class="lbl">Spielmodus</label>
+          <div class="row" id="setMode"></div>
+          <div id="freeBox" class="hidden">
+            <label class="lbl">Free-Modus: alle bauen zusammen EIN Haus (alle ASCII-Zeichen, bis 8 Stück)</label>
+            <div class="row" id="setSrc"></div>
+            <input id="freeWord" maxlength="8" autocomplete="off" placeholder="Wort vorgeben (max. 8 Zeichen) – oder später oben eingeben" style="margin-top:6px">
+          </div>
         </div>
         <div class="card" style="margin-top:12px">
           <h2>Spieler <span class="muted" id="hCount"></span></h2>
@@ -492,6 +509,7 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
 
   <div id="hPlay" class="hidden">
     <div class="bigTimer mono" style="text-align:center" id="hTimer">0:00</div>
+    <div class="card freeBar hidden" id="hFreeBar"><b>🤝 Free-Modus</b> <input id="hfWord" maxlength="8" autocomplete="off" placeholder="Wort eingeben (max. 8 Zeichen)"><button class="go small" id="hfSet" type="button">Wort setzen</button><span class="muted" id="hfInfo"></span></div>
     <div class="pxSplit" id="hSplit"></div>
     <div class="startRow" style="justify-content:center">
       <button class="small" id="hJoinBtn">📲 Beitreten (QR)</button>
@@ -548,6 +566,9 @@ const PREFIX = 'hvh-pixelrennen2-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const EMOJIS = ['😀','😎','🤓','🥳','🤩','😜','🤠','🥸','😇','🤖','👻','👽','🐱','🐶','🦊','🐼','🐸','🦁','🐯','🐵','🐙','🦄','🐝','🐢','🦖','🐧','🦉','🐬','🦈','🍕','🍩','🍉','⚽','🏀','🎮','🎸','🚀','🌈','🔥','⭐','💎','👑','🌵'];
 
+const disp = ch => ch === ' ' ? '␣' : ch;
+const cleanW = w => String(w || '').replace(/[^\x20-\x7e]/g, '').slice(0, 8);
+const rowsOf = v => [...v.word].filter(c => c !== '\0').length;
 const TEAM = {A: {name: 'Team Blau', sym: '◆'}, B: {name: 'Team Rot', sym: '▲'}};
 const MAXP = 16, MINP = 2, ROWS = 8;
 const WEIGHTS = [128, 64, 32, 16, 8, 4, 2, 1];
@@ -595,25 +616,33 @@ function keepRegistered(getPeer, lampId){
 /* ---------- Raster-Darstellung (Beamer, Schüler, Gegner-Mini) ---------- */
 let TAP = {t: '', r: -1, tm: 0};
 function wordBanner(v, big){
-  return `<div class="pxWord ${big ? 'big' : ''}">${[...v.word].map((ch, r) => `<span class="${v.lock[r] ? 'ok' : ''}">${esc(ch)}</span>`).join('')}</div>`;
+  const chars = [...v.word].map((ch, r) => ({ch, r})).filter(x => x.ch !== '\0');
+  if (!chars.length) return `<div class="pxWord ${big ? 'big' : ''} empty">✍️ Das Wort fehlt noch …</div>`;
+  return `<div class="pxWord ${big ? 'big' : ''}">${chars.map(({ch, r}) => `<span class="${v.lock[r] ? 'ok' : ''}">${esc(disp(ch))}</span>`).join('')}</div>`;
 }
 function pxBoard(v, t, o){
   o = o || {};
   const head = `<div class="pxRow pxHead"><span></span>${WEIGHTS.map(n => `<b>${n}</b>`).join('')}${o.sums ? '<span></span>' : ''}</div>`;
   const rows = v.rows.map((bits, r) => {
+    if (v.word[r] === '\0') return `<div class="pxRow unused" data-row="${r}"><span class="pxL void"></span>${bits.split('').map((_, c) => `<i class="pxc void" style="--i:${c}"></i>`).join('')}${o.sums ? '<span class="pxSum"></span>' : ''}</div>`;
     const lock = !!v.lock[r], ch = (o.letters === 'all' || lock) ? v.word[r] : '?';
     const cells = [...bits].map((b, c) => (o.mine && !lock)
       ? `<button type="button" class="pxc ${b === '1' ? 'on' : ''}" style="--i:${c}" data-r="${r}" data-c="${c}" aria-label="Fenster ${r + 1}/${c + 1}"></button>`
       : `<i class="pxc ${b === '1' ? 'on' : ''}" style="--i:${c}"></i>`).join('');
     const tapped = TAP.t === t && TAP.r === r && o.letters === 'all';
-    const letter = o.letters === 'all' ? `<button type="button" class="pxL ${lock ? 'ok' : ''} ${tapped ? 'tapped' : ''}" data-l="${r}" data-t="${t}">${tapped ? `<small class="pxNum">${L.code(v.word[r])}</small>` : esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
+    const letter = o.letters === 'all' ? `<button type="button" class="pxL ${lock ? 'ok' : ''} ${tapped ? 'tapped' : ''}" data-l="${r}" data-t="${t}">${tapped ? `<small class="pxNum">${L.code(v.word[r])}</small>` : esc(disp(ch))}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(disp(ch))}</span>`;
     const sum = o.sums ? `<span class="pxSum">${lock ? '✓' : parseInt(bits, 2)}</span>` : '';
     return `<div class="pxRow ${lock ? 'lock' : ''} ${o.sug === r && !lock ? 'sug' : ''} ${o.rev === r ? 'rev' : ''}" data-row="${r}">${letter}${cells}${sum}</div>`;
   }).join('');
   return `<div class="pxBoard ${t} ${o.sums ? 'sums' : ''}">${head}${rows}<div class="gnd"></div></div>`;
 }
-const lockCount = v => v.lock.filter(Boolean).length;
+const lockCount = v => v.lock.filter((x, r) => x && v.word[r] !== '\0').length;
 function tableHtml(){
+  if (H.mode === 'free' || S.free){
+    let g = '<div class="tblGrid asc">';
+    for (let i = 32; i <= 126; i++) g += `<div><span>${esc(disp(String.fromCharCode(i)))}</span><b>${i}</b><small class="mono">${i.toString(2).padStart(8, '0')}</small></div>`;
+    return g + '</div><p class="muted" style="font-size:.9rem">Alle druckbaren ASCII-Zeichen (32–126): Zeichen → Zahl → 8 Bits. ␣ ist das Leerzeichen. Die Zahlen 0–31 sind Steuerzeichen und kommen in Wörtern nicht vor.</p>';
+  }
   let h = '<div class="tblGrid">';
   for (let i = 0; i < 26; i++) h += `<div><span>${String.fromCharCode(65 + i)}</span><b>${65 + i}</b></div>`;
   return h + '</div><p class="muted" style="font-size:.9rem">Buchstabe → Zahl. Die Zahl setzt du aus den Werten 128, 64, 32 … 1 zusammen.</p>';
@@ -631,6 +660,7 @@ function helpHtml(){
       <li>Stimmt die Zeile, <b>rastet sie ein</b> (✓), der Buchstabe wird grün und die Zeile ist gesperrt.</li>
       <li>Ihr dürft <b>alle Fenster eures Teams</b> bedienen. Der gestrichelte Rahmen ist nur ein <b>Vorschlag</b>, womit du anfangen kannst.</li>
       <li>Das Team, dessen 8 Zeilen zuerst stimmen, gewinnt!</li>
+      <li><b>Free-Modus:</b> Alle bauen gemeinsam <b>ein</b> Haus. Das Wort steht oben auf dem Schild und darf jedes ASCII-Zeichen enthalten (Kleinbuchstaben, Ziffern, Zeichen). Sind alle Zeilen richtig, stoppt die Zeit.</li>
     </ul>
     <div style="max-width:420px;margin:10px auto">${pxBoard(demo, 'A', {letters: 'all', sums: true})}</div>
   </div>`;
@@ -641,7 +671,7 @@ function overlay(html){ const el = $('overlay'); el.innerHTML = html; show('over
    HOST (Lehrkraft / Beamer): hier läuft die Spiellogik
    ===================================================================== */
 const H = {
-  code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [], cfg: {theme: 'mix', wait: false}, tempo: 'normal', botErr: true, forceMe: '',
+  code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [], cfg: {theme: 'mix', wait: false}, mode: 'duel', free: {src: 'teacher', word: ''}, n: 8, tempo: 'normal', botErr: true, forceMe: '',
   round: 0, used: new Set(), words: {A: '', B: ''}, grid: {A: [], B: []}, lock: {A: [], B: []}, t0: 0, tEnd: 0, winner: null, me: null, botTimers: new Set(), lobbySig: '', detailsOpen: false
 };
 function hSend(p, msg){
@@ -708,7 +738,22 @@ function hNewPlayer(pid, name, avatar){
   const p = {pid, name, avatar, online: true, bot: false, local: false, speed: null, team: H.order.length % 2 ? 'B' : 'A', inRound: false, rows: 0, good: 0, bad: 0, lastAct: 0, hist: []};
   H.players.set(pid, p); H.order.push(pid); return p;
 }
-function hFromPlayer(p, m){ if (m.t === 'cell') hCell(p, m); }
+function hFromPlayer(p, m){
+  if (m.t === 'cell') hCell(p, m);
+  else if (m.t === 'word' && H.mode === 'free' && H.free.src === 'shared' && H.phase === 'play') hSetWord(m.w);
+}
+function hSetWord(w){
+  w = cleanW(w); if (!w.trim() || H.phase !== 'play') return false;
+  const n = w.length, first = !H.n; H.n = n; H.free.word = w; H.words.A = w + '\0'.repeat(8 - n);
+  for (let r = 0; r < ROWS; r++){
+    if (r >= n){ H.grid.A[r] = '00000000'; H.lock.A[r] = true; }
+    else H.lock.A[r] = H.grid.A[r] === L.bits8(w[r]);
+  }
+  if (first) H.t0 = Date.now();
+  hPx(); hRender();
+  if (H.lock.A.every(Boolean)) hWin('A');
+  return true;
+}
 function hLobbyMsg(){ return {t: 'lobby', players: hOrdered().filter(p => p.online).map(p => ({a: p.avatar, n: p.name}))}; }
 function hBroadcastLobby(){
   if (H.phase === 'play') return;
@@ -730,28 +775,39 @@ function hBalance(list){
   while (big.length - small.length > 1){ const mv = big.pop(); mv.team = bt === 'A' ? 'B' : 'A'; small.push(mv); }
 }
 function hStart(keep){
+  const free = H.mode === 'free', minp = free ? 1 : MINP;
   const list = hOrdered().filter(p => p.online);
-  if (list.length < MINP){ toast(`Mindestens ${MINP} Spieler nötig (Bots nutzen!)`); return; }
+  if (list.length < minp){ toast(`Mindestens ${minp} Spieler nötig (Bots nutzen!)`); return; }
   if (list.length > MAXP){ toast(`Höchstens ${MAXP} Spieler`); return; }
   H.round++;
   const known = list.filter(p => p.speed != null).map(p => p.speed), med = known.length ? L.median(known) : 1;
   const speedOf = pid => { const p = H.players.get(pid); return p.speed == null ? med : p.speed; };
-  if (keep && H.round > 1){
+  if (free) list.forEach(p => { p.team = 'A'; });
+  else if (keep && H.round > 1){
     if (list.some(p => !p.hadTeam)) { list.forEach(p => { if (!p.hadTeam) p.team = list.filter(x => x.team === 'A').length > list.filter(x => x.team === 'B').length ? 'B' : 'A'; }); }
     hBalance(list);
   } else if (H.round === 1 || !known.length){
     if (H.round > 1){ const t = L.snakeTeams(list.map(p => p.pid), speedOf, H.round); list.forEach(p => p.team = t.A.includes(p.pid) ? 'A' : 'B'); }
     else hBalance(list);
   } else { const t = L.snakeTeams(list.map(p => p.pid), speedOf, H.round); list.forEach(p => p.team = t.A.includes(p.pid) ? 'A' : 'B'); }
-  if (H.forceMe && H.me && H.me.online && list.includes(H.me) && H.me.team !== H.forceMe){
+  if (!free && H.forceMe && H.me && H.me.online && list.includes(H.me) && H.me.team !== H.forceMe){
     const other = list.find(x => x !== H.me && x.team === H.forceMe), old = H.me.team; H.me.team = H.forceMe; if (other) other.team = old;
   }
   H.players.forEach(p => { p.inRound = false; });
   list.forEach(p => { p.inRound = true; p.hadTeam = true; p.rows = 0; p.good = 0; p.bad = 0; p.lastAct = Date.now(); });
-  if (!hTeamMembers('A').length || !hTeamMembers('B').length){ H.round--; H.players.forEach(p => { p.inRound = false; }); toast('Beide Teams brauchen mindestens 1 Spieler.'); return; }
+  if (!hTeamMembers('A').length || (!free && !hTeamMembers('B').length)){ H.round--; H.players.forEach(p => { p.inRound = false; }); toast('Beide Teams brauchen mindestens 1 Spieler.'); return; }
+  if (free){
+    H.words = {A: '\0'.repeat(8), B: '\0'.repeat(8)}; H.n = 0;
+    ['A', 'B'].forEach(t => { H.grid[t] = Array(ROWS).fill('00000000'); H.lock[t] = Array(ROWS).fill(true); });
+    let w0 = ''; if (H.free.src === 'random'){ w0 = L.pickWords(8, 8, H.cfg.theme, H.used).a; H.used.add(w0); } else if (keep === undefined) w0 = cleanW($('freeWord').value);
+    H.free.word = ''; H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play';
+    if (w0.trim()) hSetWord(w0);
+  } else {
+  H.n = ROWS;
   const w = L.pickWords(8, 8, H.cfg.theme, H.used); H.words = {A: w.a, B: w.b}; H.used.add(w.a); H.used.add(w.b);
   ['A', 'B'].forEach(t => { H.grid[t] = Array(ROWS).fill('00000000'); H.lock[t] = Array(ROWS).fill(false); });
   H.t0 = Date.now(); H.tEnd = 0; H.winner = null; H.phase = 'play';
+  }
   H.players.forEach(p => { if (p.inRound) hSend(p, hTaskMsg(p)); else hSend(p, {t: 'wait', text: 'Eine Runde läuft gerade. Du bist in der nächsten dabei!'}); });
   hStartBots(); hRender();
 }
@@ -761,14 +817,14 @@ function hSugRow(p){
   const open = [...Array(ROWS).keys()].filter(r => !H.lock[t][r]); if (!open.length) return -1;
   const mine = open.filter(r => r % n === i); return mine.length ? mine[0] : open[i % open.length];
 }
-function hPxMsg(p){ const o = p.team === 'A' ? 'B' : 'A'; return {own: hView(p.team), opp: hView(o), sug: hSugRow(p), rows: p.rows || 0, wait: hBlocked(p)}; }
+function hPxMsg(p){ const o = p.team === 'A' ? 'B' : 'A', free = H.mode === 'free'; return {own: hView(p.team), opp: free ? null : hView(o), sug: hSugRow(p), rows: p.rows || 0, wait: hBlocked(p), free, src: H.free.src, n: H.n}; }
 function hTaskMsg(p){ return Object.assign({t: 'task', round: H.round, team: p.team}, hPxMsg(p)); }
 function hPx(){ H.players.forEach(p => { if (p.inRound) hSend(p, Object.assign({t: 'px'}, hPxMsg(p))); }); }
 
 /* ---- Felder schalten & prüfen ---- */
 /* Warten-Regel: Wer schon mehr Zeilen geschafft hat als ein aktiver Mitspieler, wartet. */
 function hBlocked(p){
-  if (!H.cfg.wait || H.phase !== 'play' || !p.inRound) return false;
+  if (H.mode === 'free' || !H.cfg.wait || H.phase !== 'play' || !p.inRound) return false;
   const now = Date.now(), t = p.team;
   if (H.lock[t].every(Boolean)) return false;
   const others = hTeamMembers(t).filter(x => x !== p && x.online && (now - x.lastAct < 30000 || x.rows === 0 && now - H.t0 < 30000 || x.bot));
@@ -808,13 +864,13 @@ function hReveal(){
   H.revT = setInterval(() => {
     if (H.phase !== 'result' || H.winner !== win){ clearInterval(H.revT); return; }
     H.step++;
-    if (H.step <= ROWS){ beep(330 + H.step * 70, .16, 'triangle', .07); beep(660 + H.step * 140, .08, 'square', .03, .05); }
+    if (H.step <= (H.n || ROWS)){ beep(330 + H.step * 70, .16, 'triangle', .07); beep(660 + H.step * 140, .08, 'square', .03, .05); }
     else { clearInterval(H.revT); [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .08, i * .12)); }
     hRenderResult();
   }, 1100);
   H.step = 0;
 }
-function hEndMsg(p){ return {t: 'end', win: H.winner, mine: p.team, words: H.words, dur: (H.tEnd - H.t0) / 1000, prog: {A: H.lock.A.filter(Boolean).length, B: H.lock.B.filter(Boolean).length}, rows: p.rows || 0}; }
+function hEndMsg(p){ return {t: 'end', win: H.winner, mine: p.team, words: H.words, dur: (H.tEnd - H.t0) / 1000, prog: {A: H.lock.A.filter(Boolean).length, B: H.lock.B.filter(Boolean).length}, rows: p.rows || 0, free: H.mode === 'free', word: H.free.word}; }
 
 /* ---- Bots ---- */
 const BOT_NAMES = ['Ada','Linus','Grace','Alan','Tim','Mia','Noah','Lena','Finn','Emma','Ben','Zoe','Leo','Ida','Max','Eva','Kai','Lou','Jan','Amy'];
@@ -833,7 +889,7 @@ function hBotRun(p){
   const base = {fast: 450, normal: 1200, slow: 3000}[H.tempo] || 1200, mult = H.tempo === 'mixed' ? p.factor : 1;
   const tm = setTimeout(() => {
     H.botTimers.delete(tm); if (H.phase !== 'play') return;
-    const t = p.team, r = hSugRow(p); if (r < 0) return;
+    const t = p.team, r = hSugRow(p); if (r < 0){ if (H.mode === 'free') hBotRun(p); return; }
     const target = L.bits8(H.words[t][r]), cur = H.grid[t][r], diff = [...target].map((b, c) => b !== cur[c] ? c : -1).filter(c => c >= 0);
     let c = diff[rnd(diff.length)]; if (H.botErr && Math.random() < 0.12) c = rnd(8);
     if (c === undefined) c = rnd(8);
@@ -847,6 +903,10 @@ function renderSettings(){
   const mk = (id, items, cur, on) => { const el = $(id); el.innerHTML = items.map(([v, t]) => `<button class="chip ${String(cur) === String(v) ? 'on' : ''}" data-v="${v}">${t}</button>`).join('');
     el.querySelectorAll('button').forEach(b => b.onclick = () => { on(b.dataset.v); renderSettings(); }); };
   mk('setTheme', Object.entries(L.THEME_NAMES), H.cfg.theme, v => H.cfg.theme = v);
+  mk('setMode', [['duel', '⚔️ Duell (2 Teams)'], ['free', '🤝 Free-Modus (alle zusammen)']], H.mode, v => H.mode = v);
+  mk('setSrc', [['teacher', '🧑‍🏫 Lehrkraft gibt Wort vor'], ['shared', '✍️ Alle geben es gemeinsam ein'], ['random', '🎲 Zufallswort']], H.free.src, v => H.free.src = v);
+  show('freeBox', H.mode === 'free'); show('freeWord', H.mode === 'free' && H.free.src === 'teacher');
+  document.querySelectorAll('.waitOpt').forEach(c => c.parentElement.classList.toggle('hidden', H.mode === 'free'));
   mk('setTempo', [['mixed', '🎲 gemischt'], ['fast', '⚡ schnell'], ['normal', '🙂 normal'], ['slow', '🐢 langsam']], H.tempo, v => H.tempo = v);
   mk('setMeTeam', [['', '🎲 zufällig'], ['A', '◆ Blau'], ['B', '▲ Rot']], H.forceMe, v => H.forceMe = v);
 }
@@ -862,20 +922,22 @@ function hRenderLobby(){
   $('hCount').textContent = `(${hActive().length} online)`;
   $('hPlist').innerHTML = list.map(p => `<span class="pchip ${p.team} ${p.online ? '' : 'off'}" data-pid="${esc(p.pid)}" title="Antippen = Team tauschen"><span class="sym t${p.team}">${TEAM[p.team].sym}</span>${esc(p.avatar)} ${esc(p.name)}${p.bot ? ' <small class="muted">Bot</small>' : ''}${p.online ? '' : ' <small>(weg)</small>'}</span>`).join('') || '<span class="muted">Noch niemand da …</span>';
   $('hPlist').querySelectorAll('.pchip').forEach(el => el.onclick = () => { const p = H.players.get(el.dataset.pid); if (p){ p.team = p.team === 'A' ? 'B' : 'A'; hRender(); } });
-  const n = hActive().length; $('hStart').disabled = n < MINP;
-  $('hStartInfo').textContent = n < MINP ? `Mindestens ${MINP} Spieler – oder Bots dazuholen.` : `${n} Spieler, beide Teams bekommen ein Wort mit 8 Buchstaben.`;
+  const n = hActive().length, minp = H.mode === 'free' ? 1 : MINP; $('hStart').disabled = n < minp;
+  $('hStartInfo').textContent = H.mode === 'free' ? `Free-Modus: ${n} Spieler bauen gemeinsam EIN Haus.` : n < MINP ? `Mindestens ${MINP} Spieler – oder Bots dazuholen.` : `${n} Spieler, beide Teams bekommen ein Wort mit 8 Buchstaben.`;
   $('btnMe').textContent = H.me ? '👤 Selbst mitspielen: ansehen' : '👤 Selbst mitspielen (Test)';
 }
 function hPanel(t, o){
   o = o || {};
-  const mem = hTeamMembers(t); let v = hView(t), bo = {letters: 'all'}, cls = '';
+  const free = H.mode === 'free', mem = hTeamMembers(t); let v = hView(t), bo = {letters: 'all'}, cls = '';
+  const N = rowsOf(v) || 1;
   if (o.step != null){   // Auflösung: Zeile für Zeile aufdecken
     const st = o.step; cls = ' win';
-    v = {rows: v.rows.map((b, r) => r < st ? b : '00000000'), lock: v.lock.map((x, r) => r < st ? 1 : 0), word: [...v.word].map((c, r) => r < st ? c : '·').join('')};
+    v = {rows: v.rows.map((b, r) => r < st ? b : '00000000'), lock: v.lock.map((x, r) => (r < st || v.word[r] === '\0') ? 1 : 0), word: [...v.word].map((c, r) => c === '\0' ? c : (r < st ? c : '·')).join('')};
     bo = {letters: 'locked', rev: o.done ? -1 : st - 1};
   }
-  return `<div class="pxPanel ${t}${cls}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${o.step != null ? Math.min(o.step, ROWS) + '/' + ROWS : lockCount(v) + '/' + ROWS}</span></h2>
-    <div class="bar" style="color:${t === 'A' ? '#4db3ff' : '#ff5c5c'};margin-bottom:8px"><i style="width:${(o.step != null ? Math.min(o.step, ROWS) : lockCount(v)) / ROWS * 100}%"></i></div>
+  const cnt = o.step != null ? Math.min(o.step, N) : lockCount(v), title = free ? '🤝 Alle zusammen' : `${TEAM[t].sym} ${TEAM[t].name}`;
+  return `<div class="pxPanel ${t}${cls}"><h2 class="t${t}"><span>${title}</span><span class="mono">${cnt}/${rowsOf(v)}</span></h2>
+    <div class="bar" style="color:${t === 'A' ? '#4db3ff' : '#ff5c5c'};margin-bottom:8px"><i style="width:${cnt / N * 100}%"></i></div>
     ${wordBanner(v, true)}${pxBoard(v, t, bo)}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
 }
 function fitBeamer(){
@@ -905,13 +967,20 @@ function hJoinOverlay(){
     <button class="small" id="ovCopy" type="button">📋 Link kopieren</button></div>`);
   const b = $('ovCopy'); if (b) b.onclick = () => hCopyLink(b);
 }
-function hRenderPlay(){ $('hSplit').innerHTML = hPanel('A') + hPanel('B'); fitBeamer(); }
+function hRenderPlay(){
+  const free = H.mode === 'free'; $('hSplit').classList.toggle('one', free); show('hFreeBar', free);
+  if (free) $('hfInfo').textContent = H.free.src === 'shared' ? 'Alle dürfen auf ihrem Gerät oben ein Wort eingeben.' : (H.free.src === 'teacher' ? 'Nur du gibst das Wort vor.' : 'Zufallswort – du kannst es hier überschreiben.');
+  $('hSplit').innerHTML = hPanel('A') + (free ? '' : hPanel('B')); fitBeamer();
+}
 function hRenderResult(){
   const t = H.winner, o = t === 'A' ? 'B' : 'A', dur = (H.tEnd - H.t0) / 1000;
-  $('hWin').innerHTML = `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} hat gewonnen!</div>
+  const free = H.mode === 'free'; $('hSplit2').classList.toggle('one', free);
+  $('hNextSame').classList.toggle('hidden', free); $('hNextMix').textContent = free ? '▶ Nächstes Wort' : '▶ Weiter: Teams neu mischen';
+  document.querySelectorAll('.waitOpt').forEach(c => c.parentElement.classList.toggle('hidden', free));
+  $('hWin').innerHTML = free ? `<div class="winTitle t${t}">🎉 Geschafft!</div><div class="muted">Wort „${esc(H.free.word)}“ · Zeit: ${fmtT(dur)} (gestoppt)</div>` : `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} hat gewonnen!</div>
     <div class="muted">Zeit: ${fmtT(dur)} · ${TEAM[o].name}: ${lockCount(hView(o))}/${ROWS} Zeilen</div>`;
-  const rv = {step: Math.min(H.step || 0, ROWS), done: (H.step || 0) > ROWS};
-  $('hSplit2').innerHTML = hPanel('A', t === 'A' ? rv : null) + hPanel('B', t === 'B' ? rv : null);
+  const N = H.n || ROWS, rv = {step: Math.min(H.step || 0, N), done: (H.step || 0) > N};
+  $('hSplit2').innerHTML = hPanel('A', t === 'A' ? rv : null) + (free ? '' : hPanel('B', t === 'B' ? rv : null));
   setTimeout(fitBeamer, 0);
   const rank = hOrdered().filter(p => p.inRound).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.rows || 0) - (a.rows || 0));
   $('hRank').innerHTML = `<h3 style="margin:0 0 6px">🏅 Wer war am schnellsten? <small class="muted">(richtige − falsche Eingaben)</small></h3>
@@ -919,11 +988,15 @@ function hRenderResult(){
     <p class="muted" style="margin:6px 0 0;font-size:.85rem">Beim Mischen werden die Schnellsten gleichmäßig auf beide Teams verteilt (Mittel der letzten 3 Runden).</p>`;
 }
 function hRenderDetails(){
-  const html = ['A', 'B'].map(t => `<h3 class="t${t}">${TEAM[t].sym} ${TEAM[t].name}: <span class="mono">${H.words[t] || ''}</span></h3>
+  const html = (H.mode === 'free' ? ['A'] : ['A', 'B']).map(t => `<h3 class="t${t}">${H.mode === 'free' ? '🤝 Alle zusammen' : TEAM[t].sym + ' ' + TEAM[t].name}: <span class="mono">${(H.words[t] || '').replace(/\0/g, '')}</span></h3>
     <table><tr><th>Spieler</th><th>Zeilen eingerastet</th></tr>${hTeamMembers(t).map(p => `<tr><td>${esc(p.avatar)} ${esc(p.name)}${p.online ? '' : ' (weg)'}</td><td>${p.rows || 0}</td></tr>`).join('')}</table>`).join('');
   ['hDetails', 'hDetails2'].forEach(id => { const el = $(id); if (!el.classList.contains('hidden')) el.innerHTML = html; });
 }
 function hBind(){
+  const setW = () => { if (hSetWord($('hfWord').value)) $('hfWord').value = ''; else toast('Bitte ein Wort mit 1–8 Zeichen eingeben.'); };
+  $('hfSet').onclick = setW; $('hfWord').onkeydown = e => { if (e.key === 'Enter') setW(); };
+  $('hfWord').oninput = e => { const v = cleanW(e.target.value); if (v !== e.target.value) e.target.value = v; };
+  $('freeWord').oninput = e => { const v = cleanW(e.target.value); if (v !== e.target.value) e.target.value = v; };
   $('hCopy').onclick = e => hCopyLink(e.currentTarget);
   document.querySelectorAll('.waitOpt').forEach(cb => cb.onchange = () => { H.cfg.wait = cb.checked; document.querySelectorAll('.waitOpt').forEach(x => x.checked = cb.checked); if (H.phase === 'play') hPx(); });
   $('hStart').onclick = () => { ac(); hStart(); };
@@ -944,7 +1017,7 @@ function hBind(){
   $('btnMe').onclick = () => { ac(); if (!H.me) hAddMe(); hShowStudent(true); };
   $('hPlayerView').onclick = () => { if (!H.me) hAddMe(); hShowStudent(true); };
   $('hSound').onclick = () => { SND.on = !SND.on; $('hSound').textContent = SND.on ? '🔊' : '🔇'; };
-  $('hTbl').onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><h1>📋 Buchstaben-Tabelle</h1>${tableHtml()}</div>`);
+  $('hTbl').onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><h1>📋 ${H.mode === 'free' ? 'ASCII-Tabelle' : 'Buchstaben-Tabelle'}</h1>${tableHtml()}</div>`);
   $('hHelp').onclick = () => overlay(helpHtml());
   $('hJoinBtn').onclick = hJoinOverlay; $('hJoinBtn2').onclick = hJoinOverlay;
   $('hRankBtn').onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><div class="details">${$('hRank').innerHTML}</div></div>`);
@@ -1000,8 +1073,8 @@ function sOnMsg(m){
   if (!m || typeof m !== 'object') return;
   if (m.t === 'full') netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).');
   else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
-  else if (m.t === 'task'){ Object.assign(S, {phase: 'play', team: m.team, own: m.own, opp: m.opp, sug: m.sug, rows: m.rows, round: m.round, lobby: null, end: null, info: '', wait: !!m.wait}); show('overlay', false); sRender(); }
-  else if (m.t === 'px'){ S.own = m.own; S.opp = m.opp; S.sug = m.sug; S.rows = m.rows; S.wait = !!m.wait; if (S.phase === 'play') sBoards(); }
+  else if (m.t === 'task'){ Object.assign(S, {phase: 'play', team: m.team, own: m.own, opp: m.opp, sug: m.sug, rows: m.rows, round: m.round, lobby: null, end: null, info: '', wait: !!m.wait, free: !!m.free, src: m.src, n: m.n}); show('overlay', false); sRender(); }
+  else if (m.t === 'px'){ S.own = m.own; S.opp = m.opp; S.sug = m.sug; S.rows = m.rows; S.wait = !!m.wait; S.free = !!m.free; S.n = m.n; if (S.phase === 'play') sBoards(); }
   else if (m.t === 'lock'){ sOk(); const rows = document.querySelectorAll('#stuBoard .pxRow[data-row="' + m.r + '"]'); setTimeout(() => { document.querySelectorAll('#stuBoard .pxRow[data-row="' + m.r + '"]').forEach(e => e.classList.add('flash')); }, 30); toast(m.mine ? '✅ Zeile eingerastet – super!' : `✅ ${m.by} hat eine Zeile geschafft`); }
   else if (m.t === 'lobby'){ S.lobby = m; updLobby(); }
   else if (m.t === 'end'){ S.phase = 'end'; S.end = m; sRender(); }
@@ -1013,7 +1086,7 @@ function updLobby(){
 }
 function sTop(){
   const T = S.team;
-  return `<div class="stuTop"><span class="badge ${T === 'B' ? 'B' : ''}">${TEAM[T].sym} ${TEAM[T].name}</span><span class="muted">Runde ${S.round}</span>
+  return `<div class="stuTop"><span class="badge ${T === 'B' ? 'B' : ''}">${S.free ? '🤝 Alle zusammen' : TEAM[T].sym + ' ' + TEAM[T].name}</span><span class="muted">Runde ${S.round}</span>
     <span><button class="small ghost" data-tbl>📋 Tabelle</button> <button class="small ghost" data-help>📖</button> <button class="small ghost" data-snd>${SND.on ? '🔊' : '🔇'}</button></span></div>`;
 }
 function sRender(){
@@ -1026,6 +1099,12 @@ function sRender(){
   }
   if (S.phase === 'end'){
     const m = S.end, won = m.win === m.mine;
+    if (m.free){
+      el.innerHTML = `<div class="stuTop"><span class="badge">🤝 Alle zusammen</span></div><div class="card winBox"><div class="winTitle tA" style="font-size:2rem">🎉 Geschafft!</div>
+        <div class="muted" style="font-size:1.1rem">Wort „${esc(m.word || '')}“ · Zeit gestoppt: ${fmtT(m.dur)}</div><div class="muted">Du hast ${m.rows} Zeile${m.rows === 1 ? '' : 'n'} eingerastet.</div>
+        <p class="muted">Gleich geht's weiter – die Lehrkraft startet das nächste Wort.</p></div>`;
+      sWin(); sBind(el); return;
+    }
     el.innerHTML = `<div class="stuTop"><span class="badge ${m.mine === 'B' ? 'B' : ''}">${TEAM[m.mine].sym} ${TEAM[m.mine].name}</span></div>
       <div class="card winBox"><div class="winTitle t${m.win}" style="font-size:2rem">${won ? '🏆 Ihr habt gewonnen!' : TEAM[m.win].name + ' war schneller'}</div>
       <div class="wordRow">${[...m.words[m.win]].map(c => `<div class="wl" style="animation:none;width:34px;height:44px;font-size:1.4rem">${c}</div>`).join('')}</div>
@@ -1033,15 +1112,23 @@ function sRender(){
       <p class="muted">Gleich geht's weiter – die Lehrkraft startet die nächste Runde.</p></div>`;
     if (won) sWin(); sBind(el); return;
   }
-  el.innerHTML = sTop() + `<div id="stuWord"></div><div class="sugLine" id="sugLine"></div><div id="stuBoard"></div><div class="pxInfo" id="pxInfo"></div><div class="pxMini" id="stuOpp"></div>`;
+  const fr = S.free && S.src === 'shared' ? `<div class="freeIn"><input id="fWord" maxlength="8" autocomplete="off" placeholder="Wort eingeben (max. 8 Zeichen)"><button class="go small" id="fSet" type="button">Setzen</button></div>` : '';
+  el.innerHTML = sTop() + fr + `<div id="stuWord"></div><div class="sugLine" id="sugLine"></div><div id="stuBoard"></div><div class="pxInfo" id="pxInfo"></div><div class="pxMini" id="stuOpp"></div>`;
   sBoards(); sBind(el);
+  if ($('fSet')){
+    const send = () => { const w = cleanW($('fWord').value); if (!w.trim()) return; if (S.send) S.send({t: 'word', w}); $('fWord').value = ''; };
+    $('fSet').onclick = send; $('fWord').onkeydown = e => { if (e.key === 'Enter') send(); };
+    $('fWord').oninput = e => { const v = cleanW(e.target.value); if (v !== e.target.value) e.target.value = v; };
+  }
 }
 function sBoards(){
   if (!S.own || !$('stuBoard')) return;
   $('stuWord').innerHTML = wordBanner(S.own, false);
   $('stuBoard').innerHTML = pxBoard(S.own, S.team, {mine: true, sums: true, letters: 'all', sug: S.sug});
   const o = S.team === 'A' ? 'B' : 'A';
-  $('stuOpp').innerHTML = `<div class="hd"><span class="t${o}">${TEAM[o].sym} ${TEAM[o].name}</span><span class="mono">${lockCount(S.opp)}/${ROWS}</span></div>` + pxBoard(S.opp, o, {letters: 'locked'});
+  $('stuOpp').classList.toggle('hidden', !S.opp);
+  if (S.opp) $('stuOpp').innerHTML = `<div class="hd"><span class="t${o}">${TEAM[o].sym} ${TEAM[o].name}</span><span class="mono">${lockCount(S.opp)}/${rowsOf(S.opp)}</span></div>` + pxBoard(S.opp, o, {letters: 'locked'});
+  if (!rowsOf(S.own)){ $('sugLine').textContent = S.src === 'shared' ? '✍️ Gebt oben ein Wort ein – dann baut ihr es nach!' : '⏳ Die Lehrkraft gibt gleich ein Wort vor …'; $('pxInfo').textContent = ''; return; }
   const open = S.own.lock.filter(x => !x).length;
   $('stuBoard').style.opacity = S.wait ? '.45' : '';
   if (S.wait){ $('sugLine').textContent = '⏳ Warte auf Mitspieler – sie sind mit ihrer ersten Zeile dran!'; $('pxInfo').textContent = 'Du darfst gleich weiter. Hilf mit Tipps im Team!'; return; }
