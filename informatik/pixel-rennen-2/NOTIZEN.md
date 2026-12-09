@@ -6,3 +6,6 @@ Gleiche Regeln und Technik wie `../pixel-rennen/` (Kopie, eigener PeerJS-Präfix
 - Das Passwort steht groß auf einem Leuchtschild über dem Dach (Beamer und Handy); eingerastete Buchstaben leuchten grün.
 - Buchstabenschilder links neben den Zeilen (Antippen zeigt die Zahl), Stellenwerte über den Fenstern.
 Änderungen an der Spiellogik bitte in beiden Spielen nachziehen.
+
+## Auflösung am Beamer
+Nach dem Sieg baut sich das Haus des Siegerteams Zeile für Zeile auf (ca. 1 s pro Zeile): Fenster gehen nacheinander an, Buchstabe erscheint auf dem Schild und im Wort, Ton steigt an (wenn Ton an), am Ende Fanfare. „🔁 Auflösung nochmal“ spielt es erneut ab.

@@ -330,8 +330,8 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
 body.tmB #bgCircuit .tr,body.tmB #bgCircuit .ic,body.tmB #bgCircuit .pins,body.tmB #bgCircuit .nd,body.tmB #bgCircuit .pulse{stroke:#ff5c5c}
 body.tmB #bgCircuit .ic{fill:rgba(255,92,92,.04)}
 #stu .tA{color:#4db3ff}#stu .tB{color:#ff5c5c}
-#hResult .pxPanel .pxBoard{width:min(100%,42vh)}
-#hResult .winBox{padding:10px}
+#hResult .pxPanel .pxBoard{width:min(100%,max(280px,calc(100dvh - 470px)))}
+#hResult .winBox{padding:6px 10px}#hResult .winTitle{font-size:clamp(1.4rem,3.4vw,2.6rem)}
 .bigTimer{font-size:2.2rem}
 
 /* ===== Version 2: Nachtstadt ===== */
@@ -346,6 +346,10 @@ body{background:linear-gradient(#050818 0%,#0b1038 50%,#241f5c 85%,#47306e 100%)
 #night svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:36%;opacity:.9}
 #night .lw1{animation:flk 7s infinite}#night .lw2{animation:flk 11s -3s infinite}#night .lw3{animation:flk 9s -6s infinite}
 @keyframes flk{0%,86%,100%{opacity:1}90%{opacity:.15}}
+/* Auflösung */
+@keyframes winOn{0%{opacity:0;transform:scale(.4);filter:brightness(2.5)}60%{opacity:1;transform:scale(1.18)}100%{opacity:1;transform:none;filter:none}}
+.pxRow.rev .pxc.on{animation:winOn .45s calc(var(--i)*70ms) both}
+.pxRow.rev .pxL{animation:pop .5s ease both}
 /* Haus */
 .pxBoard{--rh:30px;--wall:#1a2563;--roof:#2b6fe0;--roof2:#1b4bb0;position:relative;isolation:isolate;margin-top:calc(var(--rh) + 16px);padding:10px 12px 0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 2px,transparent 2px 20px),var(--wall);border:3px solid #070a22;border-bottom:0;border-radius:3px 3px 0 0}
 .pxBoard.B{--wall:#4a1a36;--roof:#d83c3c;--roof2:#9d2424}
@@ -487,6 +491,7 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
       <button class="go" id="hNextMix">▶ Weiter: Teams neu mischen</button>
       <button class="go" id="hNextSame" style="background:#ffd24a;border-color:#ffd24a">▶ Weiter: gleiche Teams</button>
       <button class="ghost" id="hToLobby">Zur Lobby</button>
+      <button class="small" id="hReplay">🔁 Auflösung nochmal</button>
       <button class="small ghost" id="hDetailsBtn2">👁 Details (nur Lehrkraft)</button>
     </div>
     <div class="card details hidden" id="hDetails2"></div>
@@ -577,12 +582,12 @@ function pxBoard(v, t, o){
   const rows = v.rows.map((bits, r) => {
     const lock = !!v.lock[r], ch = (o.letters === 'all' || lock) ? v.word[r] : '?';
     const cells = [...bits].map((b, c) => (o.mine && !lock)
-      ? `<button type="button" class="pxc ${b === '1' ? 'on' : ''}" data-r="${r}" data-c="${c}" aria-label="Fenster ${r + 1}/${c + 1}"></button>`
-      : `<i class="pxc ${b === '1' ? 'on' : ''}"></i>`).join('');
+      ? `<button type="button" class="pxc ${b === '1' ? 'on' : ''}" style="--i:${c}" data-r="${r}" data-c="${c}" aria-label="Fenster ${r + 1}/${c + 1}"></button>`
+      : `<i class="pxc ${b === '1' ? 'on' : ''}" style="--i:${c}"></i>`).join('');
     const tapped = TAP.t === t && TAP.r === r && o.letters === 'all';
     const letter = o.letters === 'all' ? `<button type="button" class="pxL ${lock ? 'ok' : ''} ${tapped ? 'tapped' : ''}" data-l="${r}" data-t="${t}">${tapped ? `<small class="pxNum">${L.code(v.word[r])}</small>` : esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
     const sum = o.sums ? `<span class="pxSum">${lock ? '✓' : parseInt(bits, 2)}</span>` : '';
-    return `<div class="pxRow ${lock ? 'lock' : ''} ${o.sug === r && !lock ? 'sug' : ''}" data-row="${r}">${letter}${cells}${sum}</div>`;
+    return `<div class="pxRow ${lock ? 'lock' : ''} ${o.sug === r && !lock ? 'sug' : ''} ${o.rev === r ? 'rev' : ''}" data-row="${r}">${letter}${cells}${sum}</div>`;
   }).join('');
   return `<div class="pxBoard ${t} ${o.sums ? 'sums' : ''}">${head}${rows}<div class="gnd"></div></div>`;
 }
@@ -772,7 +777,21 @@ function hWin(t){
     const last = p.hist.slice(-3), avg = last.reduce((a, b) => a + b, 0) / last.length; p.speed = 1 / (1 + avg);
   });
   H.players.forEach(p => { if (p.inRound) hSend(p, hEndMsg(p)); });
+  hReveal();
   hRender();
+}
+/* Auflösung: Zeile für Zeile, Buchstabe für Buchstabe */
+function hReveal(){
+  clearInterval(H.revT); H.step = 0;
+  const win = H.winner;
+  H.revT = setInterval(() => {
+    if (H.phase !== 'result' || H.winner !== win){ clearInterval(H.revT); return; }
+    H.step++;
+    if (H.step <= ROWS){ beep(330 + H.step * 70, .16, 'triangle', .07); beep(660 + H.step * 140, .08, 'square', .03, .05); }
+    else { clearInterval(H.revT); [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .08, i * .12)); }
+    hRenderResult();
+  }, 1100);
+  H.step = 0;
 }
 function hEndMsg(p){ return {t: 'end', win: H.winner, mine: p.team, words: H.words, dur: (H.tEnd - H.t0) / 1000, prog: {A: H.lock.A.filter(Boolean).length, B: H.lock.B.filter(Boolean).length}, rows: p.rows || 0}; }
 
@@ -827,18 +846,24 @@ function hRenderLobby(){
   $('btnMe').textContent = H.me ? '👤 Selbst mitspielen: ansehen' : '👤 Selbst mitspielen (Test)';
 }
 function hPanel(t, o){
-  const mem = hTeamMembers(t), v = hView(t);
-  return `<div class="pxPanel ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${lockCount(v)}/${ROWS}</span></h2>
-    <div class="bar" style="color:${t === 'A' ? '#4db3ff' : '#ff5c5c'};margin-bottom:8px"><i style="width:${lockCount(v) / ROWS * 100}%"></i></div>
-    ${wordBanner(v, true)}${pxBoard(v, t, {letters: 'all'})}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
+  o = o || {};
+  const mem = hTeamMembers(t); let v = hView(t), bo = {letters: 'all'}, cls = '';
+  if (o.step != null){   // Auflösung: Zeile für Zeile aufdecken
+    const st = o.step; cls = ' win';
+    v = {rows: v.rows.map((b, r) => r < st ? b : '00000000'), lock: v.lock.map((x, r) => r < st ? 1 : 0), word: [...v.word].map((c, r) => r < st ? c : '·').join('')};
+    bo = {letters: 'locked', rev: o.done ? -1 : st - 1};
+  }
+  return `<div class="pxPanel ${t}${cls}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${o.step != null ? Math.min(o.step, ROWS) + '/' + ROWS : lockCount(v) + '/' + ROWS}</span></h2>
+    <div class="bar" style="color:${t === 'A' ? '#4db3ff' : '#ff5c5c'};margin-bottom:8px"><i style="width:${(o.step != null ? Math.min(o.step, ROWS) : lockCount(v)) / ROWS * 100}%"></i></div>
+    ${wordBanner(v, true)}${pxBoard(v, t, bo)}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
 }
 function hRenderPlay(){ $('hSplit').innerHTML = hPanel('A') + hPanel('B'); }
 function hRenderResult(){
   const t = H.winner, o = t === 'A' ? 'B' : 'A', dur = (H.tEnd - H.t0) / 1000;
   $('hWin').innerHTML = `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} hat gewonnen!</div>
-    <div class="wordRow">${[...H.words[t]].map(c => `<div class="wl" style="animation:none">${c}</div>`).join('')}</div>
     <div class="muted">Zeit: ${fmtT(dur)} · ${TEAM[o].name}: ${lockCount(hView(o))}/${ROWS} Zeilen</div>`;
-  $('hSplit2').innerHTML = hPanel('A') + hPanel('B');
+  const rv = {step: Math.min(H.step || 0, ROWS), done: (H.step || 0) > ROWS};
+  $('hSplit2').innerHTML = hPanel('A', t === 'A' ? rv : null) + hPanel('B', t === 'B' ? rv : null);
   const rank = hOrdered().filter(p => p.inRound).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.rows || 0) - (a.rows || 0));
   $('hRank').innerHTML = `<h3 style="margin:0 0 6px">🏅 Wer war am schnellsten? <small class="muted">(richtige − falsche Eingaben)</small></h3>
     <table style="width:100%"><tr><th align="left">#</th><th align="left">Spieler</th><th>✔ richtig</th><th>✖ falsch</th><th>Punkte</th><th>Zeilen</th></tr>${rank.map((p, i) => `<tr><td>${i + 1}</td><td><span class="t${p.team}">${TEAM[p.team].sym}</span> ${esc(p.avatar)} ${esc(p.name)}</td><td align="center">${p.good || 0}</td><td align="center">${p.bad || 0}</td><td align="center"><b>${p.score || 0}</b></td><td align="center">${p.rows || 0}</td></tr>`).join('')}</table>
@@ -854,6 +879,7 @@ function hBind(){
   document.querySelectorAll('.waitOpt').forEach(cb => cb.onchange = () => { H.cfg.wait = cb.checked; document.querySelectorAll('.waitOpt').forEach(x => x.checked = cb.checked); if (H.phase === 'play') hPx(); });
   $('hStart').onclick = () => { ac(); hStart(); };
   $('hNextMix').onclick = () => { ac(); hStart(false); };
+  $('hReplay').onclick = () => { ac(); hReveal(); hRenderResult(); };
   $('hNextSame').onclick = () => { ac(); hStart(true); };
   const toLobby = txt => { H.phase = 'lobby'; H.players.forEach(p => { p.inRound = false; hSend(p, {t: 'wait', text: txt || 'Gleich geht\'s los …'}); }); H.lobbySig = ''; hRender(); };
   $('hToLobby').onclick = () => toLobby();
