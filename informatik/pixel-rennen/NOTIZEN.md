@@ -10,3 +10,8 @@ Zweites Spiel neben dem Code-Rennen, gleicher Aufbau (PeerJS, Lehrkraft-Beamer i
 - Nach der Runde: „Weiter: Teams neu mischen“ (Schnelle und Langsame nach Anzahl der eingerasteten Zeilen) oder „Weiter: gleiche Teams“.
 - Testmodus: Bots (Tempo, Fehler), „Selbst mitspielen“ (in Blau oder Rot wählbar), Offline-Test über `?test=1`.
 - Ton: bei Kindern standardmäßig aus.
+
+## Messung & Warte-Option
+- Pro Spieler: ✔ richtig = Feld auf den richtigen Wert geschaltet, ✖ falsch = Feld auf falschen Wert. Punkte = richtig − falsch (min. 0), pro Minute umgerechnet; Tempo = Mittel der letzten 3 Runden.
+- „Teams neu mischen" verteilt die Schnellsten per Snake-Draft gleichmäßig auf beide Teams. Ergebnis-Rangliste am Beamer.
+- Option „Schnelle warten auf Mitspieler": Wer mehr Zeilen eingerastet hat als ein aktiver Mitspieler, sieht „Warte auf Mitspieler" (Felder gesperrt). Inaktive (30 s) und Offline-Spieler blockieren nicht.

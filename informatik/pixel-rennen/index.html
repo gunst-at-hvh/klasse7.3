@@ -293,8 +293,6 @@ button.pxc:hover:not(:disabled){background:#0d2247}
 .pxBoard button.pxc:disabled{opacity:1;cursor:default}
 .pxL{aspect-ratio:1/1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-weight:900;font-size:1.15rem;background:#06122a;color:var(--ink);position:relative;padding:0}
 button.pxL{cursor:pointer}
-.pxL.tapped{background:var(--gold);color:#1a1200;border-color:var(--gold)}
-.pxNum{font-size:.8em;font-weight:900}
 .pxL.ok{background:var(--ok);border-color:var(--ok);color:#00170a;animation:pop .4s ease both}
 .pxSum{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:.9rem;text-align:center;color:var(--mut)}
 .pxRow.lock .pxc{opacity:.55;filter:saturate(.8)}
@@ -303,7 +301,7 @@ button.pxL{cursor:pointer}
 .pxRow.flash .pxc{animation:pop .4s ease both}
 .pxInfo{min-height:2em;text-align:center;font-weight:800;color:var(--gold);margin:6px 0;font-size:1.05rem}
 .pxSplit{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,28px);align-items:start}
-@media(max-width:800px){.pxPanel{padding:6px 6px;border-width:2px;border-radius:12px}.pxPanel h2{font-size:1rem;flex-wrap:wrap}.pxPanel .pxBoard{width:100%;--lw:clamp(20px,6vw,34px);--gp:2px}.pxPanel .pxL{font-size:.8rem;border-width:1px;border-radius:5px}.pxPanel .pxc{border-width:1px;border-radius:3px}.pxPanel .pl{font-size:.7rem;gap:3px}}
+@media(max-width:800px){.pxSplit{grid-template-columns:1fr}}
 .pxPanel{border:3px solid var(--line);border-radius:18px;padding:12px 14px;background:rgba(10,23,48,.85)}
 .pxPanel.A{border-color:var(--A);box-shadow:0 0 28px rgba(39,224,255,.18)}
 .pxPanel.B{border-color:var(--B);box-shadow:0 0 28px rgba(255,64,64,.18)}
@@ -433,6 +431,7 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
               <span id="setTempo" class="row" style="margin:0"></span>
               <label class="muted" style="font-size:.9rem"><input type="checkbox" id="botErr" checked style="width:auto"> Bots machen Fehler</label>
             </div>
+            <div class="row"><label style="font-size:.95rem"><input type="checkbox" class="waitOpt" style="width:auto"> ⏳ Schnelle warten auf Mitspieler (jeder muss erst eine Zeile schaffen)</label></div>
             <div class="row"><button class="small" id="btnMe">👤 Selbst mitspielen (Test)</button>
               <span class="muted" style="font-size:.85rem">in:</span><span class="row" id="setMeTeam" style="display:inline-flex;margin:0"></span></div>
           </div>
@@ -458,6 +457,8 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
   <div id="hResult" class="hidden">
     <div class="card winBox" id="hWin"></div>
     <div class="pxSplit" id="hSplit2" style="margin-top:12px"></div>
+    <div class="card details" id="hRank" style="margin-top:12px"></div>
+    <div class="startRow" style="justify-content:center"><label style="font-size:.95rem"><input type="checkbox" class="waitOpt" style="width:auto"> ⏳ Schnelle warten auf Mitspieler</label></div>
     <div class="startRow" style="justify-content:center">
       <button class="go" id="hNextMix">▶ Weiter: Teams neu mischen</button>
       <button class="go" id="hNextSame" style="background:#ffd24a;border-color:#ffd24a">▶ Weiter: gleiche Teams</button>
@@ -550,7 +551,7 @@ function pxBoard(v, t, o){
     const cells = [...bits].map((b, c) => (o.mine && !lock)
       ? `<button type="button" class="pxc ${b === '1' ? 'on' : ''}" data-r="${r}" data-c="${c}" aria-label="Feld ${r + 1}/${c + 1}"></button>`
       : `<i class="pxc ${b === '1' ? 'on' : ''}"></i>`).join('');
-    const letter = o.mine ? `<button type="button" class="pxL ${lock ? 'ok' : ''} ${o.tap === r ? 'tapped' : ''}" data-l="${r}">${o.tap === r ? `<small class="pxNum">${L.code(v.word[r])}</small>` : esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
+    const letter = o.mine ? `<button type="button" class="pxL ${lock ? 'ok' : ''}" data-l="${r}">${esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
     const sum = o.sums ? `<span class="pxSum">${lock ? '✓' : parseInt(bits, 2)}</span>` : '';
     return `<div class="pxRow ${lock ? 'lock' : ''} ${o.sug === r && !lock ? 'sug' : ''}" data-row="${r}">${letter}${cells}${sum}</div>`;
   }).join('');
@@ -585,7 +586,7 @@ function overlay(html){ const el = $('overlay'); el.innerHTML = html; show('over
    HOST (Lehrkraft / Beamer): hier läuft die Spiellogik
    ===================================================================== */
 const H = {
-  code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [], cfg: {theme: 'mix'}, tempo: 'normal', botErr: true, forceMe: '',
+  code: '', peer: null, offline: false, phase: 'lobby', players: new Map(), order: [], cfg: {theme: 'mix', wait: false}, tempo: 'normal', botErr: true, forceMe: '',
   round: 0, used: new Set(), words: {A: '', B: ''}, grid: {A: [], B: []}, lock: {A: [], B: []}, t0: 0, tEnd: 0, winner: null, me: null, botTimers: new Set(), lobbySig: '', detailsOpen: false
 };
 function hSend(p, msg){
@@ -643,7 +644,7 @@ function hOnMsg(conn, m){
   } else { const p = hFrom(conn); if (p) hFromPlayer(p, m); }
 }
 function hNewPlayer(pid, name, avatar){
-  const p = {pid, name, avatar, online: true, bot: false, local: false, speed: null, team: H.order.length % 2 ? 'B' : 'A', inRound: false, rows: 0, hist: []};
+  const p = {pid, name, avatar, online: true, bot: false, local: false, speed: null, team: H.order.length % 2 ? 'B' : 'A', inRound: false, rows: 0, good: 0, bad: 0, lastAct: 0, hist: []};
   H.players.set(pid, p); H.order.push(pid); return p;
 }
 function hFromPlayer(p, m){ if (m.t === 'cell') hCell(p, m); }
@@ -685,7 +686,7 @@ function hStart(keep){
     const other = list.find(x => x !== H.me && x.team === H.forceMe), old = H.me.team; H.me.team = H.forceMe; if (other) other.team = old;
   }
   H.players.forEach(p => { p.inRound = false; });
-  list.forEach(p => { p.inRound = true; p.hadTeam = true; p.rows = 0; });
+  list.forEach(p => { p.inRound = true; p.hadTeam = true; p.rows = 0; p.good = 0; p.bad = 0; p.lastAct = Date.now(); });
   if (!hTeamMembers('A').length || !hTeamMembers('B').length){ H.round--; H.players.forEach(p => { p.inRound = false; }); toast('Beide Teams brauchen mindestens 1 Spieler.'); return; }
   const w = L.pickWords(8, 8, H.cfg.theme, H.used); H.words = {A: w.a, B: w.b}; H.used.add(w.a); H.used.add(w.b);
   ['A', 'B'].forEach(t => { H.grid[t] = Array(ROWS).fill('00000000'); H.lock[t] = Array(ROWS).fill(false); });
@@ -699,15 +700,27 @@ function hSugRow(p){
   const open = [...Array(ROWS).keys()].filter(r => !H.lock[t][r]); if (!open.length) return -1;
   const mine = open.filter(r => r % n === i); return mine.length ? mine[0] : open[i % open.length];
 }
-function hPxMsg(p){ const o = p.team === 'A' ? 'B' : 'A'; return {own: hView(p.team), opp: hView(o), sug: hSugRow(p), rows: p.rows || 0}; }
+function hPxMsg(p){ const o = p.team === 'A' ? 'B' : 'A'; return {own: hView(p.team), opp: hView(o), sug: hSugRow(p), rows: p.rows || 0, wait: hBlocked(p)}; }
 function hTaskMsg(p){ return Object.assign({t: 'task', round: H.round, team: p.team}, hPxMsg(p)); }
 function hPx(){ H.players.forEach(p => { if (p.inRound) hSend(p, Object.assign({t: 'px'}, hPxMsg(p))); }); }
 
 /* ---- Felder schalten & prüfen ---- */
+/* Warten-Regel: Wer schon mehr Zeilen geschafft hat als ein aktiver Mitspieler, wartet. */
+function hBlocked(p){
+  if (!H.cfg.wait || H.phase !== 'play' || !p.inRound) return false;
+  const now = Date.now(), t = p.team;
+  if (H.lock[t].every(Boolean)) return false;
+  const others = hTeamMembers(t).filter(x => x !== p && x.online && (now - x.lastAct < 30000 || x.rows === 0 && now - H.t0 < 30000 || x.bot));
+  if (!others.length) return false;
+  return (p.rows || 0) > Math.min(...others.map(x => x.rows || 0));
+}
 function hCell(p, m){
   if (H.phase !== 'play' || !p.inRound) return;
   const r = m.r | 0, c = m.c | 0, t = p.team; if (r < 0 || r >= ROWS || c < 0 || c > 7 || H.lock[t][r]) return;
-  const row = H.grid[t][r].split(''); row[c] = m.v ? '1' : '0'; H.grid[t][r] = row.join('');
+  if (hBlocked(p)){ hSend(p, {t: 'px', ...hPxMsg(p)}); return; }
+  const row = H.grid[t][r].split(''), old = row[c], nv = m.v ? '1' : '0'; row[c] = nv; H.grid[t][r] = row.join('');
+  p.lastAct = Date.now();
+  if (old !== nv){ if (nv === L.bits8(H.words[t][r])[c]) p.good++; else p.bad++; }
   if (H.grid[t][r] === L.bits8(H.words[t][r])){
     H.lock[t][r] = true; p.rows = (p.rows || 0) + 1;
     hTeamMembers(t).forEach(x => hSend(x, {t: 'lock', r, by: p.name, mine: x === p}));
@@ -718,7 +731,11 @@ function hCell(p, m){
 }
 function hWin(t){
   H.phase = 'result'; H.winner = t; H.tEnd = Date.now(); hStopBots();
-  hOrdered().filter(p => p.inRound).forEach(p => { p.hist.push(p.rows || 0); const avg = p.hist.reduce((a, b) => a + b, 0) / p.hist.length; p.speed = 1 / (1 + avg); });
+  const mins = Math.max(0.25, (H.tEnd - H.t0) / 60000);
+  hOrdered().filter(p => p.inRound).forEach(p => {
+    p.score = Math.max(0, (p.good || 0) - (p.bad || 0)); p.hist.push(p.score / mins);   // richtige minus falsche Eingaben pro Minute
+    const last = p.hist.slice(-3), avg = last.reduce((a, b) => a + b, 0) / last.length; p.speed = 1 / (1 + avg);
+  });
   H.players.forEach(p => { if (p.inRound) hSend(p, hEndMsg(p)); });
   hRender();
 }
@@ -787,6 +804,10 @@ function hRenderResult(){
     <div class="wordRow">${[...H.words[t]].map(c => `<div class="wl" style="animation:none">${c}</div>`).join('')}</div>
     <div class="muted">Zeit: ${fmtT(dur)} · ${TEAM[o].name}: ${lockCount(hView(o))}/${ROWS} Zeilen</div>`;
   $('hSplit2').innerHTML = hPanel('A') + hPanel('B');
+  const rank = hOrdered().filter(p => p.inRound).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.rows || 0) - (a.rows || 0));
+  $('hRank').innerHTML = `<h3 style="margin:0 0 6px">🏅 Wer war am schnellsten? <small class="muted">(richtige − falsche Eingaben)</small></h3>
+    <table style="width:100%"><tr><th align="left">#</th><th align="left">Spieler</th><th>✔ richtig</th><th>✖ falsch</th><th>Punkte</th><th>Zeilen</th></tr>${rank.map((p, i) => `<tr><td>${i + 1}</td><td><span class="t${p.team}">${TEAM[p.team].sym}</span> ${esc(p.avatar)} ${esc(p.name)}</td><td align="center">${p.good || 0}</td><td align="center">${p.bad || 0}</td><td align="center"><b>${p.score || 0}</b></td><td align="center">${p.rows || 0}</td></tr>`).join('')}</table>
+    <p class="muted" style="margin:6px 0 0;font-size:.85rem">Beim Mischen werden die Schnellsten gleichmäßig auf beide Teams verteilt (Mittel der letzten 3 Runden).</p>`;
 }
 function hRenderDetails(){
   const html = ['A', 'B'].map(t => `<h3 class="t${t}">${TEAM[t].sym} ${TEAM[t].name}: <span class="mono">${H.words[t] || ''}</span></h3>
@@ -794,6 +815,7 @@ function hRenderDetails(){
   ['hDetails', 'hDetails2'].forEach(id => { const el = $(id); if (!el.classList.contains('hidden')) el.innerHTML = html; });
 }
 function hBind(){
+  document.querySelectorAll('.waitOpt').forEach(cb => cb.onchange = () => { H.cfg.wait = cb.checked; document.querySelectorAll('.waitOpt').forEach(x => x.checked = cb.checked); if (H.phase === 'play') hPx(); });
   $('hStart').onclick = () => { ac(); hStart(); };
   $('hNextMix').onclick = () => { ac(); hStart(false); };
   $('hNextSame').onclick = () => { ac(); hStart(true); };
@@ -864,8 +886,8 @@ function sOnMsg(m){
   if (!m || typeof m !== 'object') return;
   if (m.t === 'full') netInfo('Der Raum ist voll (höchstens ' + MAXP + ' Spieler).');
   else if (m.t === 'wait'){ S.phase = 'wait'; S.wait = m.text || ''; S.end = null; sRender(); }
-  else if (m.t === 'task'){ Object.assign(S, {phase: 'play', team: m.team, own: m.own, opp: m.opp, sug: m.sug, rows: m.rows, round: m.round, lobby: null, end: null, info: ''}); show('overlay', false); sRender(); }
-  else if (m.t === 'px'){ S.own = m.own; S.opp = m.opp; S.sug = m.sug; S.rows = m.rows; if (S.phase === 'play') sBoards(); }
+  else if (m.t === 'task'){ Object.assign(S, {phase: 'play', team: m.team, own: m.own, opp: m.opp, sug: m.sug, rows: m.rows, round: m.round, lobby: null, end: null, info: '', wait: !!m.wait}); show('overlay', false); sRender(); }
+  else if (m.t === 'px'){ S.own = m.own; S.opp = m.opp; S.sug = m.sug; S.rows = m.rows; S.wait = !!m.wait; if (S.phase === 'play') sBoards(); }
   else if (m.t === 'lock'){ sOk(); const rows = document.querySelectorAll('#stuBoard .pxRow[data-row="' + m.r + '"]'); setTimeout(() => { document.querySelectorAll('#stuBoard .pxRow[data-row="' + m.r + '"]').forEach(e => e.classList.add('flash')); }, 30); toast(m.mine ? '✅ Zeile eingerastet – super!' : `✅ ${m.by} hat eine Zeile geschafft`); }
   else if (m.t === 'lobby'){ S.lobby = m; updLobby(); }
   else if (m.t === 'end'){ S.phase = 'end'; S.end = m; sRender(); }
@@ -902,12 +924,14 @@ function sRender(){
 }
 function sBoards(){
   if (!S.own || !$('stuBoard')) return;
-  $('stuBoard').innerHTML = pxBoard(S.own, S.team, {mine: true, sums: true, letters: 'all', sug: S.sug, tap: S.tap});
+  $('stuBoard').innerHTML = pxBoard(S.own, S.team, {mine: true, sums: true, letters: 'all', sug: S.sug});
   const o = S.team === 'A' ? 'B' : 'A';
   $('stuOpp').innerHTML = `<div class="hd"><span class="t${o}">${TEAM[o].sym} ${TEAM[o].name}</span><span class="mono">${lockCount(S.opp)}/${ROWS}</span></div>` + pxBoard(S.opp, o, {letters: 'locked'});
   const open = S.own.lock.filter(x => !x).length;
+  $('stuBoard').style.opacity = S.wait ? '.45' : '';
+  if (S.wait){ $('sugLine').textContent = '⏳ Warte auf Mitspieler – sie sind mit ihrer ersten Zeile dran!'; $('pxInfo').textContent = 'Du darfst gleich weiter. Hilf mit Tipps im Team!'; return; }
   $('sugLine').textContent = S.sug >= 0 ? `👉 Dein Vorschlag: Zeile ${S.sug + 1} · Buchstabe ${S.own.word[S.sug]}` : (open ? '' : '🎉 Alle Zeilen sitzen!');
-  $('pxInfo').textContent = S.info || 'Tippe links auf einen Buchstaben: Er zeigt dir seine Zahl.';
+  $('pxInfo').textContent = S.info || 'Tippe auf einen Buchstaben, um seine Zahl zu sehen.';
 }
 function sBind(root){
   root.querySelectorAll('[data-tbl]').forEach(b => b.onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><h1>📋 Tabelle</h1>${tableHtml()}</div>`));
@@ -916,17 +940,18 @@ function sBind(root){
 }
 document.addEventListener('pointerdown', e => {
   const cell = e.target.closest && e.target.closest('#stuBoard .pxc[data-r]');
-  if (cell && S.phase === 'play' && S.own){
+  if (cell && S.phase === 'play' && S.own){ if (S.wait){ e.preventDefault(); return; }
     e.preventDefault(); const r = +cell.dataset.r, c = +cell.dataset.c; if (S.own.lock[r]) return;
     const cur = S.own.rows[r][c] === '1' ? 0 : 1, arr = S.own.rows[r].split(''); arr[c] = String(cur); S.own.rows[r] = arr.join('');
     ac(); tick(); sBoards(); if (S.send) S.send({t: 'cell', r, c, v: cur}); return;
   }
   const let_ = e.target.closest && e.target.closest('#stuBoard [data-l]');
-  if (let_ && S.own){ const r = +let_.dataset.l, ch = S.own.word[r]; S.info = `${ch} = ${L.code(ch)}`; S.tap = r; clearTimeout(S.tapT); S.tapT = setTimeout(() => { S.tap = -1; sBoards(); }, 4000); ac(); sBoards(); }
+  if (let_ && S.own){ const r = +let_.dataset.l, ch = S.own.word[r]; S.info = `${ch} = ${L.code(ch)}`; ac(); sBoards(); }
 });
 
 function init(){
   hBind();
+  setInterval(() => { if (H.phase === 'play' && H.cfg.wait) hPx(); }, 4000);
   $('btnHost').onclick = () => { ac(); hOpen(false); };
   $('btnOffline').onclick = () => { ac(); hOpen(true); };
   try { J.avatar = localStorage.getItem('pixel-avatar') || ''; } catch(e){}
