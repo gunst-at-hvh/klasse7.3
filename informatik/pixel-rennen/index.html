@@ -402,6 +402,7 @@ body.tmB #bgCircuit .ic{fill:rgba(255,64,64,.04)}
       <div class="card joinbox">
         <div class="muted" style="font-weight:800">Beitreten auf</div>
         <div class="url" id="hUrl">…</div>
+        <button class="small" id="hCopy" type="button">📋 Link kopieren</button>
         <div class="qr" id="hQr"></div>
         <div class="muted" style="font-weight:800">Raum-Code</div>
         <div class="code mono" id="hCode">----</div>
@@ -602,6 +603,12 @@ function joinUrl(code){
   keep.set('join', code);
   return u.origin + u.pathname + '?' + keep.toString();
 }
+function hCopyLink(btn){ btn = (btn && btn.tagName) ? btn : $('hCopy');
+  const url = H.url || ''; if (!url){ toast('Noch kein Link da – kurz warten.'); return; }
+  const ok = () => { const b = btn, old = b.textContent; b.textContent = '✅ Kopiert!'; setTimeout(() => { b.textContent = old; }, 2000); };
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch(e){ prompt('Link kopieren:', url); } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, fb); else fb();
+}
 function hOpen(offline){
   H.offline = !!offline; show('home', false); show('join', false); show('host'); renderSettings();
   if (offline){ H.code = 'TEST'; $('hCode').textContent = 'TEST'; $('hCodeSmall').textContent = 'TEST'; $('hUrl').textContent = '(Offline-Test, kein Beitritt von außen)'; $('hNet').textContent = '🧪 Offline-Test: nur Bots und Selbst-Mitspielen'; hRender(); return; }
@@ -613,7 +620,7 @@ function hOpenPeer(){
   const peer = new Peer(PREFIX + H.code, PEER_OPTS); H.peer = peer;
   peer.on('open', () => {
     $('hCode').textContent = H.code; $('hCodeSmall').textContent = H.code;
-    const url = joinUrl(H.code); $('hUrl').textContent = url.replace(/^https?:\/\//, '');
+    const url = joinUrl(H.code); $('hUrl').textContent = url.replace(/^https?:\/\//, ''); H.url = url;
     try { const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); $('hQr').innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch(e){}
     $('hNet').textContent = '✅ Bereit – Spieler können beitreten.'; netInfo('');
   });
@@ -815,6 +822,7 @@ function hRenderDetails(){
   ['hDetails', 'hDetails2'].forEach(id => { const el = $(id); if (!el.classList.contains('hidden')) el.innerHTML = html; });
 }
 function hBind(){
+  $('hCopy').onclick = e => hCopyLink(e.currentTarget);
   document.querySelectorAll('.waitOpt').forEach(cb => cb.onchange = () => { H.cfg.wait = cb.checked; document.querySelectorAll('.waitOpt').forEach(x => x.checked = cb.checked); if (H.phase === 'play') hPx(); });
   $('hStart').onclick = () => { ac(); hStart(); };
   $('hNextMix').onclick = () => { ac(); hStart(false); };
