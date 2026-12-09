@@ -9,3 +9,7 @@ Gleiche Regeln und Technik wie `../pixel-rennen/` (Kopie, eigener PeerJS-Präfix
 
 ## Auflösung am Beamer
 Nach dem Sieg baut sich das Haus des Siegerteams Zeile für Zeile auf (ca. 1 s pro Zeile): Fenster gehen nacheinander an, Buchstabe erscheint auf dem Schild und im Wort, Ton steigt an (wenn Ton an), am Ende Fanfare. „🔁 Auflösung nochmal“ spielt es erneut ab.
+
+## Beamer ohne Scrollen
+`fitBeamer()` skaliert die beiden Häuser so, dass der Splitscreen (Spiel und Ergebnis) genau ins Fenster passt (Haus bleibt ca. quadratisch; Schilder und Dächer skalieren mit). Läuft nach jedem Rendern und beim Ändern der Fenstergröße. Unter 800 px Breite (Handy als Beamer) stehen die Häuser untereinander und es wird gescrollt.
+Knopf „📲 Beitreten (QR)“ im Spiel und im Ergebnis zeigt Code, Link, Kopier-Knopf und QR in groß. Test: „⚔️ 1 gegen 1 sofort“ (du gegen einen Bot).

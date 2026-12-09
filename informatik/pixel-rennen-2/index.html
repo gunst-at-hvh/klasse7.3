@@ -54,7 +54,7 @@ h1,h2,h3{margin:.2em 0}
 label.lbl{display:block;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;margin:12px 0 4px;text-align:left}
 
 /* Host */
-#host{min-height:100dvh;padding:12px 16px 90px}
+#host{min-height:100dvh;padding:10px 16px 14px}
 .hbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .hbar h1{margin:0;font-size:1.3rem;flex:1;min-width:150px}
 .codeSmall{font-weight:900;letter-spacing:.14em;background:#06122a;border:2px solid var(--A);border-radius:10px;padding:5px 12px;color:var(--A)}
@@ -330,7 +330,24 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
 body.tmB #bgCircuit .tr,body.tmB #bgCircuit .ic,body.tmB #bgCircuit .pins,body.tmB #bgCircuit .nd,body.tmB #bgCircuit .pulse{stroke:#ff5c5c}
 body.tmB #bgCircuit .ic{fill:rgba(255,92,92,.04)}
 #stu .tA{color:#4db3ff}#stu .tB{color:#ff5c5c}
-#hResult .pxPanel .pxBoard{width:min(100%,max(280px,calc(100dvh - 470px)))}
+#hResult .rbar{gap:6px;margin:6px 0 0}#hResult .rbar button{padding:6px 10px;font-size:.9rem}
+.pxPanel .pxBoard{width:var(--bwpx,min(100%,68vh))}
+#hSplit .pxBoard,#hSplit2 .pxBoard{--lw:calc((var(--bwpx,560px) - 36px) / 9.5)}
+#hSplit .pxBoard,#hSplit2 .pxBoard{--rh:calc(var(--bwpx,560px) * .085);margin-top:calc(var(--rh) + 10px)}
+#hSplit .pxPanel,#hSplit2 .pxPanel{padding:6px 10px;border-width:2px}
+#hSplit .pxPanel h2,#hSplit2 .pxPanel h2{font-size:1.1rem;margin:0 0 3px}
+#hSplit .bar,#hSplit2 .bar{height:7px;margin-bottom:2px!important}
+#hSplit .pxWord,#hSplit2 .pxWord{padding:5px 7px;margin:5px auto 0}
+#hSplit .pxWord span,#hSplit2 .pxWord span{border-width:2px}
+#hSplit .pxPanel .pl,#hSplit2 .pxPanel .pl{margin-top:2px;gap:4px}
+#hSplit .pill,#hSplit2 .pill{font-size:.75rem;padding:2px 8px}
+#hPlay .bigTimer{margin:0}.hbar{margin-bottom:4px}
+#hResult .winBox{display:flex;gap:14px;align-items:baseline;justify-content:center;flex-wrap:wrap}#hResult .winTitle{font-size:1.5rem}
+#hSplit .pxL,#hSplit2 .pxL{font-size:calc(var(--lw) * .58);min-height:0;min-width:0}
+#hSplit .pxHead b,#hSplit2 .pxHead b{font-size:calc(var(--lw) * .3)}
+.pxPanel .pxWord{width:var(--bwpx,100%);max-width:100%;margin-inline:auto}
+#hPlay .bigTimer{font-size:1.7rem;line-height:1.1}
+#hPlay .startRow{margin:6px 0 0}
 #hResult .winBox{padding:6px 10px}#hResult .winTitle{font-size:clamp(1.4rem,3.4vw,2.6rem)}
 .bigTimer{font-size:2.2rem}
 
@@ -448,6 +465,7 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
           <div class="testbox">
             <b>🤖 Testmodus</b> <span class="muted" style="font-size:.85rem">(Bots spielen auf diesem Gerät mit)</span>
             <div class="row">
+              <button class="small go" id="btnVs">⚔️ 1 gegen 1 sofort (ich vs. Bot)</button>
               <button class="small" data-bot="1">+1 Bot</button>
               <button class="small" data-bot="4">+4 Bots</button>
               <button class="small" data-bot="fill8">auf 8 füllen</button>
@@ -476,6 +494,7 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
     <div class="bigTimer mono" style="text-align:center" id="hTimer">0:00</div>
     <div class="pxSplit" id="hSplit"></div>
     <div class="startRow" style="justify-content:center">
+      <button class="small" id="hJoinBtn">📲 Beitreten (QR)</button>
       <button class="small ghost" id="hDetailsBtn">👁 Details (nur Lehrkraft)</button>
       <button class="small warn" id="hAbort">✖ Runde abbrechen</button>
     </div>
@@ -484,16 +503,18 @@ button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);
 
   <div id="hResult" class="hidden">
     <div class="card winBox" id="hWin"></div>
-    <div class="pxSplit" id="hSplit2" style="margin-top:12px"></div>
-    <div class="card details" id="hRank" style="margin-top:12px"></div>
-    <div class="startRow" style="justify-content:center"><label style="font-size:.95rem"><input type="checkbox" class="waitOpt" style="width:auto"> ⏳ Schnelle warten auf Mitspieler</label></div>
-    <div class="startRow" style="justify-content:center">
+    <div class="startRow rbar" style="justify-content:center">
       <button class="go" id="hNextMix">▶ Weiter: Teams neu mischen</button>
       <button class="go" id="hNextSame" style="background:#ffd24a;border-color:#ffd24a">▶ Weiter: gleiche Teams</button>
       <button class="ghost" id="hToLobby">Zur Lobby</button>
-      <button class="small" id="hReplay">🔁 Auflösung nochmal</button>
-      <button class="small ghost" id="hDetailsBtn2">👁 Details (nur Lehrkraft)</button>
+      <label style="font-size:.9rem"><input type="checkbox" class="waitOpt" style="width:auto"> ⏳ Schnelle warten</label>
+      <button class="small" id="hReplay">🔁 Auflösung</button>
+      <button class="small" id="hRankBtn">🏅 Rangliste</button>
+      <button class="small" id="hJoinBtn2">📲 Beitreten (QR)</button>
+      <button class="small ghost" id="hDetailsBtn2">👁 Details</button>
     </div>
+    <div class="pxSplit" id="hSplit2" style="margin-top:8px"></div>
+    <div class="card details hidden" id="hRank"></div>
     <div class="card details hidden" id="hDetails2"></div>
   </div>
 </section>
@@ -857,13 +878,41 @@ function hPanel(t, o){
     <div class="bar" style="color:${t === 'A' ? '#4db3ff' : '#ff5c5c'};margin-bottom:8px"><i style="width:${(o.step != null ? Math.min(o.step, ROWS) : lockCount(v)) / ROWS * 100}%"></i></div>
     ${wordBanner(v, true)}${pxBoard(v, t, bo)}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
 }
-function hRenderPlay(){ $('hSplit').innerHTML = hPanel('A') + hPanel('B'); }
+function fitBeamer(){
+  const sp = H.phase === 'play' ? $('hSplit') : H.phase === 'result' ? $('hSplit2') : null; if (!sp || !sp.children.length) return;
+  if (window.innerWidth <= 800){ sp.style.removeProperty('--bwpx'); return; }
+  const panels = [...sp.children], inner = Math.min(...panels.map(x => x.clientWidth - 30));
+  let foot = 0; for (let e = sp.nextElementSibling; e; e = e.nextElementSibling) if (e.offsetParent) foot += e.offsetHeight + 8;
+  const top = sp.getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - top - foot - 10;
+  let bw = Math.max(120, Math.min(inner, avail * .8));
+  for (let i = 0; i < 7; i++){
+    sp.style.setProperty('--bwpx', bw + 'px');
+    const T = Math.max(...panels.map(x => x.getBoundingClientRect().height)), d = T - avail;
+    if (Math.abs(d) < 3) break;
+    bw = Math.max(120, Math.min(inner, bw - d / 1.1));
+  }
+  for (let i = 0; i < 5; i++){   // Rest-Scrollen (Abstände) wegrechnen
+    const ex = document.documentElement.scrollHeight - window.innerHeight; if (ex <= 1) break;
+    bw = Math.max(120, bw - ex / 1.1); sp.style.setProperty('--bwpx', bw + 'px');
+  }
+}
+window.addEventListener('resize', () => fitBeamer());
+function hJoinOverlay(){
+  overlay(`<div class="introBox" style="text-align:center"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><h1>📲 Beitreten</h1>
+    <div class="code mono" style="font-size:3.4rem;font-weight:900;letter-spacing:.14em;color:var(--A)">${esc(H.code)}</div>
+    <div style="word-break:break-all;font-weight:700">${esc($('hUrl').textContent)}</div>
+    <div class="joinbox"><div class="qr" style="width:min(300px,60vh);margin:12px auto;background:#fff;border-radius:12px;padding:8px">${$('hQr').innerHTML}</div></div>
+    <button class="small" id="ovCopy" type="button">📋 Link kopieren</button></div>`);
+  const b = $('ovCopy'); if (b) b.onclick = () => hCopyLink(b);
+}
+function hRenderPlay(){ $('hSplit').innerHTML = hPanel('A') + hPanel('B'); fitBeamer(); }
 function hRenderResult(){
   const t = H.winner, o = t === 'A' ? 'B' : 'A', dur = (H.tEnd - H.t0) / 1000;
   $('hWin').innerHTML = `<div class="winTitle t${t}">${TEAM[t].sym} ${TEAM[t].name} hat gewonnen!</div>
     <div class="muted">Zeit: ${fmtT(dur)} · ${TEAM[o].name}: ${lockCount(hView(o))}/${ROWS} Zeilen</div>`;
   const rv = {step: Math.min(H.step || 0, ROWS), done: (H.step || 0) > ROWS};
   $('hSplit2').innerHTML = hPanel('A', t === 'A' ? rv : null) + hPanel('B', t === 'B' ? rv : null);
+  setTimeout(fitBeamer, 0);
   const rank = hOrdered().filter(p => p.inRound).sort((a, b) => (b.score || 0) - (a.score || 0) || (b.rows || 0) - (a.rows || 0));
   $('hRank').innerHTML = `<h3 style="margin:0 0 6px">🏅 Wer war am schnellsten? <small class="muted">(richtige − falsche Eingaben)</small></h3>
     <table style="width:100%"><tr><th align="left">#</th><th align="left">Spieler</th><th>✔ richtig</th><th>✖ falsch</th><th>Punkte</th><th>Zeilen</th></tr>${rank.map((p, i) => `<tr><td>${i + 1}</td><td><span class="t${p.team}">${TEAM[p.team].sym}</span> ${esc(p.avatar)} ${esc(p.name)}</td><td align="center">${p.good || 0}</td><td align="center">${p.bad || 0}</td><td align="center"><b>${p.score || 0}</b></td><td align="center">${p.rows || 0}</td></tr>`).join('')}</table>
@@ -897,6 +946,9 @@ function hBind(){
   $('hSound').onclick = () => { SND.on = !SND.on; $('hSound').textContent = SND.on ? '🔊' : '🔇'; };
   $('hTbl').onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><h1>📋 Buchstaben-Tabelle</h1>${tableHtml()}</div>`);
   $('hHelp').onclick = () => overlay(helpHtml());
+  $('hJoinBtn').onclick = hJoinOverlay; $('hJoinBtn2').onclick = hJoinOverlay;
+  $('hRankBtn').onclick = () => overlay(`<div class="introBox"><button class="introClose small ghost" data-ovclose>✖ Schließen</button><div class="details">${$('hRank').innerHTML}</div></div>`);
+  $('btnVs').onclick = () => { ac(); H.players.forEach(p => { if (p.bot) H.players.delete(p.pid); }); H.order = H.order.filter(id => H.players.has(id)); if (!H.me) hAddMe(); hAddBots(1); hStart(); if (H.phase === 'play') hShowStudent(true); };
   fullscreenBtn($('hFs'));
   $('stuBack').onclick = () => hShowStudent(false);
 }
