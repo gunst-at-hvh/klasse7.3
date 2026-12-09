@@ -293,6 +293,12 @@ button.pxc:hover:not(:disabled){background:#0d2247}
 .pxBoard button.pxc:disabled{opacity:1;cursor:default}
 .pxL{aspect-ratio:1/1;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-weight:900;font-size:1.15rem;background:#06122a;color:var(--ink);position:relative;padding:0}
 button.pxL{cursor:pointer}
+button.pxL.tapped,button.pxL.tapped:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:#1a1200}
+.pxNum{font-size:.85em;font-weight:900}
+.pxWord{display:flex;justify-content:center;gap:clamp(3px,.8vw,10px);margin:4px 0 10px}
+.pxWord span{flex:1;max-width:clamp(34px,8vw,64px);aspect-ratio:1/1.1;display:grid;place-items:center;border:2px solid var(--gold);border-radius:10px;background:#1a1400;color:var(--gold);font-weight:900;font-size:clamp(1.3rem,5vw,2.2rem);font-family:ui-monospace,Menlo,Consolas,monospace}
+.pxWord.big span{max-width:none;font-size:clamp(1.6rem,4.6vw,4.4rem);border-width:3px;border-radius:14px}
+.pxWord span.ok{background:var(--ok);border-color:var(--ok);color:#00170a}
 .pxL.ok{background:var(--ok);border-color:var(--ok);color:#00170a;animation:pop .4s ease both}
 .pxSum{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:.9rem;text-align:center;color:var(--mut)}
 .pxRow.lock .pxc{opacity:.55;filter:saturate(.8)}
@@ -544,6 +550,10 @@ function keepRegistered(getPeer, lampId){
 
 
 /* ---------- Raster-Darstellung (Beamer, Schüler, Gegner-Mini) ---------- */
+let TAP = {t: '', r: -1, tm: 0};
+function wordBanner(v, big){
+  return `<div class="pxWord ${big ? 'big' : ''}">${[...v.word].map((ch, r) => `<span class="${v.lock[r] ? 'ok' : ''}">${esc(ch)}</span>`).join('')}</div>`;
+}
 function pxBoard(v, t, o){
   o = o || {};
   const head = `<div class="pxRow pxHead"><span></span>${WEIGHTS.map(n => `<b>${n}</b>`).join('')}${o.sums ? '<span></span>' : ''}</div>`;
@@ -552,7 +562,8 @@ function pxBoard(v, t, o){
     const cells = [...bits].map((b, c) => (o.mine && !lock)
       ? `<button type="button" class="pxc ${b === '1' ? 'on' : ''}" data-r="${r}" data-c="${c}" aria-label="Feld ${r + 1}/${c + 1}"></button>`
       : `<i class="pxc ${b === '1' ? 'on' : ''}"></i>`).join('');
-    const letter = o.mine ? `<button type="button" class="pxL ${lock ? 'ok' : ''}" data-l="${r}">${esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
+    const tapped = TAP.t === t && TAP.r === r && o.letters === 'all';
+    const letter = o.letters === 'all' ? `<button type="button" class="pxL ${lock ? 'ok' : ''} ${tapped ? 'tapped' : ''}" data-l="${r}" data-t="${t}">${tapped ? `<small class="pxNum">${L.code(v.word[r])}</small>` : esc(ch)}</button>` : `<span class="pxL ${lock ? 'ok' : ''}">${esc(ch)}</span>`;
     const sum = o.sums ? `<span class="pxSum">${lock ? '✓' : parseInt(bits, 2)}</span>` : '';
     return `<div class="pxRow ${lock ? 'lock' : ''} ${o.sug === r && !lock ? 'sug' : ''}" data-row="${r}">${letter}${cells}${sum}</div>`;
   }).join('');
@@ -802,7 +813,7 @@ function hPanel(t, o){
   const mem = hTeamMembers(t), v = hView(t);
   return `<div class="pxPanel ${t}"><h2 class="t${t}"><span>${TEAM[t].sym} ${TEAM[t].name}</span><span class="mono">${lockCount(v)}/${ROWS}</span></h2>
     <div class="bar" style="color:${t === 'A' ? '#27e0ff' : '#ff4040'};margin-bottom:8px"><i style="width:${lockCount(v) / ROWS * 100}%"></i></div>
-    ${pxBoard(v, t, {letters: 'all'})}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
+    ${wordBanner(v, true)}${pxBoard(v, t, {letters: 'all'})}<div class="pl">${mem.map(p => `<span class="pill">${esc(p.avatar)} ${esc(p.name)}</span>`).join('')}</div></div>`;
 }
 function hRenderPlay(){ $('hSplit').innerHTML = hPanel('A') + hPanel('B'); }
 function hRenderResult(){
@@ -927,11 +938,12 @@ function sRender(){
       <p class="muted">Gleich geht's weiter – die Lehrkraft startet die nächste Runde.</p></div>`;
     if (won) sWin(); sBind(el); return;
   }
-  el.innerHTML = sTop() + `<div class="sugLine" id="sugLine"></div><div id="stuBoard"></div><div class="pxInfo" id="pxInfo"></div><div class="pxMini" id="stuOpp"></div>`;
+  el.innerHTML = sTop() + `<div id="stuWord"></div><div class="sugLine" id="sugLine"></div><div id="stuBoard"></div><div class="pxInfo" id="pxInfo"></div><div class="pxMini" id="stuOpp"></div>`;
   sBoards(); sBind(el);
 }
 function sBoards(){
   if (!S.own || !$('stuBoard')) return;
+  $('stuWord').innerHTML = wordBanner(S.own, false);
   $('stuBoard').innerHTML = pxBoard(S.own, S.team, {mine: true, sums: true, letters: 'all', sug: S.sug});
   const o = S.team === 'A' ? 'B' : 'A';
   $('stuOpp').innerHTML = `<div class="hd"><span class="t${o}">${TEAM[o].sym} ${TEAM[o].name}</span><span class="mono">${lockCount(S.opp)}/${ROWS}</span></div>` + pxBoard(S.opp, o, {letters: 'locked'});
@@ -953,10 +965,16 @@ document.addEventListener('pointerdown', e => {
     const cur = S.own.rows[r][c] === '1' ? 0 : 1, arr = S.own.rows[r].split(''); arr[c] = String(cur); S.own.rows[r] = arr.join('');
     ac(); tick(); sBoards(); if (S.send) S.send({t: 'cell', r, c, v: cur}); return;
   }
-  const let_ = e.target.closest && e.target.closest('#stuBoard [data-l]');
-  if (let_ && S.own){ const r = +let_.dataset.l, ch = S.own.word[r]; S.info = `${ch} = ${L.code(ch)}`; ac(); sBoards(); }
+  const let_ = e.target.closest && e.target.closest('.pxL[data-l]');
+  if (let_){
+    e.preventDefault();
+    const t = let_.dataset.t, r = +let_.dataset.l, w = t === S.team && S.own ? S.own.word : (H.words && H.words[t]); if (!w) return;
+    S.info = `${w[r]} = ${L.code(w[r])}`; TAP = {t, r, tm: setTimeout(() => { TAP = {t: '', r: -1, tm: 0}; reTap(); }, 5000)}; clearTimeout(TAPprev); TAPprev = TAP.tm; ac(); reTap();
+  }
 });
 
+let TAPprev = 0;
+function reTap(){ if (S.phase === 'play' && $('stuBoard')) sBoards(); if (H.phase === 'play') hRenderPlay(); else if (H.phase === 'result') hRenderResult(); }
 function init(){
   hBind();
   setInterval(() => { if (H.phase === 'play' && H.cfg.wait) hPx(); }, 4000);
