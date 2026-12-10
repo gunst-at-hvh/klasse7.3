@@ -146,7 +146,7 @@ const DB = (() => {
   return {
     mode: 'local',
     async get(p){ const v = walk(rd(), p, false); return v === undefined ? null : v; },
-    async set(p, v){ const r = rd(); const [par, k] = parent(r, p); par[k] = v; wr(r); },
+    async set(p, v){ const r = rd(); const [par, k] = parent(r, p); if (v === null || v === undefined) delete par[k]; else par[k] = v; wr(r); },
     async patch(p, v){ const r = rd(); const [par, k] = parent(r, p); par[k] = Object.assign(par[k] || {}, v); wr(r); },
     async pushChat(v){ v.t = Date.now(); const r = rd(); r.chat = r.chat || {}; r.chat[Date.now().toString(36) + Math.random().toString(36).slice(2,6)] = v; wr(r); },
     async chat(){ const c = rd().chat || {}; const ks = Object.keys(c).sort().slice(-80); const o = {}; ks.forEach(k => o[k] = c[k]); return o; },
@@ -202,7 +202,7 @@ async function flush(){
   while (dirty.size) {
     setSync('busy');
     const id = [...dirty][0];
-    try { await DB.set(`users/${ME.key}/prog/${id}`, PROG[id]); dirty.delete(id); await DB.patch('users/' + ME.key, {seen: Date.now()}); }
+    try { await DB.set(`users/${ME.key}/prog/${id}`, PROG[id]); dirty.delete(id); await DB.patch('users/' + ME.key, {seen: Date.now(), name: ME.name}); }
     catch(e){ setSync('off'); flushing = false; setTimeout(flush, 5000); return; }
   }
   setSync('ok'); flushing = false;
@@ -523,17 +523,18 @@ function renderTeacher(){
   $('qrb').onclick = () => { const q = $('qr'); if (q.innerHTML) { q.innerHTML = ''; return; } try { const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); q.innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch(e){} };
   const setTab = t => { tab = t; [['C','class'],['H','chat'],['S','stat'],['X','more']].forEach(([x, n]) => $('t' + x).classList.toggle('on', n === t)); draw(); };
   $('tC').onclick = () => setTab('class'); $('tH').onclick = () => setTab('chat'); $('tS').onclick = () => setTab('stat'); $('tX').onclick = () => setTab('more');
-  async function loadUsers(){ try { users = (await DB.get('users')) || {}; if (tab === 'class') drawClass(); else if (tab === 'stat' && $('statBox')) $('statBox').innerHTML = statsHtml(users, null); } catch(e){ const p = $('upd'); if (p) p.textContent = '⚠ keine Verbindung'; } }
+  async function loadUsers(){ try { users = (await DB.get('users')) || {}; Object.keys(users).forEach(k => { if (!users[k] || typeof users[k] !== 'object') delete users[k]; }); if (tab === 'class') drawClass(); else if (tab === 'stat' && $('statBox')) $('statBox').innerHTML = statsHtml(users, null); } catch(e){ const p = $('upd'); if (p) p.textContent = '⚠ keine Verbindung'; } }
   function drawClass(){
     const ks = Object.keys(users).sort((a, b) => (users[a].name || a).localeCompare(users[b].name || b, 'de'));
     const rows = ks.map(k => {
       const u = users[k], pg = u.prog || {};
       const n = TASKS.filter(t => pg[t.id] && pg[t.id].d).length;
       const tds = cols.map(t => { const p = pg[t.id]; if (!p || !okBits(p.b) || !p.b.includes('1')) return '<td>–</td>'; return `<td><button data-u="${esc(k)}" data-t="${t.id}" title="${esc(t.label)}">${svgPic(p.b, 26)}<div>${p.d ? '✔' : '…'}</div></button></td>`; }).join('');
-      return `<tr><td class="nm2"><button data-u="${esc(k)}">${esc(u.name || k)}</button></td>${tds}<td>${n}/${TASKS.length}</td><td>${ago(u.seen)}</td></tr>`;
+      return `<tr><td class="nm2"><button data-u="${esc(k)}">${esc(u.name || k)}</button></td>${tds}<td>${n}/${TASKS.length}</td><td>${ago(u.seen)}</td><td><button data-del="${esc(k)}" title="Schüler löschen">🗑</button></td></tr>`;
     }).join('');
     $('pane').innerHTML = `<p class="small" id="upd">${ks.length} Schüler · aktualisiert ${hhmm(Date.now())} · ✔ fertig, … angefangen</p>
-      <div style="overflow-x:auto"><table class="t"><tr><th>Name</th>${cols.map(t => `<th>${esc(t.label)}</th>`).join('')}<th>Summe</th><th>zuletzt</th></tr>${rows || `<tr><td colspan="${cols.length + 3}">Noch niemand angemeldet.</td></tr>`}</table></div>`;
+      <div style="overflow-x:auto"><table class="t"><tr><th>Name</th>${cols.map(t => `<th>${esc(t.label)}</th>`).join('')}<th>Summe</th><th>zuletzt</th><th></th></tr>${rows || `<tr><td colspan="${cols.length + 4}">Noch niemand angemeldet.</td></tr>`}</table></div>`;
+    $('pane').querySelectorAll('button[data-del]').forEach(b => b.onclick = async () => { const k = b.dataset.del; if (confirm('„' + ((users[k] && users[k].name) || k) + '“ wirklich löschen?')) { await DB.set('users/' + k, null); loadUsers(); } });
     $('pane').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => showUser(b.dataset.u));
   }
   function showUser(k){
@@ -555,9 +556,53 @@ function renderTeacher(){
     $('fs').onclick = () => { const el = $('statBox'); el.style.background = '#f4f5f7'; el.style.padding = '14px'; (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el); };
   }
   function drawMore(){
-    $('pane').innerHTML = `<div class="row"><button class="btn alt" id="ex">Alle Daten als Datei speichern (JSON)</button><button class="btn alt" id="cc">Chat leeren</button></div>`;
-    $('ex').onclick = async () => { const data = {users: await DB.get('users'), chat: await DB.chat()}; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})); a.download = 'bilder-codieren-daten.json'; a.click(); };
-    $('cc').onclick = async () => { if (confirm('Chat wirklich leeren?')) { await DB.clearChat(); } };
+    $('pane').innerHTML = `<h2>Datensatz sichern</h2>
+      <p class="small">Speichert alle Schüler mit Bildern und den ganzen Chat als Datei auf diesem Gerät.</p>
+      <div class="row"><button class="btn" id="ex">💾 Alles speichern (Datei)</button></div>
+      <h2>Datensatz laden</h2>
+      <p class="small">Wähle eine zuvor gespeicherte Datei.</p>
+      <label><input type="radio" name="lm" value="merge" checked> zu den vorhandenen Daten <b>hinzufügen</b> (Neueres gewinnt)</label><br>
+      <label><input type="radio" name="lm" value="replace"> alles <b>ersetzen</b> (vorhandene Daten werden gelöscht)</label>
+      <div class="row"><input type="file" id="fi" accept="application/json,.json"></div><div id="imsg" class="msg"></div>
+      <h2>Löschen</h2>
+      <p class="small">Einzelne Schüler löschst du in der Tabelle (🗑). Hier geht es um alles auf einmal.</p>
+      <div class="row"><button class="btn alt" id="cc">Chat leeren</button><button class="btn alt" id="ca">Alle Schüler und Chat löschen</button></div><div id="dmsg" class="msg"></div>`;
+    const flash = (id, t, cls) => { const e = $(id); if (e) { e.textContent = t; e.className = 'msg ' + (cls || ''); } };
+    $('ex').onclick = async () => {
+      try {
+        const data = {format: 'bilder-codieren', saved: new Date().toISOString(), users: (await DB.get('users')) || {}, chat: (await DB.get('chat')) || {}};
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+        a.download = 'bilder-codieren-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.json'; a.click();
+      } catch(e){ flash('dmsg', 'Speichern nicht möglich (keine Verbindung).', 'err'); }
+    };
+    $('fi').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const d = JSON.parse(await f.text());
+        if (d.format !== 'bilder-codieren' || typeof d.users !== 'object') throw new Error('x');
+        const replace = document.querySelector('input[name=lm]:checked').value === 'replace';
+        const nU = Object.keys(d.users || {}).length, nC = Object.keys(d.chat || {}).length;
+        if (!confirm(`Datei laden: ${nU} Schüler, ${nC} Chat-Nachrichten.\n` + (replace ? 'ACHTUNG: Alle jetzigen Daten werden ersetzt.' : 'Die Daten werden hinzugefügt.'))) { e.target.value = ''; return; }
+        if (replace) { await DB.set('users', d.users || null); await DB.set('chat', d.chat || null); }
+        else {
+          const cur = (await DB.get('users')) || {};
+          for (const k in d.users) {
+            const a = cur[k] || {}, b = d.users[k], prog = Object.assign({}, a.prog || {});
+            for (const id in (b.prog || {})) if (!prog[id] || (b.prog[id].t || 0) > (prog[id].t || 0)) prog[id] = b.prog[id];
+            await DB.set('users/' + k, Object.assign({}, a, b, {prog, seen: Math.max(a.seen || 0, b.seen || 0)}));
+          }
+          const cc = (await DB.get('chat')) || {};
+          for (const k in (d.chat || {})) if (!cc[k]) await DB.set('chat/' + k, d.chat[k]);
+        }
+        flash('imsg', '✔ Geladen: ' + nU + ' Schüler, ' + nC + ' Nachrichten.', 'ok'); e.target.value = '';
+      } catch(err){ flash('imsg', 'Diese Datei passt nicht (oder keine Verbindung).', 'err'); }
+    };
+    $('cc').onclick = async () => { if (confirm('Chat wirklich leeren?')) { try { await DB.clearChat(); flash('dmsg', 'Chat geleert.', 'ok'); } catch(e){ flash('dmsg', 'Hat nicht geklappt.', 'err'); } } };
+    $('ca').onclick = async () => {
+      if (!confirm('ALLE Schüler samt Bildern und den Chat löschen?\nTipp: Speichere vorher eine Datei.')) return;
+      if (prompt('Zur Bestätigung bitte LÖSCHEN eintippen:') !== 'LÖSCHEN') { flash('dmsg', 'Abgebrochen.', ''); return; }
+      try { await DB.set('users', null); await DB.clearChat(); flash('dmsg', 'Alles gelöscht.', 'ok'); } catch(e){ flash('dmsg', 'Hat nicht geklappt.', 'err'); }
+    };
   }
   function draw(){ clearTimers(); every(5000, loadUsers); if (tab === 'class') { drawClass(); loadUsers(); } else if (tab === 'chat') drawChat(); else if (tab === 'stat') { drawStat(); loadUsers(); } else drawMore(); }
   draw();
