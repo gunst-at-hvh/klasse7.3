@@ -108,6 +108,7 @@ table.stt tfoot td{background:#eee;font-weight:700}
 .labFrame{position:absolute;border:2px solid #ffd400;box-shadow:0 0 0 1px #161a20,inset 0 0 0 1px #161a20;pointer-events:none}
 #lbLupe{width:min(100%,320px);display:block;border:2px solid #161a20;margin:8px 0;touch-action:manipulation}
 .lbRows{display:flex;flex-direction:column;gap:2px;margin:8px 0}
+.thumb{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:1.2}
 .ri16{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.2em;width:min(100%,19ch);padding:1px 6px;border:2px solid #161a20;border-radius:6px;background:#fff}
 .ri16:focus{outline:3px solid #1f5fd1}
 .labWrap.stk{position:sticky;top:84px;z-index:4;width:min(62%,240px);box-shadow:0 0 0 6px #f4f5f7}
@@ -295,7 +296,7 @@ function makeEditor(host, opts){
   // opts: rows(8 strings), onChange(rows), wrong(set of indices) optional
   let showCells = true, rows = opts.rows.slice(), hist = [rows.join('|')], hi = 0, showNums = false, wrong = new Set();
   host.innerHTML = `<div class="ed"><div class="rows" id="edRows">${rows.map((_, i) => `<label><span class="ln">${i+1}</span><input class="ri" data-i="${i}" maxlength="8" inputmode="numeric" autocomplete="off" aria-label="Zeile ${i+1}"><span class="rv"></span></label>`).join('')}</div>
-    <div class="prev" id="edPrev"></div></div>
+    <div class="prev" id="edPrev"></div><div id="edThumb" class="thumb"></div></div>
     <div class="tools"><button id="edUndo">↶ Zurück</button><button id="edRedo">↷ Wieder</button><button id="edInv">◐ Tauschen 0↔1</button><button id="edClr">🗑 Leeren</button><button id="edCN">🔢 Zahlen im Bild</button><label><input type="checkbox" id="edNum"> Dezimalzahl je Zeile</label></div>
     <p class="dec" id="edDec"></p>
     <p class="small">Tippe Nullen und Einsen in die Zeilen – nach 8 Ziffern springt der Cursor weiter. Du kannst auch direkt auf ein Pixel rechts tippen.</p>`;
@@ -310,6 +311,7 @@ function makeEditor(host, opts){
       h += `<div class="cell ${ch === '1' ? 'b' : ''} ${showCells ? 'n' : ''} ${wrong.has(i) ? 'x' : ''}" data-r="${r}" data-c="${c}">${ch === undefined ? (showCells ? '' : '·') : (showCells ? ch : '')}</div>`;
     }
     prev.innerHTML = h;
+    host.querySelector('#edThumb').innerHTML = svgPic(bitsOfRows(rows), 64) + '<div class="small">Miniatur<br>(live)</div>';
     const dd = host.querySelector('#edDec'); if (dd) dd.textContent = 'Das ganze Bild (64 Bit) als eine Dezimalzahl: ' + decOf(bitsOfRows(rows));
   }
   function commit(newRows, push){
