@@ -4,6 +4,6 @@
 //    Leer lassen = Testmodus (Daten nur im eigenen Browser).
 // 2) teacherPw: Passwort fuer die Lehreransicht.
 window.BC_CONFIG = {
-  dbUrl: '',
+  dbUrl: 'https://info1012-9f0b5-default-rtdb.europe-west1.firebasedatabase.app',
   teacherPw: 'hvh73'
 };
