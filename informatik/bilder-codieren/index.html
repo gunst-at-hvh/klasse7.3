@@ -102,6 +102,15 @@ table.stt .sy{font-size:1.3em;line-height:1}
 table.stt tfoot td{background:#eee;font-weight:700}
 .statbig{font-size:22px}
 .statbig h1{font-size:34px}
+.labWrap{position:relative;width:min(100%,420px);line-height:0;border:2px solid #161a20}
+.labWrap canvas{width:100%;image-rendering:pixelated;display:block}
+.labFrame{position:absolute;border:2px solid #ffd400;box-shadow:0 0 0 1px #161a20,inset 0 0 0 1px #161a20;pointer-events:none}
+#lbLupe{width:min(100%,320px);display:block;border:2px solid #161a20;margin:8px 0;touch-action:manipulation}
+.lbRows{display:flex;flex-direction:column;gap:2px;margin:8px 0}
+.ri16{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:.2em;width:min(100%,19ch);padding:1px 6px;border:2px solid #161a20;border-radius:6px;background:#fff}
+.ri16:focus{outline:3px solid #1f5fd1}
+.labWrap.stk{position:sticky;top:84px;z-index:4;width:min(62%,240px);box-shadow:0 0 0 6px #f4f5f7}
+.labWrap.stk+p{background:#f4f5f7}
 @media(max-width:520px){.ri{font-size:22px}.prev{--cs:34px}}
 </style>
 </head>
@@ -384,21 +393,90 @@ function renderTask(id){
   chkBtn.addEventListener('contextmenu', e => e.preventDefault());
   chkBtn.addEventListener('click', e => { if (e.detail === 0) { const b = doCheck(); if (b) { ed.markWrong(b); setTimeout(() => ed.markWrong(new Set()), 2500); } } }); // Tastatur
 }
-function renderIntro(){
-  let cells = [0,1,1,1,1,0,0,1];
-  const draw = () => { $('strip').innerHTML = cells.map((v, i) => `<div class="cell ${v ? 'b' : ''}" data-i="${i}" style="color:${v ? '#fff' : '#161a20'}">${v}</div>`).join(''); $('dg').textContent = cells.join(' '); };
-  shell(`<p><a href="#" id="back">← Menü</a></p><h1>So funktioniert es</h1>
-    <div class="card"><p>Ein Computer-Bild besteht aus vielen kleinen Quadraten, den <b>Pixeln</b>. Bei einem Schwarz-Weiß-Bild kann jedes Pixel nur zwei Dinge sein:</p>
-    <p><b>1 = schwarz</b> &nbsp; und &nbsp; <b>0 = weiß</b></p><p class="small">Ein Pixel ist also genau <b>1 Bit</b>. So steht es auch im Schulbuch auf inf-schule.de.</p><p class="small">Anmerkung: In manchen Programmen ist es genau umgekehrt (<b>1 = weiß, 0 = schwarz</b>). Das ist nur eine Absprache. Wir nehmen hier 1 = schwarz.</p></div>
-    <h2>Probiere es aus</h2><p>Tippe auf die Kästchen. Eine Zeile aus 8 Pixeln:</p>
-    <div class="strip" id="strip"></div><div class="digits" id="dg"></div>
-    <p>Ein Bild hat <b>8 Zeilen</b> mit je 8 Pixeln, also 8 × 8 = <b>64 Bit</b>. Du schreibst jede Zeile als acht Nullen und Einsen auf.</p>
-    <p>Die Vorlagen sind absichtlich <b>ganz klein</b>, so klein wie Buchstaben – genau so klein sieht ein Computer-Pixelbild auch aus. Schau genau hin!</p>
-    <div class="row"><button class="btn big" id="ok">Verstanden – los!</button></div>`);
-  draw();
-  $('strip').onclick = e => { const c = e.target.closest('.cell'); if (!c) return; cells[+c.dataset.i] ^= 1; draw(); };
+const IMG_B64 = "////////////////v/////////////3//f/////////////////////////////////73ve973ve973ve2973ve973ve973ve97333vd973ve973ve+9/3ve973ve973ve/73///+3///////////+//////////////f//9/////////////v/////////////////97+97+973ve973vf1vd73ve973ve6973u9/+977973ve973vf3//73ve973ve+973/9/+//////////////73/////////////7//2//+7f////////7//2/////////v///7f//7u//u873ve97379//d73ne973v3e9/vv/7///v973ve973739/f73ve973v2+99/v73/vt///////////99/////////////7v/3+7/77f//////9/3//2///////99v/f///+/3/7/u7d3bu79v/d3+7d3bu7d//Xf7939/fu//v//////973f/////////9f//t9/t///+/f+/d3t+9///99u/f37u/f/b3/9///fbv+/7+//3r//3339/+/fz/+/vf33t/3/e//v/3+//3/3fvv19/+/+//+/vf//v//t///vff7/tt7//f/37/t/u+9t/v/79//v//+2/+/33v//33/3v//v/v////v/77/7v38t////f///7/vvvv+9v+/3vf9/t3/9v//t//+2++777b2//f/79/t/3/e379/97/7///9t/9//37///v/v3//9+3///v7937/v73/b//9++/7/9+/bvf7fb+/+3/v7///9vf/t//9t+993+379//+7+/+//vzf3992//+//77b/+///+/v3e73///7/vf3/397/9v393f3//f/u97///9/3u9u3/ve37v7/99/fv/ef+7ffv973373+//9//7fu/3/7+77/+/f/92//e/v//v73u97v/e7////7v+//+3//3v/+/f7/e9/3///7/e8/+3fb3/d/92/u3fvu+9/v3e97v73e/7+/+7/e/v3f/33/v/3vv973v3////339973+3/u/+/v/u/v/fuXv/v/vvv3ve7v3393/e/u//t/fvv9/7f///3/bf//3vP/vv/t/79+/9u/9/ffv7v/bv33t//t2v//u/v2/3rv+9t+7t6/fvb+3fvf3/73d/f3//7vv7uve2////v/3ff/7//f9/7b3/d/fT3b/vvv///+7de/9v/ft73vft73//2/3d/vf7vvfvttt7f9/t/3ff7/u/f/vu7f+3/3f/b/vfvf//7+37f93/+77f+/d/e/9t/2/fXf2//fdttv7/v9t//2/7/d+93f+3/237ff/f7te///+7tuX/97f+37d79//d/bf/v/ft+3u+62227///bd39u/z/7t9997f9t+3ff2/v79////2tu/9/t+9v2799737/b/2/fe39vvt5qqtv/+9tm/7/e377t/vb2/23+/e/t/u/7///+219/37btd/v7v9/f/7f/t9/9v7f6tq27V//37fv//97e3/d3e1v9tv32t/b9r///7+1Vfb9u1tv7+/bd/+/+3//ff/7f332ttXrf/9/1///+329//rb9t/VW99W3+3Xv++/ftbb1X6q1b/f9223/t/1f/71//W/fuq69df/vv/t///q9X///r/zX+7Xv7Vf69v//799Veutv922v7/aqq36vvu7/e3/+r7+qtXV1/6+++t33/bt7///3+vu/t9/W2/3q/++/31X766/3vrf/3221vt/f6v11ff7Xf6q61XX+rr/9Xuv9VXX//9f1tX9X399X/dX/7/+uq/vtV/e/Vv/fqq1+v//bfft1/Vt+qrqq+/1dd/297f9t+3//7+qtd99d37fv19/Xd1ar67qu7ru1+17tqrq/+91173btevqqva27br7f97fu71/3vv/v7W9/33vdv99f/et21tvV6rr6u731Wuua/t/d1XXdd+rr6qtdrXttbr3fr+7vX/++96u1d3/fb91+vV3d63ettrdravq7u/VV67z+/93VdfV3qtfutrbattva3v1X7u1f/r7Xr6r3f99f3f96tdtbVaqtbbWr/Xu/9Vfr+vb/XdV16var327t7W7bdVbbbVeu6l/6vq+/Ve7/339f9rW1VqtVVau7bbe6933qr+v11v63VWrV6q3a37q1tW1dVbbdb1rWv/Vevrur2vu/vr3e72rXWqtVZW1bdtrvu9Vf9dfu/X+u6uvXdbW1atVaqqtW7at3dW7+6q96t1eq23ddetta3rVW1VWta1bdra/bVb96127td3bd669u72tbaqqqqq1atvb1bd7Vr3rbdt2ttr11tbW1qqqqqqqqq2tbXttru3Wvftu292vXrd7a1rVVVVVVVbW1rbW23W3e9ddta13dbXarbVrWqqqqqqqtXvbbb2u2ta61t73rbrbbdauqqqqSSVVVVaqbbbrd29t13trWtrXbba61bVVVVSpKqra17bbXbratrrdtdtvbbbba3aqqqklSpKrVVqrbbbXbdttpt6ttbbbba2arVVEkiSqVKtq2rbVara21vtrdtrbbbbW6tVUqqlSSVVVVq3Ve73b23tdtattbbaquqtVUpJEiSUqqqrWt61WrW2q1trdq7VVttVVVVVJKlSUpVVtatqrtfa2r2tXaratuttWtVVKJIECSVKqq1tVdVqbVdm6urda1taqutVVKVJUVKSKVVVtbttu6tqurdXa7XVbbatVVKSJCQISVUqqqrNV21au1Wauq1utqrVVVVKSUkJQiSJVVVWtbXa7dXa6srb2qttW2qqqqQQoCkSVKqtqtavd1atV212tvbataqqqqkSpAAAiSKVVVta+72qtWqrVW9da1aqqqqUqAEABESVUqqqqq3X7atb1Vu771WqtaqqSkVUAAEgSJVVVVX2+rVaqq2q7VutWtaqqVEQAAAAFSVKqqrbX1fa1bfqr3f21WqqqqqkpUgAAECSKSq2q+r9fqrdVWu9XeqqqqqlEhAAAAAKCUqqqq1fV6tbN/td1utbVVVVVKlFIAAAIKRSVVVX9e196vqu9ru+9VWqqpKEkAAAAAQRKUlVXVtb11+v+7/ta7qqqqpUUgSQAAAhRIUqqre29rv19W7VW93VVVVVSqlQAAAACBJUpSV6713tXq+3e7a2vVVVSSkEBIAAACJEkpSqr1rrX+v67dbv29aqqqqkqVAgAAAAESRSqvX3fuq9V3t9ura/VVSUkkACAAAACURJSqterat917rtq23d6qqlUlUqkIAAACAREqpN69ttq3rfd322tr+qVSqIgAQAAAACREgRLr1223bXatrW29vV0pKkpSqgIAAAAAElSrXW223bu7u3u7a2uqqqUlCABIAAACSUQqlve222rt1tbW1t22/0pSkKKpAAAAAAARQlu6222/Wrt/e3tr/6qpSFUUAABAAAASRCl23+221e/W1a2tt//31StIoUkiAAAJABFFv//+23a1e2t21t//7WKQkkgAAAAAACSEHt///22trq2+23t///+0SkkFVIgAAAAAIXX////29vXW122t///9fVKSUAAAAAABBIvf////61tbe2m21////6u/fcUiIIAAJCAu//////2tra2+23/////26td4CAAIAAACP///f///dtrW122///f/3b/7roCEAACACP/////v/9q3e2u1///fv+vVVv+iAAAgAEP/////f//92qq3//vff//+u2//8BAAAAEP/////f//////2//////+/dbf//hAgAAEP///+///v////+////////////////////////////////////////////////////////9////////////////////////////////v/+////////9rVVVtqttttqq37VVKtb/au6t7arVVVbbv/////////////7/+9//7f///7///////////////////////963f///+///////////////+/+9/+//9/33/fu//9/9///////u/tt33t+791V+/31FCAIN/93/7/t3bd72/6///vv//+3u39vXukABart//v/f///7//7+3////v9/e/X/fe+0Xf/v/7v/f///762ru/Xf//v7299f9+972ybW//7//f/d/33//+6+/e/f73br9q11qiAJK1r3/9/9/9rXVVq711f+//3ffV3/vtSAAKrvu///9//3vf/v7v3/////e6/3tev7erd/u9+7+//vfvdrer+3tu/+6+77fv9/X9VV1v7277//v9vf/9/67u9/2767t6urreqgCrurXbr/v/1u9VV1r7u7vf/r7v3+/ftalCKt//fvrvv3+7//33v+/u//v3/fb99v7tWatrW+/fv/ft/ttvf+r9f7Wvva69r1/XtSRW//769vt9e1e++9u/V6rveu731/X1fd1Bfaqrr1+u16/6667t7f3/ve+7vX6/f9t1Spf//vv1+/363777v//fu/++//f399t/qqlqt2/ff39vb/b77/eq9e7V99Ve3b136qpCFa369dvX+/6/331d/197v11/97dv3X31AW7/X192+q6r6uuv97f73vf/7b3/+3/Xv/W72/f7/7/7/3+++3393vf9tv/3u2/t/+oKr37d323tv7vd///fr3e9rvuqve76v1opQFGr93Xfd+3u92qq6/vd1/ve/+97r+v31JUtfr3fdd67e73//77u/37fd9373/9+3v9q7+/3/f/7/9/vtu37v7f79/73X3t1+/u1kr27v2/e39t7ff+/b/X63r1Xv/Xv369u1SFL7u3293bv79dV6/vfX+/v/e1/vXv9+7VKVV+/X7v/fXr//36v//t7vfe/3ff+377tVb779/3vt+/v3d3//rXf3vde9ve/r/bvvqKr3t3fff27v3d3q/f/dfff+9+97fq79fdJf3e/dd9XfvX9/v692/99+297739v719ZVVX99//3/+/ft7fv7/9v32///v/t///97qqur/23ffu7fv//fb+t+3f9ta+1v7Vbd1KCtf1f/d9e/+/a29v1/1/9X//6//b//9//aW+39Vf199W7f/b/f/f7b/tu792/3u37fa2+/9//f97//+7f3d297//v+7/39vf/f9ala+1//d77/u2//3f37321fb/6vt+9t9VREJVf9Vf3v1e/9bX+3/vf/9/tv/f79/3//stv+7/+3e399t//t/3f+297f+/ffv9vfbd1/b///////9/+3v93/b/7/+36/dvd/df9lV/ttVbu2239u/f337ftvtb/X7f/d7f+pUJSv///u//3b+99vf3+/+//t/7/bf//e91ar/bb9v9tv/2/3/dv79t9+/73/f/d3e/7q/t//3/3//3f/fvf/73/917b37fff3f+3tS/223bvt3fdu9vfdv3bb/7/3r+9ev/W/dK1v///vf3d/+9/ff+///77+//7///vf9atXu7u7v/f/3d///fb9++7399379vvvf99tWu7///3f3///dvf//697/333b7/ff/b71Kt/7bbvfXrbbd+/t13/37Xvv/7t+/bfv35f7b//vff////99v3/+3////+7/7+///frtb/+7v//73e+99///t/7f7t2//72/ft9Wlb37//3vb3+999/t7v739bv3+7X/++v1qkqrXtt3u/32/3/+/3/v33//v2//7u+/v/23//////+//+3u97f3/3/////+/3/+////rf/3797+/7///9//33f7ttbt/9f3v/t2qqqtvr172+vrd7v9+3/d3v//v2t9vfe//dUq2/v////+/97+36/////7v//////+99/913/f9+93f/7/9/7/33973/v3///vb/7/d1vu/799/++3/9/3/f/t737u3rbW/f3f7f6vv/b9/937/7b+3+93v//3/////7/3+7+rUvd/79v/vt3/+/2////9/7/7///3v//9/b297///u////2///d/7b977b7bb/v9u96rLb/79/v/v/23/t/f+3/977/7//t/3/9//V/9717f3e2v//v7f9/+7//+/+//73vv+/r377///3///97f//3/7///++++3///v/9fXX////f/f/3//7///v++22/+//t7/v226Ve2+3bf9+239/327t+79///u/vv72///7aq/+///b7//37f//v//////v//f///7//+////3///////+7+//f7fdt//3/9/+77b91/u/v2/+93f2//2///b/f/77vv79u///qqqv9v/9t//+3+///t/f//f/7//b9//e+/at/d/7//+93/+9t/v7//f/d//7/////++/33f//2/////+//+//3++//9/b//f3f///u3//9/+9vf7d//+/+/7/9vf+/93fv+2/vcv/3b7+9//b//7u/d/7/f//e/////3/9+61Vf//7//3///3/////9//3/////7///77/////////3/u/////9//u//v23d7999//1V/bu3/3t//f9+77u3+9/97f3//799799/r7f//tv/97f/9/3//+//v///////////9v3/////7///7///////+///9/7v////+9+v/+7///////3/v+78=";
+function loadImg(){ const bin = atob(IMG_B64), a = new Uint8Array(40000); for (let i = 0; i < 5000; i++) { const c = bin.charCodeAt(i); for (let k = 0; k < 8; k++) a[i*8 + k] = (c >> (7 - k)) & 1; } return a; }
+/* Bild-Labor: 200x200-Bild, Lupe 16x16, optional Ziffern-Editor */
+function labor(host, edit){
+  const N = 200, W = 16; let img = loadImg(), sel = {x: 92, y: 84}, drag = false;
+  host.innerHTML = `<div class="labWrap${edit ? ' stk' : ''}"><canvas id="lbBig" width="200" height="200"></canvas><div class="labFrame" id="lbFr"></div></div>
+    <p class="small">👆 Tippe oder ziehe auf das Bild: Die Lupe springt dorthin (gelber Rahmen).</p>
+    <canvas id="lbLupe" width="320" height="320" style="${edit ? 'cursor:pointer' : ''}"></canvas>
+    ${edit ? `<div id="lbRows" class="lbRows">${Array.from({length: W}, (_, i) => `<input class="ri16" data-i="${i}" inputmode="numeric" autocomplete="off" aria-label="Zeile ${i+1}">`).join('')}</div>
+    <div class="tools"><button id="lbInv">◐ Bereich tauschen 0↔1</button><button id="lbWh">⬜ Bereich weiß</button><button id="lbBl">⬛ Bereich schwarz</button><button id="lbRs">↺ Bild zurücksetzen</button></div>` : ''}`;
+  const big = host.querySelector('#lbBig'), bc = big.getContext('2d'), lup = host.querySelector('#lbLupe'), lc = lup.getContext('2d'), fr = host.querySelector('#lbFr');
+  const rowsEl = host.querySelector('#lbRows');
+  const rowStr = r => { let t = ''; for (let c = 0; c < W; c++) t += img[(sel.y + r) * N + sel.x + c]; return t; };
+  function drawBig(){ const d = bc.createImageData(N, N); for (let i = 0; i < N*N; i++) { const v = img[i] ? 0 : 255; d.data[i*4] = d.data[i*4+1] = d.data[i*4+2] = v; d.data[i*4+3] = 255; } bc.putImageData(d, 0, 0); }
+  function drawLupe(){
+    const cs = 320 / W; lc.clearRect(0, 0, 320, 320); lc.font = 'bold 13px ui-monospace,Menlo,Consolas,monospace'; lc.textAlign = 'center'; lc.textBaseline = 'middle';
+    for (let r = 0; r < W; r++) for (let c = 0; c < W; c++) {
+      const v = img[(sel.y + r) * N + sel.x + c];
+      lc.fillStyle = v ? '#161a20' : '#fff'; lc.fillRect(c*cs, r*cs, cs, cs);
+      lc.strokeStyle = '#999'; lc.lineWidth = 1; lc.strokeRect(c*cs + .5, r*cs + .5, cs - 1, cs - 1);
+      lc.fillStyle = v ? '#fff' : '#161a20'; lc.fillText(v, c*cs + cs/2, r*cs + cs/2 + 1);
+    }
+  }
+  function frame(){ fr.style.left = sel.x / N * 100 + '%'; fr.style.top = sel.y / N * 100 + '%'; fr.style.width = fr.style.height = W / N * 100 + '%'; }
+  function rows(){ if (!rowsEl) return; rowsEl.querySelectorAll('.ri16').forEach((inp, r) => { const t = rowStr(r); if (inp.value !== t) inp.value = t; }); }
+  function all(skipRows){ drawBig(); drawLupe(); frame(); if (!skipRows) rows(); }
+  const moveTo = e => { const rc = big.getBoundingClientRect(); const px = Math.floor((e.clientX - rc.left) / rc.width * N), py = Math.floor((e.clientY - rc.top) / rc.height * N); sel.x = Math.max(0, Math.min(N - W, px - W/2)); sel.y = Math.max(0, Math.min(N - W, py - W/2)); all(); };
+  big.addEventListener('pointerdown', e => { drag = true; big.setPointerCapture(e.pointerId); moveTo(e); });
+  big.addEventListener('pointermove', e => { if (drag) moveTo(e); });
+  ['pointerup', 'pointercancel'].forEach(ev => big.addEventListener(ev, () => drag = false));
+  big.style.touchAction = 'none';
+  if (edit) {
+    lup.addEventListener('click', e => { const rc = lup.getBoundingClientRect(); const c = Math.floor((e.clientX - rc.left) / rc.width * W), r = Math.floor((e.clientY - rc.top) / rc.height * W); const i = (sel.y + r) * N + sel.x + c; img[i] ^= 1; all(); });
+    const setRow = (r, str) => { for (let c = 0; c < W; c++) img[(sel.y + r) * N + sel.x + c] = str[c] === '1' ? 1 : 0; };
+    rowsEl.querySelectorAll('.ri16').forEach((inp, r) => {
+      inp.addEventListener('input', () => {
+        const old = rowStr(r); let v = inp.value, c = inp.selectionStart || 0, nv = old;
+        if (v.length > old.length) { const ch = v[c - 1]; if (ch === '0' || ch === '1') nv = old.slice(0, c - 1) + ch + old.slice(c); else c = Math.max(0, c - 1); }
+        else if (v.length < old.length) { nv = old.slice(0, c) + '0' + old.slice(c + 1); }
+        setRow(r, nv); inp.value = nv; inp.setSelectionRange(c, c); drawBig(); drawLupe();
+        if (c >= W && r < W - 1) { const nx = rowsEl.children[r + 1]; nx.focus(); nx.setSelectionRange(0, 0); }
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' && r < W - 1) { e.preventDefault(); rowsEl.children[r + 1].focus(); }
+        else if (e.key === 'ArrowUp' && r > 0) { e.preventDefault(); rowsEl.children[r - 1].focus(); }
+        else if (e.key === 'Backspace' && inp.selectionStart === 0 && r > 0) { e.preventDefault(); const pv = rowsEl.children[r - 1]; pv.focus(); pv.setSelectionRange(W, W); }
+      });
+    });
+    const area = f => { for (let r = 0; r < W; r++) for (let c = 0; c < W; c++) { const i = (sel.y + r) * N + sel.x + c; img[i] = f(img[i]); } all(); };
+    host.querySelector('#lbInv').onclick = () => area(v => v ^ 1);
+    host.querySelector('#lbWh').onclick = () => area(() => 0);
+    host.querySelector('#lbBl').onclick = () => area(() => 1);
+    host.querySelector('#lbRs').onclick = () => { img = loadImg(); all(); };
+  }
+  all();
+}
+function renderIntro(step){
+  step = step || 0;
+  const titles = ['Ein Bild?', 'Reinzoomen', 'Selbst verändern', 'Dein Start'];
+  const body = [
+    `<canvas id="lbOnly" width="200" height="200" style="width:min(100%,420px);image-rendering:pixelated;border:2px solid #161a20;display:block"></canvas>
+     <p>Das ist ein Bild. Es sieht fast aus wie ein Foto, besteht aber <b>nur aus schwarzen und weißen Punkten</b>. Keine Grautöne, keine Farben.</p>
+     <p>Wie kann ein Computer so etwas speichern? Schauen wir mal ganz nah hin.</p>`,
+    `<div id="lab"></div><p>In der Lupe siehst du <b>16 × 16 Pixel</b> riesig. Jedes Pixel ist entweder schwarz oder weiß – und hat eine Zahl:</p>
+     <p><b>1 = schwarz &nbsp; 0 = weiß</b></p><p>Mehr speichert der Computer nicht: nur Nullen und Einsen!</p>`,
+    `<div id="lab"></div><p>Jetzt <b>du</b>: Ändere die Ziffern unter der Lupe (oder tippe in die Lupe) – und schau, wie sich das große Bild verändert.</p>
+     <p class="small">Das ganze Bild hat 200 × 200 = <b>40 000</b> Pixel, also 40 000 Bit. Wir bauen gleich viel kleinere Bilder: nur 8 × 8.</p>`,
+    `<p>Probiere eine Zeile aus 8 Pixeln. Tippe auf die Kästchen:</p><div class="strip" id="strip"></div><div class="digits" id="dg"></div>
+     <div class="card"><p>Ein 8×8-Bild hat <b>8 Zeilen</b> mit je 8 Pixeln, also 8 × 8 = <b>64 Bit</b>. Du schreibst jede Zeile als acht Nullen und Einsen auf.</p>
+     <p>Die Vorlagen sind absichtlich <b>ganz klein</b>. Genau so klein sieht ein Computer-Pixelbild auch aus. Schau genau hin!</p>
+     <p class="small">Anmerkung: In manchen Programmen ist es genau umgekehrt (<b>1 = weiß, 0 = schwarz</b>). Das ist nur eine Absprache. Wir nehmen hier 1 = schwarz. So steht es auch im Schulbuch auf inf-schule.de.</p></div>`
+  ];
+  shell(`<p><a href="#" id="back">← Menü</a></p><h1>${step + 1}/4 · ${titles[step]}</h1>${body[step]}
+    <div class="row"><button class="btn alt big" id="prv" ${step === 0 ? 'disabled' : ''}>← Zurück</button><button class="btn big" id="nxt">${step === 3 ? 'Verstanden – los!' : 'Weiter →'}</button></div>`);
   $('back').onclick = e => { e.preventDefault(); go(renderMenu); };
-  $('ok').onclick = () => { saveProg('intro', '0'.repeat(64), true); go(renderTask, 'herz'); };
+  $('prv').onclick = () => go(renderIntro, step - 1);
+  $('nxt').onclick = () => { if (step === 3) { saveProg('intro', '0'.repeat(64), true); go(renderTask, 'herz'); } else go(renderIntro, step + 1); };
+  if (step === 0) { const c = $('lbOnly').getContext('2d'), im = loadImg(), d = c.createImageData(200, 200); for (let i = 0; i < 40000; i++) { const v = im[i] ? 0 : 255; d.data[i*4] = d.data[i*4+1] = d.data[i*4+2] = v; d.data[i*4+3] = 255; } c.putImageData(d, 0, 0); }
+  if (step === 1 || step === 2) labor($('lab'), step === 2);
+  if (step === 3) {
+    let cells = [0,1,1,1,1,0,0,1];
+    const draw = () => { $('strip').innerHTML = cells.map((v, i) => `<div class="cell ${v ? 'b' : ''}" data-i="${i}" style="color:${v ? '#fff' : '#161a20'}">${v}</div>`).join(''); $('dg').textContent = cells.join(' '); };
+    draw(); $('strip').onclick = e => { const c = e.target.closest('.cell'); if (!c) return; cells[+c.dataset.i] ^= 1; draw(); };
+  }
 }
 
 /* ================= Bilderpost (Chat) ================= */
