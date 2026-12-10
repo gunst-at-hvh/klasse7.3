@@ -33,4 +33,6 @@ Datenstruktur: `bc/users/<name>/{name,seen,prog/<aufgabe>:{b:64 Bit,d:0|1,t}}`, 
 Technik: Polling (Chat alle 2 s, Lehrer-Tabelle alle 5 s); bei Offline werden Speicherungen nachgeholt.
 
 ## Testversion für Kollegen
-Link: `.../bilder-codieren/?test=1` – gleiche Seite, aber komplett getrennte Daten (Datenbank-Pfad `bc/test`, eigene Browser-Speicherung). Gelbes Banner oben. Lehreransicht in der Testversion: Passwort `test` (oder `teacherPwTest` in `config.js`). Aufräumen: in der Testversion Lehreransicht -> Mehr -> "Alle Schüler und Chat löschen". Die Klassendaten bleiben davon unberührt; die Firebase-Regel für `bc` deckt `bc/test` mit ab.
+Feste Adresse: `.../bilder-codieren-test/` (alter Link `.../bilder-codieren/?test=1` leitet dorthin um) – gleiche Seite, aber komplett getrennte Daten (Datenbank-Pfad `bc/test`, eigene Browser-Speicherung). Gelbes Banner oben. Lehreransicht in der Testversion: Passwort `test` (oder `teacherPwTest` in `config.js`). Aufräumen: in der Testversion Lehreransicht -> Mehr -> "Alle Schüler und Chat löschen". Die Klassendaten bleiben davon unberührt; die Firebase-Regel für `bc` deckt `bc/test` mit ab.
+
+Code liegt einmal in `bilder-codieren/` (app.js, style.css, config.js); `bilder-codieren-test/index.html` ist nur ein Stub mit `window.BC_FORCE_TEST = true`.
