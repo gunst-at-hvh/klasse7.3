@@ -3,7 +3,8 @@ const CFG = window.BC_CONFIG || {};
 const TEST = !!window.BC_FORCE_TEST;
 if (!TEST && new URLSearchParams(location.search).has('test')) {   // alter Link mit ?test -> feste Test-Adresse
   const q = new URLSearchParams(location.search); q.delete('test');
-  location.replace(new URL('../bilder-codieren-test/', location.href).href + (q.toString() ? '?' + q.toString() : ''));
+  const path = location.pathname.replace(/\/bilder-codieren(\/(index\.html)?)?$/, '/bilder-codieren-test/');   // klappt auch ohne Schrägstrich am Ende
+  location.replace(location.origin + path + (q.toString() ? '?' + q.toString() : ''));
   throw new Error('Weiterleitung zur Test-Adresse');   // Rest dieses Skripts nicht mehr ausfuehren
 }   // Testversion fuer Kollegen: eigene, getrennte Daten
 const ROOT = TEST ? 'bc/test' : (CFG.dataPath || 'bc');
