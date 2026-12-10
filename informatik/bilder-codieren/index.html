@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bilder aus Nullen und Einsen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:#161a20;font-size:17px;line-height:1.4}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#161a20;color:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top .sp{flex:1}
+.top .who{font-weight:700;background:#fff;color:#161a20;border-radius:20px;padding:2px 12px}
+.sync{font-size:13px;opacity:.85}
+main{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:26px;margin:.3em 0 .4em}
+h2{font-size:20px;margin:1.2em 0 .4em}
+p{margin:.5em 0}
+.small{font-size:14px;color:#555}
+button{font:inherit;cursor:pointer}
+.btn{background:#1f5fd1;color:#fff;border:2px solid #1f5fd1;border-radius:10px;padding:9px 16px;font-weight:700}
+.btn:hover{background:#174ba6}
+.btn.big{padding:13px 22px;font-size:19px}
+.btn.alt{background:#fff;color:#1f5fd1}
+.btn.alt:hover{background:#e8f0fd}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:0;color:#fff;text-decoration:underline;padding:0}
+.card{background:#fff;border:2px solid #161a20;border-radius:12px;padding:12px 14px;margin:10px 0}
+.nm{font:inherit;font-size:22px;padding:10px 12px;border:2px solid #161a20;border-radius:10px;width:100%;max-width:380px;display:block;margin:10px 0}
+.msg{min-height:1.4em;margin:8px 0}
+.msg.err{color:#b00020;font-weight:700}
+.msg.ok{color:#0a6b2b;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:#fff;border:2px solid #161a20;border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start;color:inherit}
+.tile:hover{background:#eef3fc}
+.tile .tt{font-weight:700}
+.tile .st{font-size:14px;color:#444}
+.tile.done{border-style:solid;background:#f0faf3}
+.bar{height:14px;background:#dde1e7;border-radius:8px;overflow:hidden;border:1px solid #161a20}
+.bar i{display:block;height:100%;background:#161a20}
+svg.pic{border:1px solid #161a20;background:#fff;display:block;flex:none}
+.ed{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin:12px 0}
+.rows{display:flex;flex-direction:column;gap:5px}
+.rows label{display:flex;align-items:center;gap:8px}
+.rows .ln{width:1.3em;text-align:right;color:#777;font-size:14px}
+.ri{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:.28em;padding:4px 8px;width:11.2ch;border:2px solid #161a20;border-radius:8px;background:#fff}
+.ri:focus{outline:3px solid #1f5fd1;outline-offset:1px}
+.rv{font-size:14px;color:#555;min-width:3ch}
+.prev{display:grid;grid-template-columns:repeat(8,var(--cs,36px));grid-auto-rows:var(--cs,36px);gap:0;border:2px solid #161a20;background:#fff;touch-action:manipulation}
+.cell{border:1px solid #bbb;background:#fff;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#aaa}
+.cell.b{background:#161a20;border-color:#444}
+.cell.x{outline:3px dashed #e00000;outline-offset:-3px;z-index:1}
+.cell.x::after{content:'✕';font-size:20px;font-weight:900;color:#e00000;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tools button{background:#fff;border:2px solid #161a20;border-radius:8px;padding:5px 10px}
+.tools button:hover{background:#eef3fc}
+.vorlage{display:flex;align-items:center;gap:12px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.strip{display:flex;gap:4px;margin:10px 0}
+.strip .cell{width:42px;height:42px;font-size:20px}
+.digits{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;letter-spacing:.3em}
+/* chat */
+.chat{background:#fff;border:2px solid #161a20;border-radius:12px;height:50vh;min-height:260px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:88%;border:2px solid #161a20;border-radius:12px;padding:6px 10px;background:#fff;cursor:pointer;align-self:flex-start}
+.bub.me{align-self:flex-end;background:#eef3fc}
+.bub .who{font-size:13px;font-weight:700}
+.bub .bits{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;word-break:break-all;letter-spacing:.06em}
+.bub .hint{font-size:12px;color:#555}
+.bub svg{margin:4px 0}
+.rp{animation:rp .35s both;fill:#161a20}
+@keyframes rp{from{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center}to{opacity:1;transform:scale(1);transform-box:fill-box;transform-origin:center}}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pick button{background:#fff;border:3px solid #ccc;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
+.pick button.sel{border-color:#161a20;box-shadow:0 0 0 2px #1f5fd1}
+.fly{position:fixed;inset:0;background:rgba(255,255,255,.96);z-index:50;overflow:hidden;transition:transform .7s ease-in,opacity .7s}
+.fly span{position:absolute;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;transform-origin:0 0;color:#161a20}
+.fly .cap{position:absolute;left:0;right:0;top:8%;text-align:center;font-size:20px;font-weight:700}
+/* teacher */
+table.t{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+table.t th,table.t td{border:1px solid #888;padding:3px 4px;text-align:center}
+table.t th{background:#161a20;color:#fff;position:sticky;top:0}
+table.t td.nm2{text-align:left;font-weight:700;white-space:nowrap}
+table.t td button{background:none;border:0;padding:0;cursor:pointer}
+.tabs{display:flex;gap:6px;margin:10px 0}
+.tabs button{border:2px solid #161a20;background:#fff;border-radius:8px;padding:6px 12px;font-weight:700}
+.tabs button.on{background:#161a20;color:#fff}
+.tmsg{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid #ccc;padding:6px 0}
+.tmsg .bits{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal>div{background:#fff;border-radius:14px;padding:16px;max-width:420px;width:100%;max-height:90vh;overflow:auto}
+.warn{background:#fff7d6;border:2px solid #161a20;border-radius:10px;padding:8px 12px;margin:10px 0}
+pre.cfg{background:#161a20;color:#e8e8e8;padding:8px;border-radius:8px;overflow:auto;font-size:13px}
+@media(max-width:520px){.ri{font-size:22px}.prev{--cs:34px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="../code-rennen/qrcode.js"></script>
+<script>
+'use strict';
+const CFG = window.BC_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const normName = n => String(n).trim().replace(/\s+/g, ' ');
+const keyOf = n => normName(n).toLowerCase().replace(/[.$#\[\]\/]/g, '_');
+const okBits = b => typeof b === 'string' && /^[01]{64}$/.test(b);
+function ago(t){ if(!t) return '–'; const s = Math.max(0, (Date.now()-t)/1000|0); if(s<60) return 'vor '+s+' s'; if(s<3600) return 'vor '+(s/60|0)+' min'; if(s<86400) return 'vor '+(s/3600|0)+' h'; return 'vor '+(s/86400|0)+' d'; }
+function hhmm(t){ const d = new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+
+/* ================= Speicher: Firebase (REST) oder lokal ================= */
+const DB = (() => {
+  const url = (new URLSearchParams(location.search).get('db')) || CFG.dbUrl || '';
+  if (url) {
+    const base = url.replace(/\/+$/, '');
+    const u = p => base + '/bc/' + p + '.json';
+    const chk = r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; };
+    return {
+      mode: 'cloud',
+      async get(p){ return (await chk(await fetch(u(p)))).json(); },
+      async set(p, v){ await chk(await fetch(u(p), {method:'PUT', body: JSON.stringify(v)})); },
+      async patch(p, v){ await chk(await fetch(u(p), {method:'PATCH', body: JSON.stringify(v)})); },
+      async pushChat(v){ v.t = {'.sv':'timestamp'}; await chk(await fetch(u('chat'), {method:'POST', body: JSON.stringify(v)})); },
+      async chat(){ const r = await chk(await fetch(base + '/bc/chat.json?orderBy=%22%24key%22&limitToLast=80')); return (await r.json()) || {}; },
+      async clearChat(){ await chk(await fetch(u('chat'), {method:'DELETE'})); }
+    };
+  }
+  const K = 'bc_local_db';
+  const rd = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch(e){ return {}; } };
+  const wr = o => localStorage.setItem(K, JSON.stringify(o));
+  const walk = (o, p, create) => { const parts = p.split('/').filter(Boolean); for (const k of parts) { if (o == null || typeof o !== 'object') return undefined; if (!(k in o)) { if (!create) return undefined; o[k] = {}; } o = o[k]; } return o; };
+  const parent = (root, p) => { const parts = p.split('/').filter(Boolean); const last = parts.pop(); const par = walk(root, parts.join('/'), true); return [par, last]; };
+  return {
+    mode: 'local',
+    async get(p){ const v = walk(rd(), p, false); return v === undefined ? null : v; },
+    async set(p, v){ const r = rd(); const [par, k] = parent(r, p); par[k] = v; wr(r); },
+    async patch(p, v){ const r = rd(); const [par, k] = parent(r, p); par[k] = Object.assign(par[k] || {}, v); wr(r); },
+    async pushChat(v){ v.t = Date.now(); const r = rd(); r.chat = r.chat || {}; r.chat[Date.now().toString(36) + Math.random().toString(36).slice(2,6)] = v; wr(r); },
+    async chat(){ const c = rd().chat || {}; const ks = Object.keys(c).sort().slice(-80); const o = {}; ks.forEach(k => o[k] = c[k]); return o; },
+    async clearChat(){ const r = rd(); delete r.chat; wr(r); }
+  };
+})();
+
+/* ================= Aufgaben ================= */
+const R = a => a; // Zeilen als 8 Strings
+const TASKS = [
+  {id:'intro', type:'intro', label:'Einführung', title:'So funktioniert es'},
+  {id:'herz', type:'copy', label:'Herz', title:'Herz nachbauen', target:R(['01100110','11111111','11111111','11111111','01111110','00111100','00011000','00000000'])},
+  {id:'geist', type:'copy', label:'Geist', title:'Geist nachbauen', target:R(['00111100','01111110','11011011','11011011','11111111','11111111','11111111','11011011'])},
+  {id:'haken', type:'copy', label:'Haken', title:'Haken nachbauen', target:R(['00000001','00000011','00000110','10001100','11011000','01110000','00100000','00000000'])},
+  {id:'smile', type:'word', label:'Smiley 😀', title:'Lachender Smiley', hint:'Augen und ein Mund, der nach oben geht. Ein Kreis als Rand sieht gut aus, ist aber Arbeit – probiere es.'},
+  {id:'cry', type:'word', label:'Smiley 😢', title:'Weinender Smiley', hint:'Was ist anders als beim lachenden? Der Mund! Und eine Träne darf nicht fehlen.'},
+  {id:'auto', type:'word', label:'Auto', title:'Auto', hint:'Von der Seite gesehen: Dach, Karosserie und zwei Räder.'},
+  {id:'haus', type:'word', label:'Haus', title:'Haus', hint:'Dach als Dreieck, darunter ein Rechteck. Tür oder Fenster als Lücke.'},
+  {id:'baum', type:'word', label:'Baum', title:'Baum', hint:'Eine runde Krone und ein Stamm.'},
+  {id:'stern', type:'word', label:'Stern', title:'Stern', hint:'Spitzen in alle Richtungen – achte auf Symmetrie.'},
+  {id:'rakete', type:'word', label:'Rakete', title:'Rakete', hint:'Spitze, Rumpf, zwei Flossen und unten die Flamme.'},
+  {id:'frei', type:'word', label:'Eigenes', title:'Dein eigenes Bild', hint:'Male, was du willst. Wenn deine Idee zu groß ist: weglassen, was nicht passt!'}
+];
+const TBY = Object.fromEntries(TASKS.map(t => [t.id, t]));
+const bitsOfRows = rows => rows.map(r => (r + '00000000').slice(0, 8)).join('');
+const rowsOfBits = b => Array.from({length:8}, (_, i) => b.slice(i*8, i*8+8));
+
+/* ================= Zustand Schüler ================= */
+let ME = null, PROG = {}, dirty = new Set(), timers = [], syncState = 'ok', flushing = false;
+function clearTimers(){ timers.forEach(clearInterval); timers = []; }
+function every(ms, fn){ timers.push(setInterval(fn, ms)); }
+function go(fn, ...a){ clearTimers(); window.scrollTo(0, 0); fn(...a); }
+function setSync(s){ syncState = s; const e = $('sync'); if (e) e.textContent = s==='ok' ? (DB.mode==='cloud' ? '☁ gespeichert' : '💾 lokal gespeichert') : s==='busy' ? '⏳ speichert …' : '⚠ offline – wird nachgeholt'; }
+function shell(html){
+  $('app').innerHTML = `<div class="top"><b>🖼️ Bilder aus 0 und 1</b><span class="sp"></span>${ME ? `<span id="sync" class="sync"></span><button class="lnk" id="menuBtn">Menü</button><span class="who">${esc(ME.name)}</span>` : ''}</div><main>${html}</main>`;
+  if (ME) { setSync(syncState); $('menuBtn').onclick = () => go(renderMenu); }
+}
+function svgPic(b, size, anim){
+  let r = '';
+  if (okBits(b)) for (let i = 0; i < 64; i++) if (b[i] === '1') { const y = (i/8)|0; r += `<rect x="${i%8}" y="${y}" width="1" height="1" fill="#161a20"${anim ? ` class="rp" style="animation-delay:${y*110}ms"` : ''}/>`; }
+  return `<svg class="pic" width="${size}" height="${size}" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#fff"/>${r}</svg>`;
+}
+
+/* ---- Speichern mit Wiederholung ---- */
+function saveProg(id, bits, done){
+  const old = PROG[id];
+  PROG[id] = {b: bits, d: (done || (old && old.d)) ? 1 : 0, t: Date.now()};
+  try { localStorage.setItem('bc_prog_' + ME.key, JSON.stringify(PROG)); } catch(e){}
+  dirty.add(id); flush();
+}
+async function flush(){
+  if (flushing || !ME) return; flushing = true;
+  while (dirty.size) {
+    setSync('busy');
+    const id = [...dirty][0];
+    try { await DB.set(`users/${ME.key}/prog/${id}`, PROG[id]); dirty.delete(id); await DB.patch('users/' + ME.key, {seen: Date.now()}); }
+    catch(e){ setSync('off'); flushing = false; setTimeout(flush, 5000); return; }
+  }
+  setSync('ok'); flushing = false;
+}
+
+/* ================= Login ================= */
+function renderLogin(msg){
+  ME = null;
+  shell(`<h1>Wer bist du?</h1>
+    <p>Tippe deinen Namen. Warst du schon einmal hier, tippe <b>genau denselben Namen</b> – dann geht es dort weiter, wo du aufgehört hast.</p>
+    <input id="nm" class="nm" maxlength="20" placeholder="Dein Name" autocomplete="off">
+    <button class="btn big" id="go">Los geht's</button>
+    <div id="lmsg" class="msg ${msg ? 'err' : ''}">${msg || ''}</div>
+    ${DB.mode === 'local' ? '<div class="warn small">Testmodus: Es ist noch keine Online-Datenbank eingetragen. Die Daten bleiben nur auf diesem Gerät.</div>' : ''}
+    <p class="small"><a href="#" id="tLink">Lehrkraft</a></p>`);
+  const run = () => login($('nm').value, false);
+  $('go').onclick = run;
+  $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  $('tLink').onclick = e => { e.preventDefault(); go(renderTeacherGate); };
+  $('nm').focus();
+}
+async function login(name, confirmed){
+  name = normName(name);
+  const key = keyOf(name);
+  if (!key) { $('lmsg').className = 'msg err'; $('lmsg').textContent = 'Bitte einen Namen eingeben.'; return; }
+  let u = null;
+  try { u = await DB.get('users/' + key); }
+  catch(e){ const m = $('lmsg'); if (m) { m.className = 'msg err'; m.textContent = 'Keine Verbindung zur Datenbank. Bitte noch einmal versuchen.'; } return; }
+  const mine = localStorage.getItem('bc_me') === key;
+  if (u && !mine && !confirmed) {
+    $('lmsg').className = 'msg';
+    $('lmsg').innerHTML = `<div class="card">Den Namen <b>${esc(u.name || name)}</b> gibt es schon (zuletzt aktiv ${ago(u.seen)}).<br>Bist du das?
+      <div class="row"><button class="btn" id="yes">Ja, das bin ich</button><button class="btn alt" id="no">Nein, anderer Name</button></div></div>`;
+    $('yes').onclick = () => login(name, true);
+    $('no').onclick = () => { $('lmsg').innerHTML = ''; $('nm').value = ''; $('nm').focus(); };
+    return;
+  }
+  ME = {key, name: (u && u.name) || name};
+  localStorage.setItem('bc_me', key); localStorage.setItem('bc_name', ME.name);
+  PROG = (u && u.prog) || {};
+  try {
+    const loc = JSON.parse(localStorage.getItem('bc_prog_' + key) || '{}');
+    for (const id in loc) if (!PROG[id] || (loc[id].t || 0) > (PROG[id].t || 0)) { PROG[id] = loc[id]; dirty.add(id); }
+  } catch(e){}
+  try { await DB.patch('users/' + key, u ? {seen: Date.now(), name: ME.name} : {name: ME.name, seen: Date.now(), created: Date.now()}); } catch(e){ setSync('off'); }
+  flush();
+  go(renderMenu);
+}
+
+/* ================= Menü ================= */
+function tile(t){
+  const p = PROG[t.id]; const done = p && p.d; const started = p && !p.d;
+  const pic = p && okBits(p.b) ? svgPic(p.b, 36) : '';
+  return `<button class="tile ${done ? 'done' : ''}" data-id="${t.id}"><span class="tt">${done ? '✔ ' : ''}${esc(t.label)}</span>${pic}<span class="st">${done ? 'fertig' : started ? 'angefangen' : 'noch offen'}</span></button>`;
+}
+function renderMenu(){
+  const n = TASKS.filter(t => PROG[t.id] && PROG[t.id].d).length;
+  shell(`<h1>Hallo ${esc(ME.name)}!</h1>
+    <p>Ein Bild besteht aus Pixeln. Hier baust du Bilder nur aus <b>Nullen und Einsen</b>. <b>1 = schwarz, 0 = weiß.</b></p>
+    <div class="bar"><i style="width:${n / TASKS.length * 100}%"></i></div><p class="small">${n} von ${TASKS.length} Stationen fertig</p>
+    <h2>Start</h2><div class="grid">${tile(TBY.intro)}</div>
+    <h2>Teil 1 – Nachbauen</h2><p class="small">Schau dir die Vorlage genau an und baue sie mit Nullen und Einsen nach.</p>
+    <div class="grid">${['herz','geist','haken'].map(i => tile(TBY[i])).join('')}</div>
+    <h2>Teil 2 – Selbst erfinden</h2><p class="small">Hier gibt es keine Vorlage, nur ein Wort. Überlege, wie man das in 8×8 Pixeln malen kann.</p>
+    <div class="grid">${['smile','cry','auto','haus','baum','stern','rakete','frei'].map(i => tile(TBY[i])).join('')}</div>
+    <h2>Teil 3 – Bilderpost</h2><p class="small">Schicke deine Bilder als Zahlenkette an die Klasse und decodiere die Bilder der anderen.</p>
+    <div class="grid"><button class="tile" id="toChat"><span class="tt">💬 Bilderpost</span><span class="st">Chat öffnen</span></button></div>
+    <p class="small" style="margin-top:30px"><a href="#" id="logout">Abmelden / anderer Name</a></p>`);
+  document.querySelectorAll('.tile[data-id]').forEach(b => b.onclick = () => go(renderTask, b.dataset.id));
+  $('toChat').onclick = () => go(renderChat);
+  $('logout').onclick = e => { e.preventDefault(); localStorage.removeItem('bc_me'); go(renderLogin); };
+}
+
+/* ================= Editor ================= */
+function makeEditor(host, opts){
+  // opts: rows(8 strings), onChange(rows), wrong(set of indices) optional
+  let rows = opts.rows.slice(), hist = [rows.join('|')], hi = 0, showNums = false, wrong = new Set();
+  host.innerHTML = `<div class="ed"><div class="rows" id="edRows">${rows.map((_, i) => `<label><span class="ln">${i+1}</span><input class="ri" data-i="${i}" maxlength="8" inputmode="numeric" autocomplete="off" aria-label="Zeile ${i+1}"><span class="rv"></span></label>`).join('')}</div>
+    <div class="prev" id="edPrev"></div></div>
+    <div class="tools"><button id="edUndo">↶ Zurück</button><button id="edRedo">↷ Wieder</button><button id="edInv">◐ Tauschen 0↔1</button><button id="edClr">🗑 Leeren</button><label><input type="checkbox" id="edNum"> Zahlen zeigen</label></div>
+    <p class="small">Tippe Nullen und Einsen in die Zeilen – nach 8 Ziffern springt der Cursor weiter. Du kannst auch direkt auf ein Pixel rechts tippen.</p>`;
+  const inputs = [...host.querySelectorAll('.ri')];
+  const prev = host.querySelector('#edPrev');
+  function paint(){
+    inputs.forEach((inp, i) => { if (inp.value !== rows[i]) inp.value = rows[i]; });
+    host.querySelectorAll('.rv').forEach((e, i) => e.textContent = showNums ? parseInt((rows[i] + '00000000').slice(0, 8), 2) : '');
+    let h = '';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const ch = rows[r][c]; const i = r*8 + c;
+      h += `<div class="cell ${ch === '1' ? 'b' : ''} ${wrong.has(i) ? 'x' : ''}" data-r="${r}" data-c="${c}">${ch === undefined ? '·' : ''}</div>`;
+    }
+    prev.innerHTML = h;
+  }
+  function commit(newRows, push){
+    rows = newRows;
+    if (push) { const s = rows.join('|'); if (s !== hist[hi]) { hist = hist.slice(0, hi + 1); hist.push(s); hi = hist.length - 1; if (hist.length > 200) { hist.shift(); hi--; } } }
+    wrong = new Set(); paint(); opts.onChange && opts.onChange(rows);
+  }
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+      const v = inp.value.replace(/[^01]/g, '').slice(0, 8);
+      const nr = rows.slice(); nr[i] = v; commit(nr, true);
+      if (v.length === 8 && i < 7 && inp === document.activeElement) inputs[i+1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && inp.value === '' && i > 0) { e.preventDefault(); inputs[i-1].focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'Enter') { e.preventDefault(); if (i < 7) inputs[i+1].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (i > 0) inputs[i-1].focus(); }
+    });
+    inp.addEventListener('paste', e => {
+      const t = (e.clipboardData || window.clipboardData).getData('text').replace(/[^01]/g, '');
+      e.preventDefault(); if (!t) return;
+      const nr = rows.slice(); let s = t;
+      for (let k = i; k < 8 && s.length; k++) { nr[k] = s.slice(0, 8); s = s.slice(8); }
+      commit(nr, true);
+    });
+  });
+  prev.addEventListener('click', e => {
+    const c = e.target.closest('.cell'); if (!c) return;
+    const r = +c.dataset.r, col = +c.dataset.c;
+    const nr = rows.slice(); let s = (nr[r] + '00000000').slice(0, 8).split('');
+    s[col] = s[col] === '1' ? '0' : '1';
+    // vorherige Luecken der Zeile bleiben Nullen
+    nr[r] = s.join(''); commit(nr, true);
+  });
+  const mv = d => { const n = hi + d; if (n < 0 || n >= hist.length) return; hi = n; commit(hist[hi].split('|').map(x => x), false); };
+  host.querySelector('#edUndo').onclick = () => mv(-1);
+  host.querySelector('#edRedo').onclick = () => mv(1);
+  host.querySelector('#edInv').onclick = () => commit(rows.map(r => (r + '00000000').slice(0, 8).replace(/[01]/g, d => d === '1' ? '0' : '1')), true);
+  host.querySelector('#edClr').onclick = () => commit(Array(8).fill(''), true);
+  host.querySelector('#edNum').onchange = e => { showNums = e.target.checked; paint(); };
+  paint();
+  return { rows: () => rows, markWrong(set){ wrong = set; paint(); } };
+}
+
+/* ================= Aufgabenseite ================= */
+function nextOf(id){ const i = TASKS.findIndex(t => t.id === id); return TASKS[i+1] || null; }
+function renderTask(id){
+  const t = TBY[id];
+  if (t.type === 'intro') return renderIntro();
+  const p = PROG[id];
+  const startRows = p && okBits(p.b) ? rowsOfBits(p.b) : Array(8).fill('');
+  const isCopy = t.type === 'copy';
+  shell(`<p><a href="#" id="back">← Menü</a></p><h1>${esc(t.title)}</h1>
+    ${isCopy ? `<div class="vorlage">${svgPic(bitsOfRows(t.target), 56)}<div><b>Vorlage</b><br><span class="small">So klein ist sie wirklich. Schau genau hin!<br>Schwarz = 1, weiß = 0.</span></div></div>` : `<p><b>Baue dieses Bild nur mit Nullen und Einsen.</b> Es gibt keine Vorlage – du erfindest es selbst.</p><p class="small">💡 ${esc(t.hint)}</p>`}
+    <div id="edHost"></div>
+    <div class="row"><button class="btn big" id="chk">${isCopy ? '✔ Prüfen' : '✔ Fertig'}</button><button class="btn alt big" id="nx" style="display:none">Weiter →</button></div>
+    <div id="res" class="msg"></div>`);
+  $('back').onclick = e => { e.preventDefault(); go(renderMenu); };
+  let saveT = null;
+  const ed = makeEditor($('edHost'), {rows: startRows, onChange: rows => {
+    $('res').textContent = ''; $('res').className = 'msg';
+    clearTimeout(saveT);
+    saveT = setTimeout(() => { if (rows.some(r => r.length)) saveProg(id, bitsOfRows(rows), false); }, 700);
+  }});
+  const showNext = () => { const n = nextOf(id); const b = $('nx'); b.style.display = ''; b.textContent = n ? 'Weiter: ' + n.label + ' →' : 'Zur Bilderpost →'; b.onclick = () => go(n && n.type !== 'intro' ? renderTask : renderChat, n && n.id); };
+  if (p && p.d) showNext();
+  $('chk').onclick = () => {
+    clearTimeout(saveT);
+    const bits = bitsOfRows(ed.rows());
+    const res = $('res');
+    if (isCopy) {
+      const tb = bitsOfRows(t.target); const bad = new Set();
+      for (let i = 0; i < 64; i++) if (bits[i] !== tb[i]) bad.add(i);
+      if (!bad.size) { saveProg(id, bits, true); res.className = 'msg ok'; res.textContent = '🎉 Genau richtig! Alle 64 Pixel stimmen.'; showNext(); }
+      else { saveProg(id, bits, false); ed.markWrong(bad); res.className = 'msg err'; res.textContent = bad.size + (bad.size === 1 ? ' Pixel stimmt' : ' Pixel stimmen') + ' noch nicht – sie sind mit ✕ markiert. Vergleiche mit der Vorlage und korrigiere sie.'; }
+    } else {
+      const ones = [...bits].filter(c => c === '1').length;
+      if (ones < 5) { res.className = 'msg err'; res.textContent = 'Da ist noch fast nichts zu sehen. Male dein Bild mit Einsen!'; return; }
+      saveProg(id, bits, true); res.className = 'msg ok'; res.textContent = '✔ Gespeichert. Das kannst du gleich in der Bilderpost verschicken.'; showNext();
+    }
+  };
+}
+function renderIntro(){
+  let cells = [0,1,1,1,1,0,0,1];
+  const draw = () => { $('strip').innerHTML = cells.map((v, i) => `<div class="cell ${v ? 'b' : ''}" data-i="${i}" style="color:${v ? '#fff' : '#161a20'}">${v}</div>`).join(''); $('dg').textContent = cells.join(' '); };
+  shell(`<p><a href="#" id="back">← Menü</a></p><h1>So funktioniert es</h1>
+    <div class="card"><p>Ein Computer-Bild besteht aus vielen kleinen Quadraten, den <b>Pixeln</b>. Bei einem Schwarz-Weiß-Bild kann jedes Pixel nur zwei Dinge sein:</p>
+    <p><b>1 = schwarz</b> &nbsp; und &nbsp; <b>0 = weiß</b></p><p class="small">Ein Pixel ist also genau <b>1 Bit</b>. So steht es auch im Schulbuch auf inf-schule.de.</p></div>
+    <h2>Probiere es aus</h2><p>Tippe auf die Kästchen. Eine Zeile aus 8 Pixeln:</p>
+    <div class="strip" id="strip"></div><div class="digits" id="dg"></div>
+    <p>Ein Bild hat <b>8 Zeilen</b> mit je 8 Pixeln, also 8 × 8 = <b>64 Bit</b>. Du schreibst jede Zeile als acht Nullen und Einsen auf.</p>
+    <p>Die Vorlagen sind absichtlich <b>ganz klein</b>, so klein wie Buchstaben – genau so klein sieht ein Computer-Pixelbild auch aus. Schau genau hin!</p>
+    <div class="row"><button class="btn big" id="ok">Verstanden – los!</button></div>`);
+  draw();
+  $('strip').onclick = e => { const c = e.target.closest('.cell'); if (!c) return; cells[+c.dataset.i] ^= 1; draw(); };
+  $('back').onclick = e => { e.preventDefault(); go(renderMenu); };
+  $('ok').onclick = () => { saveProg('intro', '0'.repeat(64), true); go(renderTask, 'herz'); };
+}
+
+/* ================= Bilderpost (Chat) ================= */
+function bubble(k, m){
+  const d = document.createElement('div');
+  d.className = 'bub' + (ME && m.k === ME.key ? ' me' : ''); d.dataset.k = k;
+  let open = false;
+  const paint = () => {
+    d.innerHTML = `<div class="who">${esc(m.n || '?')} · ${m.t ? hhmm(m.t) : ''}</div>` + (open
+      ? `${svgPic(m.b, 112, true)}<div class="hint">tippen = wieder Zahlen</div>`
+      : `<div class="bits">${esc(m.b)}</div><div class="hint">🔒 tippen zum Decodieren</div>`);
+  };
+  d.onclick = () => { open = !open; paint(); };
+  paint(); return d;
+}
+function chatPoller(listEl, mk){
+  const seen = new Set();
+  const tick = async () => {
+    try {
+      const c = await DB.chat(); const ks = Object.keys(c).sort();
+      const near = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight < 80;
+      let added = false;
+      ks.forEach(k => { if (!seen.has(k) && c[k] && okBits(c[k].b)) { seen.add(k); listEl.appendChild(mk(k, c[k])); added = true; } });
+      if (added && (near || seen.size === ks.length)) listEl.scrollTop = listEl.scrollHeight;
+    } catch(e){}
+  };
+  tick(); every(2000, tick);
+}
+function renderChat(){
+  const mine = TASKS.filter(t => PROG[t.id] && okBits(PROG[t.id].b) && t.type !== 'intro' && PROG[t.id].b.includes('1'));
+  let sel = null, lastSend = 0;
+  shell(`<p><a href="#" id="back">← Menü</a></p><h1>💬 Bilderpost</h1>
+    <p class="small">Hier siehst du nur Nullen und Einsen. <b>Tippe auf eine Nachricht</b>, um das Bild zu decodieren.</p>
+    <div class="chat" id="chat"></div>
+    <h2>Dein Bild senden</h2>
+    ${mine.length ? `<div class="pick" id="pick">${mine.map(t => `<button data-id="${t.id}">${svgPic(PROG[t.id].b, 44)}<span>${esc(t.label)}</span></button>`).join('')}</div>
+    <button class="btn big" id="send" disabled>📤 Senden</button>` : `<p>Du hast noch kein Bild. Baue zuerst eins im <a href="#" id="toMenu">Menü</a>.</p>`}
+    <div id="res" class="msg"></div>`);
+  $('back').onclick = e => { e.preventDefault(); go(renderMenu); };
+  const tm = $('toMenu'); if (tm) tm.onclick = e => { e.preventDefault(); go(renderMenu); };
+  chatPoller($('chat'), bubble);
+  if (!mine.length) return;
+  $('pick').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel = b.dataset.id; document.querySelectorAll('#pick button').forEach(x => x.classList.toggle('sel', x === b)); $('send').disabled = false; };
+  $('send').onclick = async () => {
+    if (!sel) return;
+    if (Date.now() - lastSend < 3000) { $('res').className = 'msg err'; $('res').textContent = 'Kurz warten …'; return; }
+    lastSend = Date.now(); $('send').disabled = true;
+    const bits = PROG[sel].b;
+    await flyAnim(bits);
+    try { await DB.pushChat({n: ME.name, k: ME.key, b: bits}); $('res').className = 'msg ok'; $('res').textContent = 'Gesendet!'; }
+    catch(e){ $('res').className = 'msg err'; $('res').textContent = 'Senden hat nicht geklappt – bitte noch einmal.'; }
+    setTimeout(() => { const s = $('send'); if (s) s.disabled = !sel; }, 1500);
+  };
+}
+function flyAnim(bits){
+  return new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'fly';
+    ov.innerHTML = '<div class="cap" id="flyCap">Dein Bild: 8 Zeilen …</div>'; document.body.appendChild(ov);
+    const vw = innerWidth, vh = innerHeight, cs = Math.min(34, (vw - 40) / 8), gx = (vw - 8*cs) / 2, gy = vh * 0.28;
+    const lw = Math.min(12, (vw - 16) / 64), lx = (vw - 64*lw) / 2, ly = gy + 4*cs - cs/2;
+    const sp = [];
+    for (let i = 0; i < 64; i++) {
+      const s = document.createElement('span'); s.textContent = bits[i];
+      const left = gx + (i % 8) * cs, top = gy + ((i / 8) | 0) * cs;
+      s.style.cssText = `left:${left}px;top:${top}px;width:${cs}px;height:${cs}px;line-height:${cs}px;font-size:${cs*0.75}px;${bits[i]==='1' ? 'background:#161a20;color:#fff;' : 'border:1px solid #bbb;'}`;
+      s._l = left; s._t = top; ov.appendChild(s); sp.push(s);
+    }
+    setTimeout(() => {
+      $('flyCap').textContent = 'Zeile für Zeile hintereinander …';
+      sp.forEach((s, i) => { const r = (i / 8) | 0; s.style.transition = `transform .8s ease ${r * 110}ms, background .5s ${r*110}ms, border-color .5s`; s.style.transform = `translate(${lx + i*lw - s._l}px,${ly - s._t}px) scale(${lw / cs})`; s.style.background = 'transparent'; s.style.color = '#161a20'; s.style.border = '0'; });
+    }, 1100);
+    setTimeout(() => { $('flyCap').textContent = 'Eine lange Kette – ab in den Chat!'; }, 2400);
+    setTimeout(() => { ov.style.transform = 'translateY(45vh) scale(.5)'; ov.style.opacity = '0'; }, 3000);
+    setTimeout(() => { ov.remove(); res(); }, 3700);
+  });
+}
+
+/* ================= Lehrkraft ================= */
+function renderTeacherGate(msg){
+  ME = null;
+  shell(`<h1>Lehrkraft</h1><p>Passwort:</p><input id="pw" type="password" class="nm" autocomplete="off"><button class="btn big" id="ok">Öffnen</button><div class="msg err" id="m">${msg || ''}</div><p class="small"><a href="#" id="bk">← zurück</a></p>`);
+  const run = () => { if ($('pw').value === (CFG.teacherPw || 'hvh73')) { sessionStorage.setItem('bc_t', '1'); go(renderTeacher); } else $('m').textContent = 'Falsch.'; };
+  $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') run(); }); $('bk').onclick = e => { e.preventDefault(); go(renderLogin); };
+  $('pw').focus();
+}
+function renderTeacher(){
+  if (sessionStorage.getItem('bc_t') !== '1') return renderTeacherGate();
+  ME = null;
+  const link = location.origin + location.pathname + (new URLSearchParams(location.search).get('db') ? '?db=' + encodeURIComponent(new URLSearchParams(location.search).get('db')) : '');
+  const cols = TASKS.filter(t => t.type !== 'intro');
+  let tab = 'class', users = {};
+  shell(`<h1>Lehreransicht</h1>
+    ${DB.mode === 'local' ? `<div class="warn"><b>Testmodus:</b> In <code>config.js</code> ist noch keine Datenbank eingetragen. Die Schüler an anderen Geräten sind dann nicht sichtbar. Anleitung steht in <code>NOTIZEN.md</code>.</div>` : ''}
+    <p>Schüler-Link: <input id="lk" readonly value="${esc(link)}" style="width:min(100%,440px);font:inherit;padding:4px"> <button class="btn" id="cp">Kopieren</button> <button class="btn alt" id="qrb">QR</button></p>
+    <div id="qr" style="max-width:240px"></div>
+    <div class="tabs"><button id="tC" class="on">👥 Klasse</button><button id="tH">💬 Chat live</button><button id="tX">⚙ Mehr</button></div>
+    <div id="pane"></div>`);
+  $('cp').onclick = () => { $('lk').select(); try { navigator.clipboard.writeText(link); } catch(e){ document.execCommand('copy'); } $('cp').textContent = 'Kopiert ✔'; setTimeout(() => { const c = $('cp'); if (c) c.textContent = 'Kopieren'; }, 1500); };
+  $('qrb').onclick = () => { const q = $('qr'); if (q.innerHTML) { q.innerHTML = ''; return; } try { const qr = qrcode(0, 'M'); qr.addData(link); qr.make(); q.innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true}); } catch(e){} };
+  const setTab = t => { tab = t; [['C','class'],['H','chat'],['X','more']].forEach(([x, n]) => $('t' + x).classList.toggle('on', n === t)); draw(); };
+  $('tC').onclick = () => setTab('class'); $('tH').onclick = () => setTab('chat'); $('tX').onclick = () => setTab('more');
+  async function loadUsers(){ try { users = (await DB.get('users')) || {}; if (tab === 'class') drawClass(); } catch(e){ const p = $('upd'); if (p) p.textContent = '⚠ keine Verbindung'; } }
+  function drawClass(){
+    const ks = Object.keys(users).sort((a, b) => (users[a].name || a).localeCompare(users[b].name || b, 'de'));
+    const rows = ks.map(k => {
+      const u = users[k], pg = u.prog || {};
+      const n = TASKS.filter(t => pg[t.id] && pg[t.id].d).length;
+      const tds = cols.map(t => { const p = pg[t.id]; if (!p || !okBits(p.b) || !p.b.includes('1')) return '<td>–</td>'; return `<td><button data-u="${esc(k)}" data-t="${t.id}" title="${esc(t.label)}">${svgPic(p.b, 26)}<div>${p.d ? '✔' : '…'}</div></button></td>`; }).join('');
+      return `<tr><td class="nm2"><button data-u="${esc(k)}">${esc(u.name || k)}</button></td>${tds}<td>${n}/${TASKS.length}</td><td>${ago(u.seen)}</td></tr>`;
+    }).join('');
+    $('pane').innerHTML = `<p class="small" id="upd">${ks.length} Schüler · aktualisiert ${hhmm(Date.now())} · ✔ fertig, … angefangen</p>
+      <div style="overflow-x:auto"><table class="t"><tr><th>Name</th>${cols.map(t => `<th>${esc(t.label)}</th>`).join('')}<th>Summe</th><th>zuletzt</th></tr>${rows || `<tr><td colspan="${cols.length + 3}">Noch niemand angemeldet.</td></tr>`}</table></div>`;
+    $('pane').querySelectorAll('button[data-u]').forEach(b => b.onclick = () => showUser(b.dataset.u));
+  }
+  function showUser(k){
+    const u = users[k]; if (!u) return; const pg = u.prog || {};
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div><h2 style="margin-top:0">${esc(u.name || k)}</h2><p class="small">zuletzt aktiv ${ago(u.seen)}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">${cols.filter(t => pg[t.id] && okBits(pg[t.id].b) && pg[t.id].b.includes('1')).map(t => `<div style="text-align:center">${svgPic(pg[t.id].b, 120)}<div class="small">${pg[t.id].d ? '✔' : '…'} ${esc(t.label)}</div></div>`).join('') || 'Noch keine Bilder.'}</div>
+      <div class="row"><button class="btn alt" id="mc">Schließen</button><button class="btn alt" id="md">Schüler löschen</button></div></div>`;
+    document.body.appendChild(m);
+    m.onclick = e => { if (e.target === m) m.remove(); }; m.querySelector('#mc').onclick = () => m.remove();
+    m.querySelector('#md').onclick = async () => { if (confirm('„' + (u.name || k) + '“ wirklich löschen?')) { await DB.set('users/' + k, null); m.remove(); loadUsers(); } };
+  }
+  function drawChat(){
+    $('pane').innerHTML = `<div class="chat" id="tchat" style="height:60vh"></div><p class="small">Live – neue Nachrichten erscheinen automatisch, Bilder sind schon decodiert.</p>`;
+    chatPoller($('tchat'), (k, m) => { const d = document.createElement('div'); d.className = 'tmsg'; d.innerHTML = `${svgPic(m.b, 64)}<div><b>${esc(m.n || '?')}</b> <span class="small">${m.t ? hhmm(m.t) : ''}</span><div class="bits">${esc(m.b)}</div></div>`; return d; });
+  }
+  function drawMore(){
+    $('pane').innerHTML = `<div class="row"><button class="btn alt" id="ex">Alle Daten als Datei speichern (JSON)</button><button class="btn alt" id="cc">Chat leeren</button></div>`;
+    $('ex').onclick = async () => { const data = {users: await DB.get('users'), chat: await DB.chat()}; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'})); a.download = 'bilder-codieren-daten.json'; a.click(); };
+    $('cc').onclick = async () => { if (confirm('Chat wirklich leeren?')) { await DB.clearChat(); } };
+  }
+  function draw(){ clearTimers(); every(5000, loadUsers); if (tab === 'class') { drawClass(); loadUsers(); } else if (tab === 'chat') drawChat(); else drawMore(); }
+  draw();
+}
+
+/* ================= Start ================= */
+(function init(){
+  const q = new URLSearchParams(location.search);
+  if (q.has('lehrer')) return sessionStorage.getItem('bc_t') === '1' ? renderTeacher() : renderTeacherGate();
+  const key = localStorage.getItem('bc_me'), nm = localStorage.getItem('bc_name');
+  if (key && nm) { renderLogin(); $('nm').value = nm; login(nm, true); } else renderLogin();
+})();
+</script>
+</body>
+</html>
