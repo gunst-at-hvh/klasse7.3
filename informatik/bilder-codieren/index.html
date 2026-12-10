@@ -466,7 +466,7 @@ function renderIntro(step){
     `<p>Probiere eine Zeile aus 8 Pixeln. Tippe auf die Kästchen:</p><div class="strip" id="strip"></div><div class="digits" id="dg"></div>
      <div class="card"><p>Ein 8×8-Bild hat <b>8 Zeilen</b> mit je 8 Pixeln, also 8 × 8 = <b>64 Bit</b>. Du schreibst jede Zeile als acht Nullen und Einsen auf.</p>
      <p>Die Vorlagen sind absichtlich <b>ganz klein</b>. Genau so klein sieht ein Computer-Pixelbild auch aus. Schau genau hin!</p>
-     <p class="small">Anmerkung: In manchen Programmen ist es genau umgekehrt (<b>1 = weiß, 0 = schwarz</b>). Das ist nur eine Absprache. Wir nehmen hier 1 = schwarz. So steht es auch im Schulbuch auf inf-schule.de.</p></div>`
+     <p class="small">Anmerkung: Eigentlich ist es oft andersherum, denn bei Licht denkt man so: <b>schwarz = Licht aus = 0</b> und <b>weiß = Licht an = 1</b>. Das ist nur eine Absprache. Wir nehmen hier 1 = schwarz, so steht es auch im Schulbuch auf inf-schule.de.</p></div>`
   ];
   shell(`<p><a href="#" id="back">← Menü</a></p><h1>${step + 1}/4 · ${titles[step]}</h1>${body[step]}
     <div class="row"><button class="btn alt big" id="prv" ${step === 0 ? 'disabled' : ''}>← Zurück</button><button class="btn big" id="nxt">${step === 3 ? 'Verstanden – los!' : 'Weiter →'}</button></div>`);
