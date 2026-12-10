@@ -31,3 +31,6 @@ Ohne `dbUrl` läuft die Seite im **Testmodus** (Daten nur im eigenen Browser). Z
 
 Datenstruktur: `bc/users/<name>/{name,seen,prog/<aufgabe>:{b:64 Bit,d:0|1,t}}`, `bc/chat/<id>:{n,k,b,t}`.
 Technik: Polling (Chat alle 2 s, Lehrer-Tabelle alle 5 s); bei Offline werden Speicherungen nachgeholt.
+
+## Testversion für Kollegen
+Link: `.../bilder-codieren/?test=1` – gleiche Seite, aber komplett getrennte Daten (Datenbank-Pfad `bc/test`, eigene Browser-Speicherung). Gelbes Banner oben. Lehreransicht in der Testversion: Passwort `test` (oder `teacherPwTest` in `config.js`). Aufräumen: in der Testversion Lehreransicht -> Mehr -> "Alle Schüler und Chat löschen". Die Klassendaten bleiben davon unberührt; die Firebase-Regel für `bc` deckt `bc/test` mit ab.
