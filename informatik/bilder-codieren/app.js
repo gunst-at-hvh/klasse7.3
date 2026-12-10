@@ -99,8 +99,8 @@ async function flush(){
   if (flushing || !ME) return; flushing = true;
   while (dirty.size) {
     setSync('busy');
-    const id = [...dirty][0];
-    try { await DB.set(`users/${ME.key}/prog/${id}`, PROG[id]); dirty.delete(id); await DB.patch('users/' + ME.key, {seen: Date.now(), name: ME.name}); }
+    const id = [...dirty][0], sent = PROG[id];
+    try { await DB.set(`users/${ME.key}/prog/${id}`, sent); if (PROG[id] === sent) dirty.delete(id); /* nur abhaken, wenn nichts Neueres gespeichert wurde */ await DB.patch('users/' + ME.key, {seen: Date.now(), name: ME.name}); }
     catch(e){ setSync('off'); flushing = false; setTimeout(flush, 5000); return; }
   }
   setSync('ok'); flushing = false;
