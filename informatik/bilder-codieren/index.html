@@ -58,7 +58,7 @@ svg.pic{border:1px solid #161a20;background:#fff;display:block;flex:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .strip{display:flex;gap:4px;margin:10px 0}
 .strip .cell{width:42px;height:42px;font-size:20px}
-.digits{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;letter-spacing:.3em}
+.digits{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:.12em;white-space:nowrap}
 /* chat */
 .chat{background:#fff;border:2px solid #161a20;border-radius:12px;height:50vh;min-height:260px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
 .bub{max-width:88%;border:2px solid #161a20;border-radius:12px;padding:6px 10px;background:#fff;cursor:pointer;align-self:flex-start}
@@ -368,7 +368,7 @@ function renderIntro(){
   const draw = () => { $('strip').innerHTML = cells.map((v, i) => `<div class="cell ${v ? 'b' : ''}" data-i="${i}" style="color:${v ? '#fff' : '#161a20'}">${v}</div>`).join(''); $('dg').textContent = cells.join(' '); };
   shell(`<p><a href="#" id="back">← Menü</a></p><h1>So funktioniert es</h1>
     <div class="card"><p>Ein Computer-Bild besteht aus vielen kleinen Quadraten, den <b>Pixeln</b>. Bei einem Schwarz-Weiß-Bild kann jedes Pixel nur zwei Dinge sein:</p>
-    <p><b>1 = schwarz</b> &nbsp; und &nbsp; <b>0 = weiß</b></p><p class="small">Ein Pixel ist also genau <b>1 Bit</b>. So steht es auch im Schulbuch auf inf-schule.de.</p></div>
+    <p><b>1 = schwarz</b> &nbsp; und &nbsp; <b>0 = weiß</b></p><p class="small">Ein Pixel ist also genau <b>1 Bit</b>. So steht es auch im Schulbuch auf inf-schule.de.</p><p class="small">Anmerkung: In manchen Programmen ist es genau umgekehrt (<b>1 = weiß, 0 = schwarz</b>). Das ist nur eine Absprache. Wir nehmen hier 1 = schwarz.</p></div>
     <h2>Probiere es aus</h2><p>Tippe auf die Kästchen. Eine Zeile aus 8 Pixeln:</p>
     <div class="strip" id="strip"></div><div class="digits" id="dg"></div>
     <p>Ein Bild hat <b>8 Zeilen</b> mit je 8 Pixeln, also 8 × 8 = <b>64 Bit</b>. Du schreibst jede Zeile als acht Nullen und Einsen auf.</p>
