@@ -293,7 +293,7 @@ function renderMenu(){
 /* ================= Editor ================= */
 function makeEditor(host, opts){
   // opts: rows(8 strings), onChange(rows), wrong(set of indices) optional
-  let showCells = false, rows = opts.rows.slice(), hist = [rows.join('|')], hi = 0, showNums = false, wrong = new Set();
+  let showCells = true, rows = opts.rows.slice(), hist = [rows.join('|')], hi = 0, showNums = false, wrong = new Set();
   host.innerHTML = `<div class="ed"><div class="rows" id="edRows">${rows.map((_, i) => `<label><span class="ln">${i+1}</span><input class="ri" data-i="${i}" maxlength="8" inputmode="numeric" autocomplete="off" aria-label="Zeile ${i+1}"><span class="rv"></span></label>`).join('')}</div>
     <div class="prev" id="edPrev"></div></div>
     <div class="tools"><button id="edUndo">↶ Zurück</button><button id="edRedo">↷ Wieder</button><button id="edInv">◐ Tauschen 0↔1</button><button id="edClr">🗑 Leeren</button><button id="edCN">🔢 Zahlen im Bild</button><label><input type="checkbox" id="edNum"> Dezimalzahl je Zeile</label></div>
@@ -349,7 +349,9 @@ function makeEditor(host, opts){
   host.querySelector('#edRedo').onclick = () => mv(1);
   host.querySelector('#edInv').onclick = () => commit(rows.map(r => (r + '00000000').slice(0, 8).replace(/[01]/g, d => d === '1' ? '0' : '1')), true);
   host.querySelector('#edClr').onclick = () => commit(Array(8).fill(''), true);
-  host.querySelector('#edCN').onclick = e => { showCells = !showCells; e.target.style.background = showCells ? '#ffe98a' : ''; e.target.textContent = showCells ? '🔢 Zahlen im Bild: AN' : '🔢 Zahlen im Bild'; paint(); };
+  const cnBtn = host.querySelector('#edCN');
+  const cnLook = () => { cnBtn.style.background = showCells ? '#ffe98a' : ''; cnBtn.textContent = showCells ? '🔢 Zahlen im Bild: AN' : '🔢 Zahlen im Bild: AUS'; };
+  cnBtn.onclick = () => { showCells = !showCells; cnLook(); paint(); }; cnLook();
   host.querySelector('#edNum').onchange = e => { showNums = e.target.checked; paint(); };
   paint();
   return { rows: () => rows, markWrong(set){ wrong = set; paint(); } };
