@@ -331,15 +331,20 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
   var msg = document.getElementById('copymsg');
   document.getElementById('copybtn').addEventListener('click', function(){
     var el = document.getElementById('txt'), text = el.value;
-    function ok(){ msg.textContent = 'Kopiert. Jetzt in Writer einfügen.'; }
-    function fallback(){
-      el.focus(); el.select();
-      try { document.execCommand('copy') ? ok() : (msg.textContent = 'Text ist markiert. Drücke Strg + C.'); }
-      catch(e) { msg.textContent = 'Text ist markiert. Drücke Strg + C.'; }
+    var done = false;
+    el.focus(); el.select(); el.setSelectionRange(0, text.length);
+    try { done = document.execCommand('copy'); } catch(e) { done = false; }
+    if (done) {
+      msg.textContent = 'Kopiert. Jetzt in Writer einfügen. (Klappt es nicht: Strg + C, der Text ist markiert.)';
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){
+        msg.textContent = 'Kopiert. Jetzt in Writer einfügen. (Klappt es nicht: Strg + C, der Text ist markiert.)';
+      }, function(){
+        msg.textContent = 'Der Text ist markiert. Drücke jetzt Strg + C.';
+      });
+    } else {
+      msg.textContent = 'Der Text ist markiert. Drücke jetzt Strg + C.';
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(ok, fallback);
-    } else { fallback(); }
   });
 })();
 </script>
