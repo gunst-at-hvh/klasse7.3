@@ -48,6 +48,7 @@
   .goal img { height:auto; border:2px solid var(--line); cursor:zoom-in; max-width:100%; }
   .goal .p1 { width: 38%; } .goal .p2 { width: calc(62% - 12px); }
   .goal img.big { width:100%; cursor:zoom-out; }
+  textarea#txt { display:block; width:100%; font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height:1.45; background: var(--soft); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0 0; resize: none; }
   hr { border:0; border-top: 2px solid var(--line); margin: 22px 0; }
   .part { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 22px 0 8px; }
 </style>
@@ -98,7 +99,7 @@
       <h2>Text kopieren und einfügen</h2>
       <p><button id="copybtn" type="button">Text kopieren</button><span class="msg" id="copymsg"></span></p>
       <p>In Writer: <kbd>Strg</kbd> + <kbd>V</kbd></p>
-      <pre id="txt">Der Rotfuchs
+      <textarea id="txt" readonly rows="24" aria-label="Beispieltext zum Kopieren">Der Rotfuchs
 
 Der Rotfuchs ist ein Raubtir und gehört zur Familie der Hunde. Er ist die häufigste Fuchsart und lebt fast überall auf der Nordhalbkugel. Füchse sind schlau, schnell und sehr vorsichtig. Wer einen Fuchs sehen möchte, braucht Geduld, denn die Tiere hören und riechen Menschen schon von weitem und verschwinden meistens, bevor man sie bemerkt. In Märchen und Fabeln gilt der Fuchs deshalb oft als klug und listig. Sein Name kommt von seinem Fell, aber nicht jeder Rotfuchs ist wirklich rot: Es gibt auch silbergraue und fast schwarze Tiere. In der Natur wird ein Fuchs meist nur wenige Jahre alt, denn sein Leben ist gefährlich. Trotzdem hat er sich gut an das Leben in der Nähe von Menschen angepasst.
 
@@ -119,7 +120,7 @@ Essensreste
 
 Familie
 
-Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf und lernen von ihren Eltern, wie man jagt. Im Herbst suchen sich die jungen Füchse ein eigenes Revier.</pre>
+Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf und lernen von ihren Eltern, wie man jagt. Im Herbst suchen sich die jungen Füchse ein eigenes Revier.</textarea>
     </div>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
@@ -327,11 +328,10 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
 
   var msg = document.getElementById('copymsg');
   document.getElementById('copybtn').addEventListener('click', function(){
-    var el = document.getElementById('txt'), text = el.textContent;
+    var el = document.getElementById('txt'), text = el.value;
     function ok(){ msg.textContent = 'Kopiert. Jetzt in Writer einfügen.'; }
     function fallback(){
-      var r = document.createRange(); r.selectNodeContents(el);
-      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      el.focus(); el.select();
       try { document.execCommand('copy') ? ok() : (msg.textContent = 'Text ist markiert. Drücke Strg + C.'); }
       catch(e) { msg.textContent = 'Text ist markiert. Drücke Strg + C.'; }
     }
