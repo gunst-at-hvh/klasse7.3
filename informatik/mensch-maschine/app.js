@@ -186,20 +186,36 @@ const PAIRS = [[KI.toArr(HERZ), FLIP(HERZ, [9, 26, 43])], [KI.toArr(HERZ), SHIFT
 function panels(){ return [
   {ch:0, t:'live', id:'g1', title:'Das Rate-Spiel'},
   {ch:1, t:'gallery', id:'b8'},
-  {ch:1, id:'b9', cap:'Manche Bilder sind [[Müll]]. Aus Müll lernt die Maschine Quatsch.', sub:'Schau zum Beamer: Wir räumen den Datensatz auf.'},
-  {ch:2, img:'c1', id:'b1', cap:'Die Maschine sieht nur [[Nullen]] und [[Einsen]].', sub:'Kein Bild. Keine Wörter.'},
-  {ch:2, t:'pw', id:'b2'},
+  {ch:1, soft:1, id:'b9', cap:'Das sind unsere [[Daten]] vom letzten Mal. Manche sind unbrauchbar, zum Beispiel ein Bild mit nur 2 Pixeln.', sub:'Aus unbrauchbaren Daten lernt die Maschine Quatsch. Schau zum Beamer: Wir räumen auf.'},
+  {ch:2, soft:1, img:'c1', id:'b1', cap:'Die Maschine sieht nur [[Nullen]] und [[Einsen]].', sub:'Kein Bild. Jedes Feld ist eindeutig: 0 oder 1.'},
   {ch:2, t:'diff', id:'b3', pair:0},
-  {ch:2, id:'b7', cap:'Eine Maschine arbeitet [[digital]]: Jedes Feld ist [[eindeutig]], 0 oder 1.', sub:'Ein Fehler in den Nullen und Einsen, und es ist ein anderes Bild.'},
-  {ch:2, id:'b5', cap:'Wir Menschen [[deuten]] trotzdem richtig: Auch ein schiefes Herz ist ein Herz.', sub:'Die Maschine kann das nicht von allein.'},
-  {ch:2, id:'b6', cap:'Sie sucht das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ähnlichste Beispiel ist ihr Tipp.'},
-  {ch:2, t:'try', id:'t1'},
-  {ch:3, img:'l1', id:'c1', cap:'Man kann sie aber [[trainieren]]: Sie lernt aus vielen [[Beispielen]].', sub:'Das nennt man [[maschinelles Lernen]].'},
+  {ch:2, soft:1, id:'b5', cap:'Wir Menschen [[deuten]] oder [[interpretieren]] trotzdem richtig.', sub:'Auch ein schiefes Herz erkennen wir als Herz.'},
+  {ch:2, soft:1, id:'b6', cap:'Die Maschine vergleicht die Daten und wählt das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ist das ähnlichste Beispiel, mit den größten Gemeinsamkeiten. Das ist ihr Tipp.'},
+  {ch:3, soft:1, img:'l1', id:'c1', cap:'Man kann die Maschine aber [[trainieren]]. Das machen wir jetzt.', sub:'Male etwas und sieh, was sie erkennt. Dann füge es zu den Daten hinzu.'},
+  {ch:3, t:'try', id:'t1'},
+  {ch:4, t:'ready', id:'rd'},
   {ch:4, t:'live', id:'g2', title:'Mensch gegen Maschine'},
   {ch:4, t:'fin', img:'f1', id:'f1', list:['Eine Maschine braucht [[eindeutige]] Eingaben: 0 oder 1.', 'Sie [[versteht]] nichts. Sie vergleicht nur Zahlen.', 'Man kann sie [[trainieren]]: maschinelles Lernen.', 'Das ist ein Teil der [[KI]], der künstlichen Intelligenz.']}
 ]; }
 const pids = p => p.ids || (p.id ? [p.id] : []);
-function reach(){ if (FREE || (LIVE && LIVE.free)) return ALL.length - 1; for (let i = 0; i < ALL.length; i++) { if (pids(ALL[i].p).some(id => !D[id])) return i; if (ALL[i].p.id === 'g1' && !(LIVE && LIVE.rel)) return i; } return ALL.length - 1; }
+let SKIPG = false; try { SKIPG = localStorage.getItem(SK+'skipg') === '1'; } catch(e){}
+function reach(){
+  if (FREE || (LIVE && LIVE.free)) return ALL.length - 1;
+  for (let i = 0; i < ALL.length; i++) {
+    const p = ALL[i].p;
+    if (p.id === 'g1') { if (SKIPG) continue; if (!D.g1 || !(LIVE && LIVE.rel)) return i; continue; }
+    if (!p.soft && pids(p).some(id => !D[id])) return i;
+    if (p.id === 'rd' && !(LIVE && LIVE.go)) return i;
+  }
+  return ALL.length - 1;
+}
+function pwAsk(text, cb){
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card">${esc(text)}<div class="row"><input id="apw" class="pw" type="password" autocomplete="off" autocapitalize="off" style="width:8em"><button class="btn" id="aok" type="button">OK</button></div><div class="msg" id="am"></div><div class="row"><button class="btn alt" id="ax" type="button">Zurück</button></div></div>`;
+  document.body.appendChild(o); o.querySelector('#ax').onclick = () => o.remove();
+  const chk = () => { if (o.querySelector('#apw').value.trim().toLowerCase() === 'hvh') { o.remove(); cb(); } else o.querySelector('#am').textContent = 'Falsch.'; };
+  o.querySelector('#aok').onclick = chk; o.querySelector('#apw').addEventListener('keydown', e => { if (e.key === 'Enter') chk(); }); o.querySelector('#apw').focus();
+}
 let FREE = false; try { FREE = localStorage.getItem(SK+'free') === '1'; } catch(e){}
 function freeDialog(){
   const o = document.createElement('div'); o.className = 'overlay';
@@ -231,14 +247,14 @@ function renderApp(){
 }
 function goto(i){
   if (i < 0 || i >= N || i > reach()) return;
-  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${6.5 - 87*CUR}%)`;
+  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${-100*CUR}%)`;
   ALL.forEach((a, k) => a.el.classList.toggle('act', k===CUR));
   const a = ALL[CUR]; if (a.on) a.on();
   refresh();
   if (!localStorage.getItem(SK+'hint') && a.el.querySelector('.gw:not(.ok)')) {
     localStorage.setItem(SK+'hint','1');
     const o = document.createElement('div'); o.className='overlay';
-    o.innerHTML = '<div class="card">Tippe die <span style="color:#aaa">grauen Wörter</span> selbst ab.<br>So merkst du sie dir.<div class="row"><button class="btn">OK</button></div></div>';
+    o.innerHTML = '<div class="card">Die <span style="color:#aaa">grauen Wörter</span> kannst du abtippen (freiwillig).<br>Dann wird die Seite grün.<div class="row"><button class="btn">OK</button></div></div>';
     o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o);
   }
 }
@@ -302,10 +318,11 @@ function buildPanel(p, i){
   if (p.t === 'try') return tryPanel(el, p, chip, result, done);
   if (p.t === 'gallery') return galleryPanel(el, p, chip, result, done);
   if (p.t === 'live') return livePanel(el, p, chip, result);
+  if (p.t === 'ready') return readyPanel(el, p, chip, result, done);
   const pic = p.img ? `<div class="picw"><img class="pic" src="${IMG[p.img]}" alt=""></div>` : '';
-  const list = p.list ? '<ol class="ms">' + p.list.map(x => '<li>' + ghostify(esc(x)) + '</li>').join('') + '</ol>' : '';
+  const list = p.list ? '<ol class="ms">' + p.list.map(x => '<li>' + esc(x).replace(/\[\[([^\]]+)\]\]/g, '<b>$1</b>') + '</li>').join('') + '</ol>' : '';
   el.innerHTML = `${chip}${pic}${p.cap ? `<div class="cap">${ghostify(esc(p.cap))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${list}`;
-  if (p.id) wireWords(el, done, () => mark(p.id));
+  if (p.t === 'fin') result.on = () => mark(p.id); else if (p.id) wireWords(el, done, () => mark(p.id));
   return result;
 }
 
@@ -336,36 +353,51 @@ function diffPanel(el, p, chip, result, done){
   if (done) ok(); return result;
 }
 /* Probier die Maschine: wie die Testseite */
+function bing(n){ try { const A = window.AudioContext || window.webkitAudioContext, c = bing.c || (bing.c = new A()), o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 520 + 130*n; g.gain.setValueAtTime(.25, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .35); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .36); } catch(e){} }
+const NEED = 3;
 function tryPanel(el, p, chip, result, done){
-  E0.opts.shift = E0.opts.scale = E0.opts.mirror = true;
-  el.innerHTML = `${chip}<div class="tryw"><section class="tcard"><p class="task">Male: <span id="tt"></span></p><p class="hint">Während du malst, rät die Maschine mit.</p><div class="ed"></div><div class="row"><button class="btn alt" id="tc" type="button">Löschen</button><button class="btn" id="td" type="button">Fertig</button><button class="btn alt" id="tn" type="button">Neue Aufgabe</button></div><div class="msg" id="tm"></div></section><section class="tcard"><h2 class="h2">Was die Maschine meint</h2><div class="kib" id="tk"></div></section></div><p class="small"><a href="#" id="tskip">Überspringen</a></p>`;
-  const kib = el.querySelector('#tk'), msg = el.querySelector('#tm'); let target = null, doneOnce = !!done;
+  E0.opts.shift = E0.opts.scale = E0.opts.mirror = true; E0.opts.shared = true;
+  let cnt = +(E.tn || 0); if (done && cnt < NEED) cnt = NEED;
+  el.innerHTML = `${chip}<div class="cntw"><div class="cnt" id="tcnt"></div><div class="small" id="tcm"></div></div><div class="tryw"><section class="tcard"><p class="task">Male: <span id="tt"></span></p><p class="hint">Die Maschine rät mit. Dann: <b>Zu den Daten hinzufügen</b>.</p><div class="ed"></div><div class="row"><button class="btn alt" id="tc" type="button">Löschen</button><button class="btn" id="td" type="button">➕ Hinzufügen</button><button class="btn alt" id="tn" type="button">Neue Aufgabe</button></div><div class="msg" id="tm"></div></section><section class="tcard"><h2 class="h2">Was die Maschine meint</h2><div class="kib" id="tk"></div></section></div>`;
+  const kib = el.querySelector('#tk'), msg = el.querySelector('#tm'); let target = null, busy = false;
+  const cn = () => { el.querySelector('#tcnt').innerHTML = Array.from({length: Math.max(NEED, cnt)}, (_, i) => `<span class="cb${i < cnt ? ' on' : ''}">${i < cnt ? '✔' : ''}</span>`).join(''); el.querySelector('#tcm').textContent = cnt >= NEED ? '✔ ' + cnt + ' geschafft! Male weiter, wenn du die Maschine noch mehr trainieren willst. Sonst: weiter ▶' : cnt + ' von ' + NEED + ' geschafft'; };
   const draw = b => { kib.innerHTML = detailHtml(KI.toArr(b), E0); };
-  const cs = window.innerWidth >= 820 ? 44 : Math.max(26, Math.min(40, Math.floor((Math.min(window.innerWidth, 520) * 0.84 - 40) / 8)));
+  const cs = window.innerWidth >= 820 ? Math.max(28, Math.min(44, Math.floor((window.innerHeight - 400) / 8))) : Math.max(26, Math.min(40, Math.floor((Math.min(window.innerWidth, 520) * 0.84 - 40) / 8)));
   const ed = pixEditor(el.querySelector('.ed'), '0'.repeat(64), cs, draw);
-  const nu = () => { const ids = CLASSES.map(c => c.id).filter(i => i !== target); target = pick(ids); el.querySelector('#tt').textContent = lab(target); ed.clear(); msg.className = 'msg'; msg.textContent = ''; draw('0'.repeat(64)); };
-  nu();
+  const nu = () => { const ids = CLASSES.map(c => c.id).filter(i => i !== target); target = pick(ids); el.querySelector('#tt').textContent = lab(target); ed.clear(); msg.className = 'msg'; msg.textContent = ''; draw('0'.repeat(64)); busy = false; };
+  nu(); cn();
   el.querySelector('#tc').onclick = () => ed.clear();
   el.querySelector('#tn').onclick = nu;
-  el.querySelector('#td').onclick = () => {
+  el.querySelector('#td').onclick = async () => {
+    if (busy) return;
     const b = ed.get(); if ((b.match(/1/g)||[]).length < 6) { msg.className = 'msg'; msg.textContent = 'Male ein bisschen mehr.'; return; }
+    busy = true;
     const l = E0.guess(KI.toArr(b)), rank = l.findIndex(g => g.id === target) + 1;
-    if (rank === 1) { msg.className = 'msg ok'; msg.textContent = 'Erkannt: Platz 1 (' + lab(target) + ').'; }
-    else { msg.className = 'msg bad'; msg.textContent = 'Die Maschine denkt zuerst an ' + lab(l[0].id) + '. ' + lab(target) + ' steht auf Platz ' + rank + '.'; }
-    mark(p.id);
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    try { await DB.set('shared/' + id, {c: target, b, t: Date.now(), u: ME.key}); } catch(e){}
+    E0.add(target, b, 'shared');
+    cnt++; saveE('tn', cnt); cn(); bing(Math.min(cnt, 5)); if (cnt >= NEED) mark(p.id);
+    msg.className = 'msg ' + (rank === 1 ? 'ok' : 'bad');
+    msg.textContent = (rank === 1 ? 'Erkannt (Platz 1). ' : 'Die Maschine dachte zuerst an ' + lab(l[0].id) + '. ') + '✔ Hinzugefügt! Jetzt kennt sie ' + lab(target) + ' besser.';
+    setTimeout(nu, 1800);
   };
-  el.querySelector('#tskip').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
   return result;
+}
+function readyPanel(el, p, chip, result, done){
+  el.innerHTML = `${chip}<div class="cap">Jetzt tritt die Klasse gegen die trainierte Maschine an.</div><div class="row"><button class="btn" id="rdb" type="button">Ich bin bereit</button></div><div class="sub" id="rdm"></div>`;
+  const set = () => { el.querySelector('#rdb').disabled = true; el.querySelector('#rdm').textContent = '✔ Bereit. Warte, bis die Lehrkraft startet.'; };
+  el.querySelector('#rdb').onclick = () => { mark(p.id); set(); };
+  if (done) set(); return result;
 }
 /* Beispiele der letzten Stunde ansehen + pro Kategorie ein Favorit */
 function galleryPanel(el, p, chip, result, done){
-  const fl = {w: false}, picks = {}; const fin = () => { if (fl.w && CLASSES.every(c => picks[c.id] !== undefined)) mark(p.id); };
+  const picks = {}; const fin = () => { if (CLASSES.every(c => picks[c.id] !== undefined)) mark(p.id); };
   const th = c => c.ex.map((b, i) => `<button type="button" class="gt${(b.match(/1/g)||[]).length < 8 ? ' lazy' : ''}" data-c="${c.id}" data-i="${i}">${bitsSvg(b, 34, 'mini')}</button>`).join('');
-  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Tippe in <b>jeder Zeile</b> dein <b>Favorit</b>: Welches Bild konnte ich am besten <u>erkennen</u>?</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk" data-c="${c.id}"><b>${lab(c.id)} <i class="ck"></i></b><div class="th">${th(c)}</div></div>`).join('')}</div>`;
+  el.innerHTML = `${chip}<div class="cap">Das sind unsere Daten vom letzten Mal.</div><div class="sub">Tippe in <b>jeder Zeile</b> dein <b>Favorit</b>: Welches Bild konnte ich am besten <u>erkennen</u>?</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk" data-c="${c.id}"><b>${lab(c.id)} <i class="ck"></i></b><div class="th">${th(c)}</div></div>`).join('')}</div>`;
   const show = (c, i) => { el.querySelectorAll(`.gt[data-c="${c}"]`).forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); const k = el.querySelector(`.gk[data-c="${c}"] .ck`); if (k) k.textContent = '✔'; };
   el.querySelectorAll('.gt').forEach(b => b.onclick = async () => { const c = b.dataset.c, i = +b.dataset.i; picks[c] = i; show(c, i); try { await DB.set(`fav/${ME.key}/${c}`, i); } catch(e){} fin(); });
   result.on = async () => { try { const v = await DB.get('fav/' + ME.key); if (v && typeof v === 'object') { Object.keys(v).forEach(c => { if (NAME[c]) { picks[c] = v[c]; show(c, v[c]); } }); fin(); } } catch(e){} };
-  wireWords(el, done, () => { fl.w = true; fin(); }); return result;
+  if (done) CLASSES.forEach(c => { picks[c.id] = 0; }); return result;
 }
 /* Passwort: die Maschine prüft exakt */
 function pwPanel(el, p, chip, result, done){
@@ -379,7 +411,9 @@ function pwPanel(el, p, chip, result, done){
 
 /* Gemeinsames Raten */
 function livePanel(el, p, chip, result){
-  el.innerHTML = `${chip}<div class="cap">${esc(p.title)}</div><div class="lvhost"></div><p class="small lvwait"></p>`;
+  el.innerHTML = `${chip}<div class="cap">${esc(p.title)}</div><div class="lvhost"></div><p class="small lvwait"></p><p class="small"><a href="#" id="skg">Ohne Spiel weiter</a></p>`;
+  el.querySelector('#skg').onclick = e => { e.preventDefault(); pwAsk('Passwort:', () => { SKIPG = true; try { localStorage.setItem(SK+'skipg', '1'); } catch(x){} refresh(); goto(CUR + 1); }); };
+  if (p.id !== 'g1') el.querySelector('#skg').parentNode.remove();
   result.on = () => { LV_PID = p.id; renderLive(true); };
   return result;
 }
@@ -419,7 +453,7 @@ function badge(){
 async function vote(c){ if (!LIVE || LIVE.phase !== 'guess') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} mark(LV_PID); }
 function renderLive(force){
   const host = document.querySelector('.slide.act .lvhost'); if (!host) return;
-  { const w = document.querySelector('.slide.act .lvwait'); if (w) w.textContent = (LV_PID === 'g1' && D.g1 && !(LIVE && LIVE.rel)) ? 'Du hast mitgemacht. Warte, bis die Lehrkraft weiter sagt.' : ''; }
+  { const w = document.querySelector('.slide.act .lvwait'); if (w) w.textContent = (LV_PID === 'g1' && D.g1 && !(LIVE && LIVE.rel) && !SKIPG) ? 'Du hast mitgemacht. Warte, bis die Lehrkraft weiter sagt.' : ''; }
   const L = LIVE || {phase: 'wait'}; const key = [L.rnd, L.phase, LV_PID].join('|');
   if (key === LV_KEY && !force) { if (L.phase === 'reveal') fillReveal(host, L); return; }
   LV_KEY = key;
@@ -445,7 +479,7 @@ function renderTeacherGate(){
   $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key==='Enter') run(); }); $('pw').focus();
 }
 const H = {tab: 'game', live: null, users: {}, timer: null, msg: '', recent: [], grid: new Array(64).fill(0), hist: [], t0: 0, last: null, replaying: false};
-const TOTAL_IDS = 13;
+const TOTAL_IDS = 12;
 let HID = {};
 const isSparse = b => (b.match(/1/g)||[]).length < 8;
 function applyHidden(){ ENG.clearSrc('data'); window.KI_DATA.classes.forEach(c => c.ex.forEach((b, i) => { if (!HID[c.id + '_' + i]) ENG.add(c.id, b, 'data'); })); }
@@ -457,13 +491,15 @@ const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
 async function saveLive(){ H.live.t = Date.now(); try { await DB.set('live', H.live); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt (Verbindung?)'); } }
 function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t; }
 async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
-const freshLive = (old) => ({free: !!(old && old.free), rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
+const freshLive = (old) => ({free: !!(old && old.free), go: false, rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
-  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
+  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hgo" class="chipb sm"></button><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
   let L = null; try { L = await DB.get('live'); } catch(e){}
   H.live = L && L.phase ? L : freshLive(L);
   const hf = () => { const e = $('hfree'); if (e) e.textContent = H.live.free ? '🔓 Alle frei: AN' : '🔒 Alle freischalten'; }; const hr = () => { const e = $('hrel'); if (e) e.textContent = H.live.rel ? '✔ Kinder dürfen weiter' : '⏸ Kinder warten (Raten)'; }; hr(); $('hrel').onclick = () => { H.live.rel = !H.live.rel; saveLive(); hr(); };
+  const hg = () => { const e = $('hgo'); if (e) e.textContent = H.live.go ? '▶ Schlussrunde: frei' : '⏸ Schlussrunde starten'; }; hg();
+  $('hgo').onclick = async () => { H.live.go = !H.live.go; if (H.live.go) { await loadShared(); H.live.ds = 'shared'; H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live); } saveLive(); hg(); };
   hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
@@ -621,7 +657,7 @@ function updateKnow(){
   e.innerHTML = `<div class="kt">🧠 Was die Maschine kennt:</div><div class="dsw"><button class="opt ${s ? '' : 'on'}" id="dsA">Nur Bilder vom letzten Mal (${c})</button><button class="opt ${s ? 'on' : ''}" id="dsB">Plus unsere Bilder von heute (${t})</button></div>`;
   $('dsA').onclick = () => setDs('dumb'); $('dsB').onclick = () => setDs('shared');
 }
-function setDs(v){ H.live.ds = v; applyLive(H.live); saveLive(); updateKnow(); updateKI(); }
+async function setDs(v){ if (v === 'shared') { await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; } H.live.ds = v; applyLive(H.live); saveLive(); updateKnow(); updateKI(); }
 async function addToSet(c){
   if (!KI.ones(H.grid)) { setHostMsg('Erst etwas zeichnen.'); return; }
   const before = ENG.guess(H.grid), pBefore = Math.round(before.find(g => g.id === c).p*100);
