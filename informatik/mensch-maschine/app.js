@@ -491,7 +491,7 @@ const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
 async function saveLive(){ H.live.t = Date.now(); try { await DB.set('live', H.live); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt (Verbindung?)'); } }
 function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t; }
 async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
-const freshLive = (old) => ({free: !!(old && old.free), go: false, rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
+const freshLive = (old) => ({free: !!(old && old.free), go: false, rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:true, scale:true, mirror:true}, optv: 2, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
   shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hgo" class="chipb sm"></button><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
@@ -501,7 +501,7 @@ async function renderHost(){
   const hg = () => { const e = $('hgo'); if (e) e.textContent = H.live.go ? '▶ Schlussrunde: frei' : '⏸ Schlussrunde starten'; }; hg();
   $('hgo').onclick = async () => { H.live.go = !H.live.go; if (H.live.go) { await loadShared(); H.live.ds = 'shared'; H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live); } saveLive(); hg(); };
   hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
-  H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
+  H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {}; if (H.live.optv !== 2) { H.live.opts = {shift:true, scale:true, mirror:true}; H.live.optv = 2; saveLive(); }
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
 }
