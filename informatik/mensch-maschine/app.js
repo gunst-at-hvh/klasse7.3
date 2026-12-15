@@ -159,6 +159,7 @@ async function login(name, confirmed){
     return;
   }
   ME = {key, name: (u && u.name) || name};
+  if (localStorage.getItem(SK+'me') !== key) { FREE = false; try { localStorage.removeItem(SK+'free'); } catch(e){} SKIPG = false; localStorage.removeItem(SK+'skipg'); }
   localStorage.setItem(SK+'me', key);
   D = (u && u.d) || {}; E = (u && u.e) || {};
   try {
@@ -219,9 +220,9 @@ function pwAsk(text, cb){
 let FREE = false; try { FREE = localStorage.getItem(SK+'free') === '1'; } catch(e){}
 function freeDialog(){
   const o = document.createElement('div'); o.className = 'overlay';
-  o.innerHTML = `<div class="card">${FREE ? '🔓 Alles ist freigeschaltet.' : 'Passwort zum Freischalten:'}${FREE ? '' : '<div class="row"><input id="fpw" class="pw" type="password" autocomplete="off" autocapitalize="off" style="width:8em"><button class="btn" id="fok" type="button">OK</button></div><div class="msg" id="fm"></div>'}<div class="row"><button class="btn alt" id="fx" type="button">Zurück</button></div></div>`;
+  o.innerHTML = `<div class="card">${FREE ? '🔓 Alles ist freigeschaltet.' : 'Passwort zum Freischalten:'}${FREE ? '' : '<div class="row"><input id="fpw" class="pw" type="password" autocomplete="off" autocapitalize="off" style="width:8em"><button class="btn" id="fok" type="button">OK</button></div><div class="msg" id="fm"></div>'}<div class="row">${FREE ? '<button class="btn" id="fl" type="button">🔒 Wieder sperren</button>' : ''}<button class="btn alt" id="fx" type="button">Zurück</button></div></div>`;
   document.body.appendChild(o); o.querySelector('#fx').onclick = () => o.remove();
-  if (FREE) return;
+  if (FREE) { o.querySelector('#fl').onclick = () => { FREE = false; try { localStorage.removeItem(SK+'free'); } catch(e){} o.remove(); const b = $('fr'); if (b) b.textContent = '🔒'; goto(Math.min(CUR, reach())); refresh(); }; return; }
   const chk = () => { if (o.querySelector('#fpw').value.trim() === 'hvh') { FREE = true; try { localStorage.setItem(SK+'free', '1'); } catch(e){} o.remove(); const b = $('fr'); if (b) b.textContent = '🔓'; refresh(); } else o.querySelector('#fm').textContent = 'Falsch.'; };
   o.querySelector('#fok').onclick = chk; o.querySelector('#fpw').addEventListener('keydown', e => { if (e.key === 'Enter') chk(); }); o.querySelector('#fpw').focus();
 }
