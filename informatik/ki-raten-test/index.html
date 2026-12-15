@@ -38,6 +38,10 @@
   .sm { font-size:.82rem; color:var(--mut); }
   .slim { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:.85rem; padding:3px 0; }
   .slim .bar { margin:0; height:8px; }
+  .strip { display:flex; gap:8px; margin:6px 0 2px; }
+  .ex { text-align:center; font-size:.8rem; }
+  .ex svg { width:56px; height:56px; display:block; border:1px solid #bbb; background:#fff; }
+  .ex.best svg { border:2px solid #111; }
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:.82rem; color:var(--mut); margin-top:8px; align-items:center; }
   .legend svg { width:18px; height:18px; vertical-align:middle; border:1px solid #bbb; background:#fff; }
   details { margin-top:10px; }
@@ -188,7 +192,7 @@
 
   /* ---------- Raten ---------- */
   function guess(a){
-    var bl=blur(a), best={};
+    var bl=blur(a), best={}, all={};
     EX.forEach(function(e){
       if(!active(e)) return;
       var d=dist(bl,e.bl), shown=e.a;
@@ -198,13 +202,14 @@
           if(dd<d){ d=dd; shown=w.a; }
         });
       }
+      (all[e.cls]=all[e.cls]||[]).push({d:d, e:e, shown:shown});
       if(!best[e.cls] || d<best[e.cls].d) best[e.cls]={d:d, e:e, shown:shown};
     });
     var list=[];
     CLASSES.forEach(function(c){
       if(!pool[c.id]) return;
       var b=best[c.id];
-      list.push({id:c.id, name:c.name, d:b?b.d:Infinity, e:b?b.e:null, shown:b?b.shown:null});
+      list.push({id:c.id, name:c.name, d:b?b.d:Infinity, e:b?b.e:null, shown:b?b.shown:null, top:(all[c.id]||[]).sort(function(x,y){return x.d-y.d;}).slice(0,3)});
     });
     var dmin=Infinity; list.forEach(function(g){ if(g.d<dmin) dmin=g.d; });
     var sum=0;
@@ -215,6 +220,15 @@
   }
 
   /* ---------- Anzeige ---------- */
+  function strip(g){
+    if(!g.top.length) return '';
+    var h='<div class="strip">';
+    g.top.forEach(function(t,k){
+      var same=0; for(var i=0;i<64;i++) if(grid[i]===t.shown[i]) same++;
+      h+='<div class="ex'+(k===0?' best':'')+'">'+thumb(t.shown)+'<span>'+Math.round(same/64*100)+' %</span></div>';
+    });
+    return h+'</div><div class="sm">Die besten Beispiele dieses Symbols, Prozent = Felder gleich.</div>';
+  }
   function renderGuess(){
     var box=$('guess');
     if(ones(grid)===0){ box.innerHTML='<p class="sm">Male etwas, dann rät die Maschine mit.</p>'; return; }
@@ -228,7 +242,7 @@
       h+='<div class="g">'+(g.e?overlay(grid,g.shown):'<svg viewBox="0 0 8 8"></svg>')+
          '<div><div class="nm"><span>'+(i+1)+'. '+esc(g.name)+'</span><span>'+pc+' %</span></div>'+
          '<div class="bar"><i style="width:'+pc+'%"></i></div>'+
-         '<div class="sm">'+(g.e?('ähnlichstes Beispiel: '+diff+' von 64 Feldern verschieden'):'keine Beispiele')+'</div></div></div>';
+         '<div class="sm">'+(g.e?('ähnlichstes Beispiel: '+diff+' von 64 Feldern verschieden'):'keine Beispiele')+'</div>'+strip(g)+'</div></div>';
     });
     list.slice(3).forEach(function(g){
       var pc=Math.round(g.p*100);
