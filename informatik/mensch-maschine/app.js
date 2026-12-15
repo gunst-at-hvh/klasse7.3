@@ -199,7 +199,7 @@ function panels(){ return [
   {ch:4, t:'fin', img:'f1', id:'f1', list:['Eine Maschine braucht [[eindeutige]] Eingaben: 0 oder 1.', 'Sie [[versteht]] nichts. Sie vergleicht nur Zahlen.', 'Man kann sie [[trainieren]]: maschinelles Lernen.', 'Das ist ein Teil der [[KI]], der künstlichen Intelligenz.']}
 ]; }
 const pids = p => p.ids || (p.id ? [p.id] : []);
-function reach(){ if (FREE || (LIVE && LIVE.free)) return ALL.length - 1; for (let i = 0; i < ALL.length; i++) if (pids(ALL[i].p).some(id => !D[id])) return i; return ALL.length - 1; }
+function reach(){ if (FREE || (LIVE && LIVE.free)) return ALL.length - 1; for (let i = 0; i < ALL.length; i++) { if (pids(ALL[i].p).some(id => !D[id])) return i; if (ALL[i].p.id === 'g1' && !(LIVE && LIVE.rel)) return i; } return ALL.length - 1; }
 let FREE = false; try { FREE = localStorage.getItem(SK+'free') === '1'; } catch(e){}
 function freeDialog(){
   const o = document.createElement('div'); o.className = 'overlay';
@@ -379,8 +379,7 @@ function pwPanel(el, p, chip, result, done){
 
 /* Gemeinsames Raten */
 function livePanel(el, p, chip, result){
-  el.innerHTML = `${chip}<div class="cap">${esc(p.title)}</div><div class="lvhost"></div><p class="small"><a href="#" class="skipg">Ohne Spiel weiter</a></p>`;
-  el.querySelector('.skipg').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
+  el.innerHTML = `${chip}<div class="cap">${esc(p.title)}</div><div class="lvhost"></div><p class="small lvwait"></p>`;
   result.on = () => { LV_PID = p.id; renderLive(true); };
   return result;
 }
@@ -420,6 +419,7 @@ function badge(){
 async function vote(c){ if (!LIVE || LIVE.phase !== 'guess') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} mark(LV_PID); }
 function renderLive(force){
   const host = document.querySelector('.slide.act .lvhost'); if (!host) return;
+  { const w = document.querySelector('.slide.act .lvwait'); if (w) w.textContent = (LV_PID === 'g1' && D.g1 && !(LIVE && LIVE.rel)) ? 'Du hast mitgemacht. Warte, bis die Lehrkraft weiter sagt.' : ''; }
   const L = LIVE || {phase: 'wait'}; const key = [L.rnd, L.phase, LV_PID].join('|');
   if (key === LV_KEY && !force) { if (L.phase === 'reveal') fillReveal(host, L); return; }
   LV_KEY = key;
@@ -459,11 +459,12 @@ function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t
 async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
 const freshLive = (old) => ({free: !!(old && old.free), rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
-  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
+  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
   let L = null; try { L = await DB.get('live'); } catch(e){}
   H.live = L && L.phase ? L : freshLive(L);
-  const hf = () => { const e = $('hfree'); if (e) e.textContent = H.live.free ? '🔓 Alle frei: AN' : '🔒 Alle freischalten'; }; hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
+  const hf = () => { const e = $('hfree'); if (e) e.textContent = H.live.free ? '🔓 Alle frei: AN' : '🔒 Alle freischalten'; }; const hr = () => { const e = $('hrel'); if (e) e.textContent = H.live.rel ? '✔ Kinder dürfen weiter' : '⏸ Kinder warten (Raten)'; }; hr(); $('hrel').onclick = () => { H.live.rel = !H.live.rel; saveLive(); hr(); };
+  hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
