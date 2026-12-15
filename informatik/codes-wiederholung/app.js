@@ -175,7 +175,7 @@ function freeDialog(){
 }
 
 function renderApp(){
-  shell(`<div class="top"><b>🔤 Codes</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="fr" title="Freischalten">${FREE ? '🔓' : '🔒'}</button><button class="lnk" id="mn">⋯</button></div>
+  shell(`<div class="top"><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="fr" title="Freischalten">${FREE ? '🔓' : '🔒'}</button><button class="lnk" id="mn">⋯</button></div>
     <div id="vp"><div id="track"></div></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
   track = $('track'); const vp = $('vp'); const lock = () => { vp.scrollLeft = 0; vp.scrollTop = 0; window.scrollTo(0, 0); }; vp.addEventListener('scroll', lock); window.addEventListener('scroll', lock); document.addEventListener('focusin', () => { lock(); setTimeout(lock, 50); setTimeout(lock, 300); }); bk = $('bk'); fw = $('fw'); dotsEl = $('dots');
   ALL = panels().map((p, i) => { const r = buildPanel(p, i, false); return {p, el: r.el, on: r.on}; });
