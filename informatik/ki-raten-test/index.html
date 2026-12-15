@@ -93,6 +93,7 @@
       <div class="opts" id="pool"></div>
       <div class="opts">
         <label><input type="checkbox" id="shift" checked> Verschobene Bilder erkennen (Beispiele bis 2 Felder verschieben)</label>
+        <label><input type="checkbox" id="scale" checked> Kleinere Bilder erkennen (Beispiele auf 60 % und 75 % verkleinern)</label>
         <label><input type="checkbox" id="lazy"> Faule Bilder der Kinder (unter 8 Pixel) mitbenutzen</label>
       </div>
       <div class="row">
@@ -141,12 +142,30 @@
     }
     return o;
   }
+  var SCALES = [0.5, 0.625, 0.75, 0.875, 1], SCALE_PEN = 1.0;
+  // Skalieren um die Mitte des Inhalts, über ein 64x64-Raster, Ergebnis als Graustufen 8x8
+  function scaleArr(a,f){
+    if(f===1) return a.slice();
+    var minx=8,maxx=-1,miny=8,maxy=-1,i;
+    for(i=0;i<64;i++) if(a[i]){ var x=i%8,y=(i/8)|0; if(x<minx)minx=x; if(x>maxx)maxx=x; if(y<miny)miny=y; if(y>maxy)maxy=y; }
+    if(maxx<0) return a.slice();
+    var cx=(minx+maxx+1)/2*8, cy=(miny+maxy+1)/2*8, o=new Array(64).fill(0);
+    for(var Y=0;Y<64;Y++) for(var X=0;X<64;X++){
+      var sy=Math.round((Y-cy)/f+cy), sx=Math.round((X-cx)/f+cx);
+      if(sy>=0&&sy<64&&sx>=0&&sx<64 && a[((sy>>3)*8)+(sx>>3)]) o[(Y>>3)*8+(X>>3)]+=1/64;
+    }
+    return o;
+  }
   function makeVariants(a){
     var v=[];
-    for(var dx=-SHIFT;dx<=SHIFT;dx++) for(var dy=-SHIFT;dy<=SHIFT;dy++){
-      var s=shiftArr(a,dx,dy);
-      v.push({a:s, bl:blur(s), pen:SHIFT_PEN*(Math.abs(dx)+Math.abs(dy))});
-    }
+    SCALES.forEach(function(f){
+      var b=scaleArr(a,f);
+      for(var dx=-SHIFT;dx<=SHIFT;dx++) for(var dy=-SHIFT;dy<=SHIFT;dy++){
+        var s=shiftArr(b,dx,dy);
+        v.push({a:s.map(function(t){return t>=0.5?1:0;}), bl:blur(s), f:f, moved:(dx||dy)?1:0,
+                pen:SHIFT_PEN*(Math.abs(dx)+Math.abs(dy))+SCALE_PEN*Math.abs(Math.log(f))});
+      }
+    });
     return v;
   }
   function dist(p,q){ var s=0; for(var i=0;i<64;i++) s+=Math.abs(p[i]-q[i]); return s; }
@@ -180,7 +199,7 @@
     });
   });
   var pool = {herz:1, geist:1, haken:1, baum:1, haus:1, stern:1, rakete:1};
-  var useLazy = false, useShift = true;
+  var useLazy = false, useShift = true, useScale = true;
   var grid = new Array(64).fill(0);
   var target = null, doneChecked = false;
   var stats = {n:0, p1:0, top3:0};
@@ -197,8 +216,10 @@
     EX.forEach(function(e){
       if(!active(e)) return;
       var d=dist(bl,e.bl), shown=e.a;
-      if(useShift){
+      if(useShift||useScale){
         e.v.forEach(function(w){
+          if(w.moved && !useShift) return;
+          if(w.f!==1 && !useScale) return;
           var dd=dist(bl,w.bl)+w.pen;
           if(dd<d){ d=dd; shown=w.a; }
         });
@@ -352,6 +373,7 @@
   $('next').onclick=newTask;
   $('save').onclick=saveExample;
   $('shift').onchange=function(){ useShift=this.checked; refreshAll(); };
+  $('scale').onchange=function(){ useScale=this.checked; refreshAll(); };
   $('lazy').onchange=function(){ useLazy=this.checked; refreshAll(); };
   $('pool').addEventListener('change', function(ev){
     var c=ev.target.getAttribute('data-c'); if(!c) return;
