@@ -199,10 +199,20 @@ function panels(){ return [
   {ch:4, t:'fin', img:'f1', id:'f1', list:['Eine Maschine braucht [[eindeutige]] Eingaben: 0 oder 1.', 'Sie [[versteht]] nichts. Sie vergleicht nur Zahlen.', 'Man kann sie [[trainieren]]: maschinelles Lernen.', 'Das ist ein Teil der [[KI]], der künstlichen Intelligenz.']}
 ]; }
 const pids = p => p.ids || (p.id ? [p.id] : []);
-function reach(){ for (let i = 0; i < ALL.length; i++) if (pids(ALL[i].p).some(id => !D[id])) return i; return ALL.length - 1; }
+function reach(){ if (FREE || (LIVE && LIVE.free)) return ALL.length - 1; for (let i = 0; i < ALL.length; i++) if (pids(ALL[i].p).some(id => !D[id])) return i; return ALL.length - 1; }
+let FREE = false; try { FREE = localStorage.getItem(SK+'free') === '1'; } catch(e){}
+function freeDialog(){
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card">${FREE ? '🔓 Alles ist freigeschaltet.' : 'Passwort zum Freischalten:'}${FREE ? '' : '<div class="row"><input id="fpw" class="pw" type="password" autocomplete="off" autocapitalize="off" style="width:8em"><button class="btn" id="fok" type="button">OK</button></div><div class="msg" id="fm"></div>'}<div class="row"><button class="btn alt" id="fx" type="button">Zurück</button></div></div>`;
+  document.body.appendChild(o); o.querySelector('#fx').onclick = () => o.remove();
+  if (FREE) return;
+  const chk = () => { if (o.querySelector('#fpw').value.trim() === 'hvh') { FREE = true; try { localStorage.setItem(SK+'free', '1'); } catch(e){} o.remove(); const b = $('fr'); if (b) b.textContent = '🔓'; refresh(); } else o.querySelector('#fm').textContent = 'Falsch.'; };
+  o.querySelector('#fok').onclick = chk; o.querySelector('#fpw').addEventListener('keydown', e => { if (e.key === 'Enter') chk(); }); o.querySelector('#fpw').focus();
+}
+
 
 function renderApp(){
-  shell(`<div class="top"><b>🧠 Mensch & Maschine</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="mn">⋯</button></div>
+  shell(`<div class="top"><b>🧠 Mensch & Maschine</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="fr" title="Freischalten">${FREE ? '🔓' : '🔒'}</button><button class="lnk" id="mn">⋯</button></div>
     <div id="vp"><div id="track"></div></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
   track = $('track'); const vp = $('vp'); const lock = () => { vp.scrollLeft = 0; vp.scrollTop = 0; window.scrollTo(0, 0); };
   vp.addEventListener('scroll', lock); window.addEventListener('scroll', lock); document.addEventListener('focusin', () => { lock(); setTimeout(lock, 50); setTimeout(lock, 300); });
@@ -215,7 +225,7 @@ function renderApp(){
   track.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
   track.addEventListener('touchend', e => { if (x0===null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) goto(CUR + (dx<0?1:-1)); });
   document.addEventListener('keydown', ev => { if (!ME || /INPUT|TEXTAREA/.test((ev.target||{}).tagName||'')) return; if (ev.key==='ArrowRight') goto(CUR+1); if (ev.key==='ArrowLeft') goto(CUR-1); });
-  $('mn').onclick = menu; setSync('ok');
+  $('fr').onclick = freeDialog; $('mn').onclick = menu; setSync('ok');
   goto(reach(), true);
   clearInterval(pollT); poll(); pollT = setInterval(poll, 2000);
 }
@@ -381,7 +391,7 @@ async function poll(){
   if (!ME) return;
   try { const L = await DB.get('live'); LIVE = L; applyLive(L); if (L && L.ds === 'shared' && (L.shn||0) !== SHN) await loadShared(); } catch(e){ return; }
   if (++HB % 15 === 0) { try { await DB.patch('users/' + ME.key, {seen: Date.now()}); } catch(e){} }
-  drawCheck(); renderLive(false); badge();
+  drawCheck(); renderLive(false); badge(); refresh();
 }
 let DRAW_RND = 0;
 function drawCheck(){
@@ -448,12 +458,13 @@ const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
 async function saveLive(){ H.live.t = Date.now(); try { await DB.set('live', H.live); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt (Verbindung?)'); } }
 function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t; }
 async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
-const freshLive = (old) => ({rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
+const freshLive = (old) => ({free: !!(old && old.free), rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
-  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
+  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
   let L = null; try { L = await DB.get('live'); } catch(e){}
   H.live = L && L.phase ? L : freshLive(L);
+  const hf = () => { const e = $('hfree'); if (e) e.textContent = H.live.free ? '🔓 Alle frei: AN' : '🔒 Alle freischalten'; }; hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();

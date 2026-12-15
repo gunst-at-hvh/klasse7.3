@@ -163,9 +163,19 @@ async function login(name, confirmed){
   try { await DB.patch('users/'+key, u ? {seen:Date.now(), name:ME.name} : {name:ME.name, seen:Date.now(), created:Date.now()}); } catch(e){ setSync('off'); }
   flush(); renderApp();
 }
-function reach(){ for (let i = 0; i < ALL.length; i++) { if (pids(ALL[i].p).some(id => !D[id])) return i; } return ALL.length - 1; }
+function reach(){ if (FREE) return ALL.length - 1; for (let i = 0; i < ALL.length; i++) { if (pids(ALL[i].p).some(id => !D[id])) return i; } return ALL.length - 1; }
+let FREE = false; try { FREE = localStorage.getItem(SK+'free') === '1'; } catch(e){}
+function freeDialog(){
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card">${FREE ? '🔓 Alles ist freigeschaltet.' : 'Passwort zum Freischalten:'}${FREE ? '' : '<div class="row"><input id="fpw" class="pw" type="password" autocomplete="off" autocapitalize="off" style="width:8em"><button class="btn" id="fok" type="button">OK</button></div><div class="msg" id="fm"></div>'}<div class="row"><button class="btn alt" id="fx" type="button">Zurück</button></div></div>`;
+  document.body.appendChild(o); o.querySelector('#fx').onclick = () => o.remove();
+  if (FREE) return;
+  const chk = () => { if (o.querySelector('#fpw').value.trim() === 'hvh') { FREE = true; try { localStorage.setItem(SK+'free', '1'); } catch(e){} o.remove(); const b = $('fr'); if (b) b.textContent = '🔓'; refresh(); } else o.querySelector('#fm').textContent = 'Falsch.'; };
+  o.querySelector('#fok').onclick = chk; o.querySelector('#fpw').addEventListener('keydown', e => { if (e.key === 'Enter') chk(); }); o.querySelector('#fpw').focus();
+}
+
 function renderApp(){
-  shell(`<div class="top"><b>🔤 Codes</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="mn">⋯</button></div>
+  shell(`<div class="top"><b>🔤 Codes</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="fr" title="Freischalten">${FREE ? '🔓' : '🔒'}</button><button class="lnk" id="mn">⋯</button></div>
     <div id="vp"><div id="track"></div></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
   track = $('track'); const vp = $('vp'); const lock = () => { vp.scrollLeft = 0; vp.scrollTop = 0; window.scrollTo(0, 0); }; vp.addEventListener('scroll', lock); window.addEventListener('scroll', lock); document.addEventListener('focusin', () => { lock(); setTimeout(lock, 50); setTimeout(lock, 300); }); bk = $('bk'); fw = $('fw'); dotsEl = $('dots');
   ALL = panels().map((p, i) => { const r = buildPanel(p, i, false); return {p, el: r.el, on: r.on}; });
@@ -176,7 +186,7 @@ function renderApp(){
   let x0 = null;
   track.addEventListener('touchstart', e => { x0 = (e.target.closest && e.target.closest('.hgrid,.prev')) ? null : e.touches[0].clientX; }, {passive:true});
   track.addEventListener('touchend', e => { if (x0===null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) goto(CUR + (dx<0?1:-1)); });
-  $('mn').onclick = menu;
+  $('fr').onclick = freeDialog; $('mn').onclick = menu;
   setSync('ok');
   goto(reach(), true);
 }
