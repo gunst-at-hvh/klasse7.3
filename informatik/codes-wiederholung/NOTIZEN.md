@@ -1,9 +1,13 @@
-# Codes – kurz wiederholt (Doppelstunde 16.12., Stunde 1)
+# Codes – kurz wiederholt (Doppelstunde 16.12.2026, Stunde 1)
 
-Adresse: `.../informatik/codes-wiederholung/` (Lehreransicht: `?lehrer`, Passwort wie bei "Bilder aus 0 und 1", `hvh73`).
-Zum Ausprobieren ohne Klassendaten: `?test` (eigener Datenpfad `bc/cwtest`, Lehrer-Passwort `test`).
-`?db=local` = nur im eigenen Browser speichern.
+Ein Comic-Streifen (wischen oder ▶), linear: weiter geht es erst, wenn die Aufgabe stimmt.
+Kapitel: Bild (Porträt) · 1 Zahl · 2 Buchstabe · 3 ASCII · 4 Modell · 5 Bild.
+Schlagwörter stehen hellgrau im Text und werden abgetippt.
 
-Ablauf: Mein Bild (8x8) -> 1 Rechnen mit 0/1 (4 Bit) -> 2 Buchstaben (A=1.., 5 Bit) -> 3 ASCII (nur nachschlagen) -> 4 Modell (beschriften + Senden mit Code-Wahl) -> 5 Gerät schlägt nach.
-Jede Station: Aufgaben (erste vorgegeben), dann Merksatz aus Wortbausteinen zusammensetzen. Daraus entsteht "Mein Nachschlagewerk" mit Link (`?buch=<name>`), druckbar.
-Daten: Firebase `bc/cw/users/<name>/prog/<station>:{d,t,a}`; Config wird von `../bilder-codieren/config.js` übernommen.
+URL: https://gunst-at-hvh.github.io/klasse7.3/informatik/codes-wiederholung/
+- `?lehrer` – Beamer-Tabelle (Passwort wie bei "Bilder aus 0 und 1"), Punkte pro Kapitel grau/grün, aktualisiert alle 5 s
+- `?test` – eigener Datenpfad (Lehrer-Passwort `test`), `?db=local` – nur lokal speichern
+- `?buch=<kennung>` – anonymes Nachschlagewerk (Kennung entsteht am Ende beim Kind, ohne Namen)
+
+Daten: Firebase `bc/cw3/users/<vorname>/{name,seen,d/<aufgabe>,ich}`, `bc/cw3/shares/<kennung>`.
+Die Comic-Bilder liegen bei Leonardo (Adressen in app.js, Objekt IMG).
