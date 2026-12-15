@@ -1,13 +1,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a}
 body.fixed{overflow:hidden}
-#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;overflow:hidden;position:relative}
+#app{height:100%;display:flex;flex-direction:column;max-width:600px;margin:0 auto;overflow:hidden;position:relative}
 body.fixed{position:fixed;inset:0;width:100%}
 .top{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:14px}
 .top .sp{flex:1}.top b{font-size:15px}
 .sync{color:#666;font-size:12px}
 .lnk{background:none;border:0;font-size:14px;text-decoration:underline;color:#1a1a1a;cursor:pointer;padding:6px}
-#vp{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;width:100%}
+#vp{flex:1;min-height:0;overflow:hidden;position:relative;display:flex;width:100%;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 95%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 5%,#000 95%,transparent 100%)}
 #track{flex:1;display:flex;transition:transform .45s ease;min-height:0;width:100%}
 .slide{flex:0 0 86%;margin:4px 2%;display:flex;flex-direction:column;align-items:center;padding:4px 2px;overflow-y:auto;min-height:0;opacity:.4;transition:opacity .4s}
 .slide.act{opacity:1}
@@ -133,3 +133,7 @@ body.book #vp{overflow:visible}
  .book .bp .pic,.book .bp .zoomwrap{box-shadow:none;max-height:none}
  .book .bp .cap{font-size:22px;margin:6px 0 2px}.book .bp .sub{font-size:16px}
 }
+
+/* Inhalt darf nie zusammengedrückt werden (Herz-Vorlage) */
+.slide>*{flex-shrink:0}
+.heart{flex:none}

@@ -44,7 +44,7 @@ const GB = 'https://cdn.leonardo.ai/users/c4180d27-76e5-4ce1-9b88-6ad4fd160890/g
 const OA = 'openai/gpt-image-2.5-sunburst_', LU = 'lucid-origin_';
 const TL = 'Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg';
 const IMG = {
-  p1: GB+'1f1f8c8c-e7f8-6f90-91a6-30bc7aa7f748/'+LU+'flat_cartoon_comic_illustration_thick_black_outlines_no_text_a_friendly_cartoon_-0.jpg',
+  p1: GB+'1f1f8b9d-1927-62b0-b2d8-216edadcaf5b/'+LU+TL,
   p2: GB+'1f1f8b9d-2ecf-69a0-8ee7-b6e4cd1ff6a2/'+OA+TL,
   p3: GB+'1f1f8b9d-4048-6420-a0f6-fb846625c04b/'+LU+TL,
   p4: GB+'1f1f8b9d-579e-6610-a098-c30fa09fc435/'+LU+TL,
@@ -364,7 +364,7 @@ function buildPanel(p, i, solved){
 }
 /* ===== Kapitel 5: Herz ===== */
 function heartPanel(el, p, chip, solved){
-  el.innerHTML = `${chip}<div class="cap"><span class="tag">codieren</span> ${p.title}</div><div class="sub">${p.sub}</div>${heartSvg(null, 84)}<div class="hgrid"></div><div class="msg"></div>`;
+  el.innerHTML = `${chip}<div class="cap"><span class="tag">codieren</span> ${p.title}</div><div class="sub">${p.sub}</div>${heartSvg(null, 120)}<div class="hgrid"></div><div class="msg"></div>`;
   const grid = el.querySelector('.hgrid'), msg = el.querySelector('.msg');
   const rows = [];
   for (let r = 0; r < 8; r++) {
