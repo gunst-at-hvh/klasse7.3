@@ -11,3 +11,6 @@ URL: https://gunst-at-hvh.github.io/klasse7.3/informatik/codes-wiederholung/
 
 Daten: Firebase `bc/cw3/users/<vorname>/{name,seen,d/<aufgabe>,ich}`, `bc/cw3/shares/<kennung>`.
 Die Comic-Bilder liegen bei Leonardo (Adressen in app.js, Objekt IMG).
+
+Kapitel 5: ganzes Herz nachbauen (8 Zeilen = 8 Punkte), Animation (Zeilen durch den Kanal), verliebter Junge, "Information Herz" in 6 Darstellungen + 2 Fragen (Mensch/Maschine). Antworten: `users/<vorname>/ans {h,m}`.
+Lehreransicht: Beamer-Tabelle, Auswertung der Antworten, Export JSON/CSV, Kinder löschen (mit Nachfrage), alle löschen (Wort LÖSCHEN tippen).

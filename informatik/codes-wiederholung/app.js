@@ -53,7 +53,8 @@ const IMG = {
   e1: GB+'1f1f8bd7-0f52-6f20-82fa-4eef063d832c/'+OA+TL,
   e2: GB+'1f1f8bd7-24a1-60c0-b0c2-493192aefb4e/'+OA+TL,
   k1: GB+'1f1f8bd7-36ff-6320-9a14-a9b052858b15/'+OA+TL,
-  h1: GB+'1f1f8bd7-5747-65b0-80e2-72cac080ccde/'+LU+TL
+  h1: GB+'1f1f8bd7-5747-65b0-80e2-72cac080ccde/'+LU+TL,
+  lv: GB+'1f1f8c43-ae43-69b0-8c54-c535887d981b/'+LU+TL
 };
 const DICE = '<svg class="dice" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="6"/><g fill="#1a1a1a"><circle cx="30" cy="28" r="8"/><circle cx="70" cy="28" r="8"/><circle cx="30" cy="50" r="8"/><circle cx="70" cy="50" r="8"/><circle cx="30" cy="72" r="8"/><circle cx="70" cy="72" r="8"/></g></svg>';
 const W4 = [8,4,2,1], W5 = [16,8,4,2,1], W8 = [128,64,32,16,8,4,2,1];
@@ -80,30 +81,33 @@ function panels(){ return [
  {t:'dec', ch:2, id:'b4', W:W5, bits:'01001', guided:true, letter:true, title:'Welcher Buchstabe?', sub:'Zahl ausrechnen, dann in der Tabelle nachschauen.', tag:'decodieren', extra:'az'},
  {t:'dec', ch:2, id:'b5', W:W5, bits:'10100', guided:false, letter:true, title:'Noch ein Buchstabe.', sub:'Zahl, dann Buchstabe.', tag:'decodieren', extra:'az'},
  {ch:3, img:'k1', id:'c1', cap:'Der echte Computer nutzt [[ASCII]].', sub:'1 Zeichen = 8 [[Bit]].'},
- {t:'enc', ch:3, id:'c2', W:W8, target:75, title:'Baue das K.', sub:'K hat in ASCII die Nummer 75.', tag:'codieren'},
- {t:'dec', ch:3, id:'c3', W:W8, bits:'01010011', guided:false, letter:'ascii', title:'Welches Zeichen?', sub:'ASCII-Nummer ausrechnen. Tipp: 65 ist A, 83 ist …', tag:'decodieren'},
+ {t:'enc', ch:3, id:'c2', W:W8, target:75, title:'Baue das K.', sub:'K hat in ASCII die Nummer 75. Schau in der Tabelle.', tag:'codieren', extra:'ascii'},
+ {t:'dec', ch:3, id:'c3', W:W8, bits:'01010011', guided:false, letter:'ascii', title:'Welches Zeichen?', sub:'Nummer ausrechnen, dann in der Tabelle nachschauen.', tag:'decodieren', extra:'ascii'},
  {ch:4, img:'p4', id:'m1', cap:'Der [[Sender]] schickt die [[Nachricht]] durch den [[Kanal]] zum [[Empfänger]].'},
  {ch:4, id:'m2', cap:'[[Information]] → [[codieren]] → Nachricht → Kanal → [[decodieren]] → Information', sub:'Beide nutzen denselben [[Code]]: [[Binärcode]].'},
  {t:'enc', ch:4, id:'m3', W:W4, target:9, title:'Noch einmal: Baue die 9.', tag:'codieren'},
  {ch:5, img:'h1', id:'i1', cap:'Auch ein Bild kann man verschicken.', sub:'Es besteht aus [[Pixel]]. 1 = schwarz, 0 = weiß.'},
- {t:'row', ch:5, id:'i2', row:0, title:'Baue Zeile 1 des Herzens.', sub:'Schwarz = 1, weiß = 0.'},
- {t:'row', ch:5, id:'i3', row:5, title:'Baue Zeile 6 des Herzens.', sub:'Schwarz = 1, weiß = 0.'},
+ {t:'heart', ch:5, ids:['i2','i3','i4','i5','i6','i7','i8','i9'], title:'Baue das ganze Herz.', sub:'Jede Zeile sind 8 Bit. Schwarz = 1, weiß = 0.'},
+ {t:'anim', ch:5},
+ {ch:5, img:'lv', cap:'Beim Empfänger: Der Junge sieht das Herz.', sub:'Aus 64 Bit ist wieder ein Bild geworden.'},
+ {t:'fan', ch:5, id:'i10'},
  {t:'final', ch:5}
 ];}
 const CHAPS = [{ch:0,name:'Bild'},{ch:1,name:'1 Zahl'},{ch:2,name:'2 Buchstabe'},{ch:3,name:'3 ASCII'},{ch:4,name:'4 Modell'},{ch:5,name:'5 Bild'}];
-const POINTS = panels().filter(p => p.id).map(p => ({id:p.id, ch:p.ch}));
+const pids = p => p.ids || (p.id ? [p.id] : []);
+const POINTS = panels().flatMap(p => pids(p).map(id => ({id, ch:p.ch})));
 
 /* ===== Zustand ===== */
-let ME = null, D = {}, ICH = '', dirty = new Set(), flushing = false, ALL = [], CUR = 0, BOOK = false;
+let ME = null, D = {}, ANS = {}, ICH = '', dirty = new Set(), flushing = false, ALL = [], CUR = 0, BOOK = false;
 let N = 0, track, bk, fw, dotsEl;
 function setSync(s){ const e = $('sync'); if (e) e.textContent = s==='ok' ? (DB.mode==='cloud' ? '☁ gespeichert' : '💾 lokal') : s==='busy' ? '⏳ …' : '⚠ offline – wird nachgeholt'; }
-function saveLocal(){ try { localStorage.setItem(SK+'st_'+ME.key, JSON.stringify({D, ICH})); } catch(e){} }
+function saveLocal(){ try { localStorage.setItem(SK+'st_'+ME.key, JSON.stringify({D, ICH, ANS})); } catch(e){} }
 async function flush(){
   if (flushing || !ME) return; flushing = true;
   while (dirty.size) {
     setSync('busy'); const id = [...dirty][0];
     try {
-      if (id === 'ich') await DB.set(`users/${ME.key}/ich`, ICH); else await DB.set(`users/${ME.key}/d/${id}`, D[id]);
+      if (id === 'ich') await DB.set(`users/${ME.key}/ich`, ICH); else if (id === 'ans') await DB.set(`users/${ME.key}/ans`, ANS); else await DB.set(`users/${ME.key}/d/${id}`, D[id]);
       dirty.delete(id); await DB.patch('users/'+ME.key, {seen: Date.now(), name: ME.name});
     } catch(e){ setSync('off'); flushing = false; setTimeout(flush, 5000); return; }
   }
@@ -147,18 +151,19 @@ async function login(name, confirmed){
   }
   ME = {key, name: (u && u.name) || name};
   localStorage.setItem(SK+'me', key);
-  D = (u && u.d) || {}; ICH = (u && u.ich) || '';
+  D = (u && u.d) || {}; ICH = (u && u.ich) || ''; ANS = (u && u.ans) || {};
   try {
     const loc = JSON.parse(localStorage.getItem(SK+'st_'+key) || '{}');
     for (const id in (loc.D||{})) if (!D[id]) { D[id] = loc.D[id]; dirty.add(id); }
     if (!ICH && okBits(loc.ICH)) { ICH = loc.ICH; dirty.add('ich'); }
+    if (!(ANS.h || ANS.m) && loc.ANS && (loc.ANS.h || loc.ANS.m)) { ANS = loc.ANS; dirty.add('ans'); }
   } catch(e){}
   if (okBits(ICH)) D.ich = D.ich || 1;
   const t = ME.name.normalize('NFD').replace(/[^A-Za-z]/g,''); LETTER = (t[0] || 'M').toUpperCase();
   try { await DB.patch('users/'+key, u ? {seen:Date.now(), name:ME.name} : {name:ME.name, seen:Date.now(), created:Date.now()}); } catch(e){ setSync('off'); }
   flush(); renderApp();
 }
-function reach(){ for (let i = 0; i < ALL.length; i++) { const p = ALL[i].p; if (p.id && !D[p.id]) return i; } return ALL.length - 1; }
+function reach(){ for (let i = 0; i < ALL.length; i++) { if (pids(ALL[i].p).some(id => !D[id])) return i; } return ALL.length - 1; }
 function renderApp(){
   shell(`<div class="top"><b>🔤 Codes</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="mn">⋯</button></div>
     <div id="vp"><div id="track"></div></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
@@ -166,7 +171,7 @@ function renderApp(){
   ALL = panels().map((p, i) => { const r = buildPanel(p, i, false); return {p, el: r.el, on: r.on}; });
   N = ALL.length;
   ALL.forEach(a => track.appendChild(a.el));
-  dotsEl.innerHTML = ALL.map(a => `<div class="dot${a.p.id?' g':''}"></div>`).join('');
+  dotsEl.innerHTML = ALL.map(a => `<div class="dot${pids(a.p).length?' g':''}"></div>`).join('');
   bk.onclick = () => goto(CUR-1); fw.onclick = () => goto(CUR+1);
   let x0 = null;
   track.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
@@ -192,7 +197,7 @@ function goto(i, first){
 function refresh(){
   if (BOOK) return;
   const r = reach();
-  [].forEach.call(dotsEl.children, (d, k) => { const p = ALL[k].p; d.classList.toggle('dn', !!(p.id && D[p.id])); d.classList.toggle('on', k===CUR); });
+  [].forEach.call(dotsEl.children, (d, k) => { const p = ALL[k].p; d.classList.toggle('dn', !!(pids(p).length && pids(p).every(id => D[id]))); d.classList.toggle('on', k===CUR); });
   bk.disabled = CUR === 0; fw.disabled = CUR >= r || CUR === N-1;
 }
 function menu(){
@@ -203,7 +208,7 @@ function menu(){
   o.querySelector('#m1').onclick = () => { o.remove(); localStorage.removeItem(SK+'me'); renderLogin(); };
   o.querySelector('#m2').onclick = () => { o.querySelector('#mm').innerHTML = '<p>Wirklich alles löschen?</p><div class="row"><button class="btn" id="y">Ja</button><button class="btn alt" id="n">Nein</button></div>';
     o.querySelector('#n').onclick = () => { o.querySelector('#mm').innerHTML=''; };
-    o.querySelector('#y').onclick = async () => { D = {}; ICH = ''; dirty.clear(); try { localStorage.removeItem(SK+'st_'+ME.key); await DB.set(`users/${ME.key}/d`, null); await DB.set(`users/${ME.key}/ich`, null); } catch(e){} o.remove(); renderApp(); }; };
+    o.querySelector('#y').onclick = async () => { D = {}; ICH = ''; ANS = {}; dirty.clear(); try { localStorage.removeItem(SK+'st_'+ME.key); await DB.set(`users/${ME.key}/d`, null); await DB.set(`users/${ME.key}/ich`, null); await DB.set(`users/${ME.key}/ans`, null); } catch(e){} o.remove(); renderApp(); }; };
 }
 
 /* ===== Bausteine ===== */
@@ -224,7 +229,8 @@ function wireWords(root, solved, onAll){
   });
   if (solved) onAll();
 }
-function azTable(){ return '<div class="az">' + [...ABC].map((c, i) => `<div><b>${c}</b>${i+1}</div>`).join('') + '</div>'; }
+function azTable(off){ off = off || 1; return '<div class="az">' + [...ABC].map((c, i) => `<div><b>${c}</b>${i+off}</div>`).join('') + '</div>'; }
+function extraHtml(p){ return p.extra==='az' ? azTable() : p.extra==='ascii' ? azTable(65) : p.extra==='chain' ? chainHtml() : ''; }
 function chainHtml(){ return '<div class="chain"><span>Information</span><i>▶</i><span>codieren</span><i>▶</i><span>Nachricht</span><i>▶</i><span>Kanal</span><i>▶</i><span>decodieren</span><i>▶</i><span>Information</span></div>'; }
 function heartSvg(row, size){
   let r = '';
@@ -330,7 +336,7 @@ function buildPanel(p, i, solved){
   if (p.t === 'enc' || p.t === 'dec') {
     let target = p.target; let title = p.title || '';
     if (target === 'L') { target = ABC.indexOf(LETTER) + 1; title = title.replace('{L}', LETTER); }
-    el.innerHTML = `${chip}<div class="cap">${p.tag ? `<span class="tag">${p.tag}</span> ` : ''}${title}</div>${p.sub ? `<div class="sub">${p.sub}</div>` : ''}<div class="host"></div>${p.extra==='az' ? azTable() : ''}`;
+    el.innerHTML = `${chip}<div class="cap">${p.tag ? `<span class="tag">${p.tag}</span> ` : ''}${title}</div>${p.sub ? `<div class="sub">${p.sub}</div>` : ''}<div class="host"></div>${extraHtml(p)}`;
     calc(el.querySelector('.host'), {W:p.W, mode:p.t, target, bits:p.bits, guided:p.guided, letter:p.letter, solved:done, done:finish});
     return result;
   }
@@ -339,6 +345,9 @@ function buildPanel(p, i, solved){
     rowTask(el.querySelector('.host'), {row:p.row, solved:done, done:finish});
     return result;
   }
+  if (p.t === 'heart') { heartPanel(el, p, chip, solved); return result; }
+  if (p.t === 'anim') { animPanel(el, p, chip, solved, result); return result; }
+  if (p.t === 'fan') { fanPanel(el, p, chip, solved); return result; }
   if (p.t === 'final') {
     el.innerHTML = `${chip}<div class="cap">Geschafft! 🎉</div>${chainHtml()}<div class="sub">Dein Nachschlagewerk ist fertig.</div><div id="fn-${i}"></div>`;
     result.on = () => { const st = okBits(ICH) ? `<div class="sub">Dein Bild besteht aus 64 Bit.</div>${pixSvg(ICH, 110)}` : ''; el.querySelector('.cap').insertAdjacentHTML('afterend', el.querySelector('.fin-pic') ? '' : `<div class="fin-pic">${st}</div>`); finalBox(el.querySelector('#fn-'+i)); };
@@ -348,11 +357,80 @@ function buildPanel(p, i, solved){
   let body = '';
   if (p.t === 'zoom') body = `<div class="zoomwrap"><img src="${IMG.p4}" alt=""><svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice"><rect width="600" height="450" fill="#fff7e6"/><rect x="0" y="150" width="600" height="150" fill="#9aa5b1" stroke="#1a1a1a" stroke-width="6"/><rect x="0" y="162" width="600" height="126" fill="#dfe7ee"/><text x="10" y="120" font-size="30" font-weight="800" fill="#1a1a1a">Sender</text><text x="590" y="120" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="end">Empfänger</text><text x="300" y="350" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="middle">Kanal</text><g>${[0,1,2,3].map(k => { const bb = '0110'[k]; return `<g class="bit" style="animation-delay:-${5-k*1.25}s;transform-box:fill-box"><g transform="translate(-60,186)"><rect width="56" height="78" rx="10" fill="${bb==='1'?'#e63946':'#fff'}" stroke="#1a1a1a" stroke-width="5"/><text x="28" y="56" font-size="46" font-weight="900" text-anchor="middle" fill="${bb==='1'?'#fff':'#1a1a1a'}">${bb}</text></g></g>`; }).join('')}</g></svg></div>`;
   else body = pic;
-  el.innerHTML = `${chip}${body}${p.cap ? `<div class="cap">${ghostify(esc(p.cap).replace(/\[\[/g,'[[').replace(/\]\]/g,']]'))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${p.extra==='chain' ? chainHtml() : ''}${p.extra==='az' ? azTable() : ''}`;
+  el.innerHTML = `${chip}${body}${p.cap ? `<div class="cap">${ghostify(esc(p.cap).replace(/\[\[/g,'[[').replace(/\]\]/g,']]'))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${extraHtml(p)}`;
   if (p.id) wireWords(el, done, finish);
   if (p.t === 'zoom') { const zw = el.querySelector('.zoomwrap'); if (solved) zw.classList.add('go'); result.on = () => { zw.classList.remove('go'); void zw.offsetWidth; setTimeout(() => { if (solved || ALL[CUR] && ALL[CUR].el === el) zw.classList.add('go'); }, 300); }; }
   return result;
 }
+/* ===== Kapitel 5: Herz ===== */
+function heartPanel(el, p, chip, solved){
+  el.innerHTML = `${chip}<div class="cap"><span class="tag">codieren</span> ${p.title}</div><div class="sub">${p.sub}</div>${heartSvg(null, 84)}<div class="hgrid"></div><div class="msg"></div>`;
+  const grid = el.querySelector('.hgrid'), msg = el.querySelector('.msg');
+  const rows = [];
+  for (let r = 0; r < 8; r++) {
+    const target = HERZ.substr(r*8, 8), rowEl = document.createElement('div'); rowEl.className = 'hrow';
+    const bits = (solved || D[p.ids[r]] ? target : '00000000').split(''), btns = [];
+    const paint = () => btns.forEach((b, i) => { b.textContent = bits[i]; b.classList.toggle('on', bits[i]==='1'); });
+    const lock = () => { rowEl.classList.add('ok'); btns.forEach(b => b.disabled = true); };
+    for (let c = 0; c < 8; c++) { const b = document.createElement('button'); b.type='button'; b.className='hb'; btns.push(b); rowEl.appendChild(b);
+      b.onclick = () => { bits[c] = bits[c]==='1' ? '0' : '1'; paint(); if (bits.join('') === target) { lock(); mark(p.ids[r]); count(); } }; }
+    paint(); if (solved || D[p.ids[r]]) lock();
+    grid.appendChild(rowEl); rows.push(rowEl);
+  }
+  function count(){
+    rows.forEach((re, r) => { if (HERZ.substr(r*8, 8) === '00000000' && !D[p.ids[r]] && p.ids.every((id, k) => k === r || D[id] || HERZ.substr(k*8, 8) === '00000000')) { re.classList.add('ok'); re.querySelectorAll('.hb').forEach(b => b.disabled = true); mark(p.ids[r]); } });
+    const n = p.ids.filter(id => D[id]).length; msg.className = 'msg' + (n===8 ? ' ok' : ''); msg.textContent = n===8 ? 'Geschafft! Das ganze Herz: 64 Bit.' : n + ' von 8 Zeilen'; }
+  count();
+}
+function animPanel(el, p, chip, solved, result){
+  const rows = []; for (let r = 0; r < 8; r++) rows.push(HERZ.substr(r*8, 8));
+  const XL = 10, XR = 440, Y = r => 14 + 30*r;
+  let g = '';
+  for (let r = 0; r < 8; r++) g += `<rect x="${XL}" y="${Y(r)}" width="150" height="26" rx="6" fill="none" stroke="#bbb" stroke-dasharray="4 4"/><rect x="${XR}" y="${Y(r)}" width="150" height="26" rx="6" fill="none" stroke="#bbb" stroke-dasharray="4 4"/>`;
+  let blocks = '';
+  for (let r = 0; r < 8; r++) blocks += `<g class="rw" data-r="${r}" transform="translate(${XL},${Y(r)})"><rect width="150" height="26" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><text x="75" y="19" text-anchor="middle" font-family="monospace" font-weight="800" font-size="18" letter-spacing="3">${rows[r]}</text></g>`;
+  el.innerHTML = `${chip}<div class="cap">Das Herz wird verschickt.</div><div class="zoomwrap" style="max-height:none;aspect-ratio:600/330"><svg viewBox="0 0 600 330" style="opacity:1;transition:none"><rect x="205" y="0" width="190" height="330" fill="#dfe7ee" stroke="#9aa5b1" stroke-width="4"/>${g}<text x="85" y="300" font-size="20" font-weight="800" text-anchor="middle">Sender</text><text x="300" y="300" font-size="20" font-weight="800" text-anchor="middle">Kanal</text><text x="515" y="300" font-size="20" font-weight="800" text-anchor="middle">Empfänger</text>${blocks}</svg></div><div class="sub" id="as">&nbsp;</div><div class="row"><button class="btn alt" id="ar">Nochmal ansehen</button></div>`;
+  const svg = el.querySelector('svg'), cap = el.querySelector('#as');
+  const grp = [...svg.querySelectorAll('.rw')];
+  let raf = 0;
+  const setX = (r, x) => grp[r].setAttribute('transform', `translate(${x},${Y(r)})`);
+  const pixel = () => grp.forEach((gg, r) => { gg.querySelector('text').setAttribute('opacity', '0'); if (gg.querySelector('.px')) return; for (let c = 0; c < 8; c++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); e.setAttribute('class','px'); e.setAttribute('x', c*18.75); e.setAttribute('y', 0); e.setAttribute('width', 18.75); e.setAttribute('height', 26); e.setAttribute('fill', rows[r][c]==='1' ? '#161a20' : '#fff'); gg.appendChild(e); } });
+  const reset = () => { grp.forEach((gg, r) => { setX(r, XL); gg.querySelector('text').setAttribute('opacity', '1'); gg.querySelectorAll('.px').forEach(x => x.remove()); }); };
+  const finalState = () => { grp.forEach((gg, r) => setX(r, XR)); pixel(); cap.textContent = 'Angekommen: Das Herz ist wieder da.'; };
+  const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+  function play(){
+    cancelAnimationFrame(raf); reset(); const t0 = performance.now(); cap.textContent = 'Zeile für Zeile durch den Kanal …';
+    const step = now => {
+      const t = (now - t0) / 1000; let done = true;
+      grp.forEach((gg, r) => { const k = Math.min(1, Math.max(0, (t - r*0.9) / 2.6)); if (k < 1) done = false; setX(r, XL + (XR - XL) * ease(k)); });
+      if (done) { pixel(); cap.textContent = 'Angekommen: Das Herz setzt sich wieder zusammen.'; return; }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  el.querySelector('#ar').onclick = play;
+  if (solved) finalState(); else result.on = play;
+}
+const FAN = [
+  {k:'wort', lab:'Wort', h:'<b style="font-size:30px">Herz</b>'},
+  {k:'sym', lab:'Symbol', h:'<span style="font-size:44px">❤️</span>'},
+  {k:'pix', lab:'Pixel', h:heartSvg(null, 72)},
+  {k:'bits', lab:'Nullen und Einsen', h:`<span class="bitsx">${HERZ}</span>`},
+  {k:'ar', lab:'Arabisch', h:'<span dir="rtl" style="font-size:36px;font-weight:700">قلب</span>'},
+  {k:'ko', lab:'Koreanisch', h:'<span style="font-size:32px;font-weight:700">하트</span>'}
+];
+function fanPanel(el, p, chip, solved){
+  const q = (key, txt) => `<div class="cap" style="font-size:19px;margin:12px 0 4px">${txt}</div><div class="opts" data-q="${key}">${FAN.map(f => `<button type="button" class="opt" data-k="${f.k}">${f.lab}</button>`).join('')}</div>`;
+  el.innerHTML = `${chip}<div class="cap">Die Information <span class="tag">Herz</span></div><div class="sub">Alles bedeutet dasselbe. Nur anders dargestellt.</div><div class="fan">${FAN.map(f => `<div class="fc">${f.h}<small>${f.lab}</small></div>`).join('')}</div>${BOOK ? '' : q('h', 'Welche erkennst du am schnellsten?') + q('m', 'Welche erkennt die <u>Maschine</u> am schnellsten?')}<div class="msg"></div>`;
+  if (BOOK) return;
+  const paint = () => el.querySelectorAll('.opts').forEach(o => o.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', ANS[o.dataset.q] === b.dataset.k)));
+  paint();
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    ANS[b.parentElement.dataset.q] = b.dataset.k; paint(); saveLocal(); dirty.add('ans'); flush();
+    if (ANS.h && ANS.m) { el.querySelector('.msg').className = 'msg ok'; el.querySelector('.msg').textContent = 'Danke!'; mark(p.id); }
+  });
+}
+
 /* Fertig: Nachschlagewerk-Link (anonym) */
 function finalBox(host){
   if (BOOK || !host) return;
@@ -393,20 +471,47 @@ function renderTeacherGate(){
   $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key==='Enter') run(); });
 }
 let tTimer = null;
+const ANSLAB = Object.fromEntries(FAN.map(f => [f.k, f.lab]));
+let USERS = {};
+function download(name, text, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+const stamp = () => new Date().toISOString().slice(0, 10);
+function rowsOf(us){
+  return Object.keys(us).map(k => { const u = us[k] || {}; const d = u.d || {}; const n = POINTS.filter(p => p.id === 'ich' ? okBits(u.ich) : d[p.id]).length;
+    return {k, u, d, n, last: Math.max(u.seen||0, ...Object.values(d).filter(x => typeof x==='number'))}; })
+    .sort((a, b) => b.n - a.n || (b.last||0) - (a.last||0) || String(a.u.name).localeCompare(String(b.u.name)));
+}
+function askConfirm(html, needWord, onYes){
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card">${html}${needWord ? `<p class="small">Zur Sicherheit tippe: <b>${needWord}</b></p><input class="nm" id="cw" autocomplete="off">` : ''}<div class="row"><button class="btn" id="cy">Ja, löschen</button><button class="btn alt" id="cn">Abbrechen</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('#cn').onclick = () => o.remove();
+  o.querySelector('#cy').onclick = async () => { if (needWord && o.querySelector('#cw').value.trim() !== needWord) { o.querySelector('#cw').style.borderColor = '#e63946'; return; } o.remove(); await onYes(); };
+}
+async function delUser(key){ const u = USERS[key] || {}; try { await DB.set('users/' + key, null); if (u.share) await DB.set('shares/' + u.share, null); } catch(e){ alert('Löschen hat nicht geklappt (keine Verbindung).'); } }
 function renderTeacher(){
-  shell(`<div style="padding:10px 14px"><div class="tmeta" id="tm">lädt …</div><div id="tb"></div><p class="noprint small"><a href="#" id="bk2">← zurück</a></p></div>`, 'teach');
+  shell(`<div style="padding:10px 14px"><div class="tmeta" id="tm">lädt …</div><div id="tb"></div><div id="ts" class="tmeta"></div>
+    <div class="noprint row" style="justify-content:flex-start;margin-top:14px"><button class="btn alt" id="ej">Daten speichern (JSON)</button><button class="btn alt" id="ec">Tabelle speichern (CSV)</button><button class="btn alt" id="ed">Alle Kinder löschen</button></div>
+    <p class="noprint small"><a href="#" id="bk2">← zurück</a></p></div>`, 'teach');
   $('app').style.maxWidth = 'none';
   $('bk2').onclick = e => { e.preventDefault(); clearInterval(tTimer); $('app').style.maxWidth=''; renderLogin(); };
+  $('ej').onclick = () => download(`codes-daten-${stamp()}.json`, JSON.stringify({exportiert: new Date().toISOString(), seite: ROOT, kinder: USERS}, null, 1), 'application/json');
+  $('ec').onclick = () => {
+    const rows = rowsOf(USERS), total = POINTS.length, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const head = ['Name', 'Punkte', 'von', ...CHAPS.slice(1).map(g => g.name), 'Mensch erkennt schnellsten', 'Maschine erkennt schnellsten', 'zuletzt aktiv'];
+    const lines = [head.map(q).join(';')].concat(rows.map(r => [r.u.name || r.k, r.n, total, ...CHAPS.slice(1).map(g => POINTS.filter(p => p.ch === g.ch && r.d[p.id]).length + '/' + POINTS.filter(p => p.ch === g.ch).length), ANSLAB[(r.u.ans||{}).h] || '', ANSLAB[(r.u.ans||{}).m] || '', r.last ? new Date(r.last).toLocaleString('de-DE') : ''].map(q).join(';')));
+    download(`codes-tabelle-${stamp()}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  };
+  $('ed').onclick = () => askConfirm('<b>Alle Kinder löschen?</b><br>Alle Fortschritte, Antworten und Nachschlagewerk-Links sind dann weg.', 'LÖSCHEN', async () => { for (const k of Object.keys(USERS)) await delUser(k); load(); });
+  $('tb').onclick = e => { const b = e.target.closest('[data-del]'); if (!b) return; const k = b.dataset.del, nm = (USERS[k] || {}).name || k; askConfirm(`<b>${esc(nm)}</b> löschen?<br>Fortschritt, Antworten und Link sind dann weg.`, null, async () => { await delUser(k); load(); }); };
   const load = async () => {
     let us = null; try { us = await DB.get('users'); } catch(e){ $('tm').textContent = '⚠ keine Verbindung'; return; }
-    us = us || {};
-    const rows = Object.keys(us).map(k => { const u = us[k] || {}; const d = u.d || {}; const n = POINTS.filter(p => p.id === 'ich' ? okBits(u.ich) : d[p.id]).length; return {k, u, d, n, last: Math.max(u.seen||0, ...Object.values(d).filter(x => typeof x==='number')) }; });
-    rows.sort((a, b) => b.n - a.n || (b.last||0) - (a.last||0) || String(a.u.name).localeCompare(String(b.u.name)));
-    const total = POINTS.length, groups = CHAPS;
-    const cols = groups.map(g => g.ch === 0 ? null : g).filter(Boolean);
+    USERS = us || {};
+    const rows = rowsOf(USERS), total = POINTS.length, cols = CHAPS.filter(g => g.ch !== 0);
     const dots = (u, ch) => POINTS.filter(p => p.ch === ch).map(p => `<span class="td${(u.d||{})[p.id] ? ' dn' : ''}"></span>`).join('');
-    $('tb').innerHTML = `<table class="tbl"><thead><tr><th>Kind</th><th>Punkte</th>${cols.map(g => `<th class="chg">${g.name}</th>`).join('')}<th class="chg">zuletzt</th></tr></thead><tbody>` +
-      rows.map(r => `<tr class="${r.n===total?'fin':''}"><td><span class="nmc">${okBits(r.u.ich) ? pixSvg(r.u.ich, 36).replace('class="heart"','class="pc"') : ''}${esc(r.u.name||r.k)}</span></td><td><b>${r.n}</b>/${total}</td>${cols.map(g => `<td class="chg">${dots(r.u, g.ch)}</td>`).join('')}<td class="chg">${ago(r.last)}</td></tr>`).join('') + '</tbody></table>';
+    $('tb').innerHTML = `<table class="tbl"><thead><tr><th>Kind</th><th>Punkte</th>${cols.map(g => `<th class="chg">${g.name}</th>`).join('')}<th class="chg">Mensch</th><th class="chg">Maschine</th><th class="chg">zuletzt</th><th class="noprint"></th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="${r.n===total?'fin':''}"><td><span class="nmc">${okBits(r.u.ich) ? pixSvg(r.u.ich, 36).replace('class="heart"','class="pc"') : ''}${esc(r.u.name||r.k)}</span></td><td><b>${r.n}</b>/${total}</td>${cols.map(g => `<td class="chg">${dots(r.u, g.ch)}</td>`).join('')}<td class="chg">${esc(ANSLAB[(r.u.ans||{}).h] || '–')}</td><td class="chg">${esc(ANSLAB[(r.u.ans||{}).m] || '–')}</td><td class="chg">${ago(r.last)}</td><td class="noprint"><button class="lnk" data-del="${esc(r.k)}" title="Kind löschen">✕</button></td></tr>`).join('') + '</tbody></table>';
+    const cnt = key => { const c = {}; rows.forEach(r => { const a = (r.u.ans || {})[key]; if (a) c[a] = (c[a]||0) + 1; }); return Object.keys(c).length ? FAN.filter(f => c[f.k]).map(f => `${f.lab}: ${c[f.k]}`).join(' · ') : 'noch keine Antworten'; };
+    $('ts').innerHTML = `<b>Mensch erkennt am schnellsten:</b> ${esc(cnt('h'))}<br><b>Maschine erkennt am schnellsten:</b> ${esc(cnt('m'))}`;
     $('tm').textContent = rows.length + ' Kinder · ● geschafft ○ offen · aktualisiert ' + new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
   };
   load(); clearInterval(tTimer); tTimer = setInterval(load, 5000);
