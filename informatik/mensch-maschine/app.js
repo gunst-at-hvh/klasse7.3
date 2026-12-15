@@ -499,7 +499,7 @@ async function renderHost(){
   H.live = L && L.phase ? L : freshLive(L);
   const hr = () => { const e = $('hrel'); if (e) e.textContent = H.live.rel ? '✔ Spiel beendet · Kinder dürfen weiter (zurücknehmen)' : '⏹ Spiel beenden · Kinder weiter'; }; hr(); $('hrel').onclick = () => { H.live.rel = !H.live.rel; if (H.live.rel && H.live.phase !== 'wait') { H.live.phase = 'wait'; H.live.drawer = null; } saveLive(); hr(); try { drawGame(); } catch(e){} };
   const hg = () => { const e = $('hgo'); if (e) e.textContent = H.live.go ? '▶ Schlussrunde: frei' : '⏸ Schlussrunde starten'; }; hg();
-  $('hgo').onclick = async () => { H.live.go = !H.live.go; if (H.live.go) { await loadShared(); H.live.ds = 'shared'; H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live); } saveLive(); hg(); };
+  $('hgo').onclick = async () => { H.live.go = !H.live.go; if (H.live.go) { H.live.gr = H.live.round || 0; await loadShared(); H.live.ds = 'shared'; H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live); } saveLive(); hg(); try { if (H.tab === 'game' && H.live.phase !== 'wait') drawGame(); } catch(e){} };
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {}; if (H.live.optv !== 2) { H.live.opts = {shift:true, scale:true, mirror:true}; H.live.optv = 2; saveLive(); }
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
@@ -521,7 +521,7 @@ function drawGame(){
   const L = H.live, ph = L.phase, m = $('gmain'), c = $('gctrl'); if (!m) return;
   if (ph === 'wait') {
     m.innerHTML = `<div class="wait"><div class="wt">Wer ist schon da?</div><div class="chips" id="names"></div><div class="wc" id="ncount"></div></div>`;
-    c.innerHTML = `<button class="btn" id="bstart">▶ Start: erstes Kind malt</button>${motifSel()}<span class="small">Oder tippe einen Namen: Dieses Kind zeichnet.</span>`; $('bstart').onclick = nextImage; wireMotif(); drawWait();
+    c.innerHTML = `<button class="btn" id="bstart">▶ Start: erstes Bild</button>${motifSel()}<span class="small">Oder tippe einen Namen: Das Kind zeichnet.</span>`; $('bstart').onclick = () => nextImage(); wireMotif(); drawWait();
   } else if (ph === 'guess') {
     m.innerHTML = `<div class="gstage"><div class="gl">${fluidSvg(L.bits)}</div><div class="gr"><div class="wt">Was ist das?</div><div class="bigcount" id="vcount">–</div><div class="small">haben getippt</div></div></div>`;
     c.innerHTML = `<button class="btn" id="brev">✅ Auflösung</button><span class="small">Bild ${L.round}</span>`; $('brev').onclick = reveal; tickGame();
@@ -550,15 +550,15 @@ async function tickGame(){
   else if (L.phase === 'guess') { let v = {}; try { v = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){} if (L.drawer) delete v[L.drawer]; const e = $('vcount'); if (e) e.textContent = Object.keys(v).length + ' von ' + Math.max(online().length - (L.drawer ? 1 : 0), Object.keys(v).length); }
 }
 let L0 = null;
-function nextImage(){
-  const ks = online();
-  if (ks.length) {
+function nextImage(forceComputer){
+  const ks = online(), nrr = (H.live.round || 0) + 1, kidsMode = !!H.live.go && nrr - (H.live.gr || 0) > 1 && forceComputer !== true;
+  if (kidsMode && ks.length) {
     H.drawn = (H.drawn || []).filter(k => ks.includes(k));
     let c = ks.filter(k => !H.drawn.includes(k)); if (!c.length) { H.drawn = []; c = ks; }
     const k = pick(c); H.drawn.push(k); L0 = H.live; L0.round = (L0.round || 0) + 1; startDraw(k); return;
   }
   const L = H.live, nr = (L.round || 0) + 1, tp = trashPool();
-  if ([2, 4, 6].includes(nr) && tp.length) { const t = pick(tp); L.target = t.c; L.bits = t.b; }
+  if (!L.go && [2, 4, 6].includes(nr) && tp.length) { const t = pick(tp); L.target = t.c; L.bits = t.b; }
   else {
     const ids = CLASSES.map(c => c.id).filter(i => !H.recent.includes(i)); const cls = pick(ids.length ? ids : CLASSES.map(c => c.id));
     const pool = window.KI_DATA.classes.find(c => c.id === cls).ex.filter((b, i) => (b.match(/1/g)||[]).length >= 14 && !HID[cls + '_' + i]);
@@ -588,7 +588,7 @@ async function showReveal(){
     <div class="rt">Es war: <span class="motif">${lab(L.target)}</span></div>
     <div class="rr"><div class="rc rcl ${r.humOk ? 'ok' : 'no'}"><b>👥 Klasse</b><div>${r.nOk || 0} von ${r.nV || 0} richtig ${r.humOk ? '✔' : '✘'}</div>${vb}</div>
     <div class="rc rcm ${r.kiOk ? 'ok' : 'no'}"><b>🤖 Maschine</b><div>${top ? lab(top.id) : '–'} ${r.kiOk ? '✔' : '✘'}</div>${detailHtml(KI.toArr(L.bits), ENG, {excl: L.bits, compact: true, target: L.target})}</div></div></div></div>`;
-  c.innerHTML = `<button class="btn" id="bnext">▶ Nächstes Kind malt</button>${L.drawer && !L.added ? '<button class="btn alt" id="badd">➕ Zeichnung zum Datensatz von heute</button>' : ''}<span class="small">Bild ${L.round} · ${L.ds === 'shared' ? 'mit unseren Bildern' : 'nur Bilder vom letzten Mal'}</span>${drawerBar()}`; $('bnext').onclick = nextImage; wireMotif(); c.querySelectorAll('.drawbar .chipb').forEach(b => b.onclick = () => startDraw(b.dataset.k)); if ($('badd')) $('badd').onclick = addDrawn;
+  c.innerHTML = `<button class="btn" id="bnext">${L.go ? '▶ Nächstes Kind malt' : '▶ Nächstes Bild'}</button>${L.go ? '<button class="btn alt" id="bcomp">Bild vom Computer</button>' : ''}${L.drawer && !L.added ? '<button class="btn alt" id="badd">➕ Zeichnung zum Datensatz von heute</button>' : ''}<span class="small">Bild ${L.round} · ${L.ds === 'shared' ? 'mit unseren Bildern' : 'nur Bilder vom letzten Mal'}</span>${drawerBar()}`; $('bnext').onclick = () => nextImage(); if ($('bcomp')) $('bcomp').onclick = () => nextImage(true); wireMotif(); c.querySelectorAll('.drawbar .chipb').forEach(b => b.onclick = () => startDraw(b.dataset.k)); if ($('badd')) $('badd').onclick = addDrawn;
 }
 
 async function addDrawn(){
