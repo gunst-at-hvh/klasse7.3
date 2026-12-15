@@ -305,3 +305,20 @@ body.host #app{height:auto;overflow:visible;max-width:none}
 .cpt .dex svg{width:36px!important;height:36px!important}
 .cpt .dex{font-size:.7rem}
 .cpt .dg .dgb{margin:2px 0}
+
+/* Lernen-Tab: drei Spalten, nichts scrollen */
+.lgrid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-top:8px}
+@media (min-width:1000px){.lgrid{grid-template-columns:minmax(260px,40vh) minmax(320px,520px) minmax(200px,1fr)}}
+.lc2 .kibig,.lc2{font-size:16px}
+.lc2 .dg{max-width:520px}
+.lc3 .dsw{flex-direction:column;align-items:stretch}
+.lc3 .dsw .opt{font-size:clamp(14px,1.2vw,18px);text-align:left}
+.optcol{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hgrid2{width:min(100%,40vh)!important}
+.foot .addrow{gap:8px;align-items:center}
+.foot .addrow .btn{padding:6px 14px;font-size:16px}
+.lc2 .kibig .slim{grid-template-columns:90px 1fr 42px;font-size:.85rem}
+.lc2 .slim .dgb{max-width:300px}
+.hostwrap{padding-bottom:150px}
+.foot .addrow .opts{width:auto;flex:1 1 auto;margin:0;gap:6px;flex-wrap:wrap}
+.foot .addrow .opt.sm{padding:4px 10px;font-size:15px}

@@ -591,12 +591,12 @@ async function setTab(){
 
 /* ---- Lernen: zeichnen, hinzufügen, Wiederholung ---- */
 function learnTab(){
-  $('pane').innerHTML = `<div class="stage">
-    <div class="left"><div class="who">Zeichne etwas. Die Maschine rät mit.</div><div id="hg" class="hgrid2"></div><div class="row"><button class="btn alt tiny" id="hclr">Löschen</button></div></div>
-    <div class="right"><div id="know" class="know"></div><div class="row small"><label><input type="checkbox" id="oshift"> Verschieben</label><label><input type="checkbox" id="oscale"> Skalieren</label><label><input type="checkbox" id="omir"> Spiegeln</label></div><div id="kib" class="kibig"></div></div>
+  $('pane').innerHTML = `<div class="lgrid">
+    <div class="lc1"><div class="who">Zeichne etwas. Die Maschine rät mit.</div><div id="hg" class="hgrid2"></div><div class="row"><button class="btn alt tiny" id="hclr">Löschen</button></div></div>
+    <div class="lc2"><div id="kib" class="kibig"></div></div>
+    <div class="lc3"><div id="know" class="know"></div><div class="optcol small"><label><input type="checkbox" id="oshift"> Verschieben</label><label><input type="checkbox" id="oscale"> Skalieren</label><label><input type="checkbox" id="omir"> Spiegeln</label></div></div>
   </div>
-  <div class="foot"><div class="ctrl"><button class="btn alt" id="breplay">↻ Wiederholung</button></div>
-  <div class="addrow"><span class="small">Das ist ein:</span><div class="opts" id="addo">${optBtns(CLASSES.map(c => c.id), 'sm')}</div></div><div class="hmsg" id="hmsg">${esc(H.msg)}</div></div>`;
+  <div class="foot"><div class="addrow"><button class="btn alt" id="breplay">↻ Wiederholung</button><span class="small">Das ist ein:</span><div class="opts" id="addo">${optBtns(CLASSES.map(c => c.id), 'sm')}</div></div><div class="hmsg" id="hmsg">${esc(H.msg)}</div></div>`;
   H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; H.last = null; H.replaying = false;
   buildGrid(); updateGrid(); updateKI(); updateKnow(); updateReplay();
   $('hclr').onclick = () => { if (H.replaying) return; H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; updateGrid(); updateKI(); };
@@ -613,7 +613,7 @@ function buildGrid(){
   g.onpointerup = g.onpointercancel = () => { val = null; };
 }
 function updateGrid(){ const cs = $('hg') && $('hg').children; if (!cs) return; for (let i = 0; i < 64; i++) cs[i].className = 'hc' + (H.grid[i] ? ' b' : ''); }
-function updateKI(){ const k = $('kib'); if (!k) return; k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + detailHtml(H.grid, ENG); }
+function updateKI(){ const k = $('kib'); if (!k) return; k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + detailHtml(H.grid, ENG, {compact: true}) + (KI.ones(H.grid) ? legendHtml : ''); }
 function updateReplay(){ const b = $('breplay'); if (b) b.disabled = !H.last || H.replaying; }
 function updateKnow(){
   const e = $('know'); if (!e) return; const s = H.live.ds === 'shared', c = ENG.EX.filter(x => x.src === 'data' && x.n >= 8).length, t = sharedCount();
