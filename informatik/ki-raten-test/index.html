@@ -48,8 +48,9 @@
   summary { cursor:pointer; font-weight:600; }
   .opts { display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0; font-size:.92rem; }
   .opts label { display:flex; gap:5px; align-items:center; }
-  .gal { margin:8px 0 2px; }
-  .gal b { display:inline-block; min-width:118px; font-size:.85rem; }
+  .gal { margin:6px 0; display:flex; gap:10px; align-items:flex-start; padding:4px 0; border-top:1px solid #eee; }
+  .gal b { flex:0 0 110px; font-size:.85rem; padding-top:10px; }
+  .gal .th { display:flex; flex-wrap:wrap; flex:1; }
   .gal button { padding:0; border:2px solid #bbb; border-radius:4px; width:38px; height:38px; margin:2px; background:#fff; position:relative; }
   .gal button svg { width:100%; height:100%; display:block; }
   .gal button.lazy { border-style:dashed; }
@@ -273,13 +274,13 @@
     var h='';
     CLASSES.forEach(function(c){
       if(!pool[c.id]) return;
-      h+='<div class="gal"><b>'+esc(c.name)+'</b>';
+      h+='<div class="gal"><b>'+esc(c.name)+'</b><div class="th">';
       EX.forEach(function(e,i){
         if(e.cls!==c.id) return;
         var cl=(e.lazy&&e.src==='data'?'lazy ':'')+(e.src==='user'?'user ':'')+(e.src==='junk'?'junk ':'')+(e.on?'':'off');
         h+='<button class="'+cl+'" data-i="'+i+'" title="'+(e.src==='data'?'Beispiel der Klasse':e.src==='user'?'von dir hinzugefügt':'Müll')+'">'+thumb(e.a)+'</button>';
       });
-      h+='</div>';
+      h+='</div></div>';
     });
     $('gallery').innerHTML=h;
   }
