@@ -75,8 +75,8 @@ function panels(){ return [
  {ch:1, img:'p7', dice:true, id:'z9', cap:'Angekommen: eine 6!', sub:'Der Empfänger hat die Nachricht [[decodiert]].', extra:'chain'},
  {ch:2, img:'e1', id:'b1', cap:'Jetzt ein Buchstabe: das E.', sub:'Dafür braucht man einen gemeinsamen [[Code]]: eine Tabelle.', extra:'az'},
  {ch:2, img:'e2', cap:'E ist die 5.', sub:'5 Schalter reichen für A bis Z.'},
- {t:'enc', ch:2, id:'b2', W:W5, target:5, title:'Baue das E.', sub:'E ist die Nummer 5.', tag:'codieren'},
- {t:'enc', ch:2, id:'b3', W:W5, target:'L', title:'Baue deinen Buchstaben: {L}', tag:'codieren'},
+ {t:'enc', ch:2, id:'b2', W:W5, target:5, title:'Baue das E.', sub:'E ist die Nummer 5.', tag:'codieren', extra:'az'},
+ {t:'enc', ch:2, id:'b3', W:W5, target:'L', title:'Baue deinen Buchstaben: {L}', sub:'Tipp: Schau in der Tabelle nach.', tag:'codieren', extra:'az'},
  {t:'dec', ch:2, id:'b4', W:W5, bits:'01001', guided:true, letter:true, title:'Welcher Buchstabe?', sub:'Zahl ausrechnen, dann in der Tabelle nachschauen.', tag:'decodieren', extra:'az'},
  {t:'dec', ch:2, id:'b5', W:W5, bits:'10100', guided:false, letter:true, title:'Noch ein Buchstabe.', sub:'Zahl, dann Buchstabe.', tag:'decodieren', extra:'az'},
  {ch:3, img:'k1', id:'c1', cap:'Der echte Computer nutzt [[ASCII]].', sub:'1 Zeichen = 8 [[Bit]].'},
@@ -161,8 +161,8 @@ async function login(name, confirmed){
 function reach(){ for (let i = 0; i < ALL.length; i++) { const p = ALL[i].p; if (p.id && !D[p.id]) return i; } return ALL.length - 1; }
 function renderApp(){
   shell(`<div class="top"><b>🔤 Codes</b><span class="sp"></span><span id="sync" class="sync"></span><span>${esc(ME.name)}</span><button class="lnk" id="mn">⋯</button></div>
-    <div id="track"></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
-  track = $('track'); bk = $('bk'); fw = $('fw'); dotsEl = $('dots');
+    <div id="vp"><div id="track"></div></div><div id="nav"><button class="arr" id="bk">◀</button><div id="dots"></div><button class="arr" id="fw">▶</button></div>`, 'fixed');
+  track = $('track'); const vp = $('vp'); const lock = () => { vp.scrollLeft = 0; vp.scrollTop = 0; window.scrollTo(0, 0); }; vp.addEventListener('scroll', lock); window.addEventListener('scroll', lock); document.addEventListener('focusin', () => { lock(); setTimeout(lock, 50); setTimeout(lock, 300); }); bk = $('bk'); fw = $('fw'); dotsEl = $('dots');
   ALL = panels().map((p, i) => { const r = buildPanel(p, i, false); return {p, el: r.el, on: r.on}; });
   N = ALL.length;
   ALL.forEach(a => track.appendChild(a.el));
@@ -178,7 +178,7 @@ function renderApp(){
 function goto(i, first){
   if (i < 0 || i >= N) return;
   if (i > reach()) return;
-  CUR = i; track.style.transform = `translateX(${7 - 90*CUR}%)`;
+  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${7 - 90*CUR}%)`;
   ALL.forEach((a, k) => a.el.classList.toggle('act', k===CUR));
   const a = ALL[CUR]; if (a.on) a.on();
   refresh();
