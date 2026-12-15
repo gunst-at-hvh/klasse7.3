@@ -200,10 +200,10 @@ function panels(){ return [
 const pids = p => p.ids || (p.id ? [p.id] : []);
 let SKIPG = false; try { SKIPG = localStorage.getItem(SK+'skipg') === '1'; } catch(e){}
 function reach(){
-  if (FREE || (LIVE && LIVE.free)) return ALL.length - 1;
+  if (FREE) return ALL.length - 1;
   for (let i = 0; i < ALL.length; i++) {
     const p = ALL[i].p;
-    if (p.id === 'g1') { if (SKIPG) continue; if (!D.g1 || !(LIVE && LIVE.rel)) return i; continue; }
+    if (p.id === 'g1') { if (SKIPG || (LIVE && LIVE.rel)) continue; return i; }
     if (!p.soft && pids(p).some(id => !D[id])) return i;
     if (p.id === 'rd' && !(LIVE && LIVE.go)) return i;
   }
@@ -446,7 +446,7 @@ function showDraw(L){
   };
 }
 function badge(){
-  let b = $('lvb'); const on = LIVE && LIVE.phase === 'guess';
+  let b = $('lvb'); const on = LIVE && LIVE.phase === 'guess' && (!LIVE.rel || LIVE.go);
   if (!b) { b = document.createElement('span'); b.id = 'lvb'; const t = document.querySelector('.top .sp'); if (t) t.after(b); }
   if (b) b.textContent = on ? '🔴 Spiel läuft' : '';
 }
@@ -491,16 +491,15 @@ const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
 async function saveLive(){ H.live.t = Date.now(); try { await DB.set('live', H.live); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt (Verbindung?)'); } }
 function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t; }
 async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
-const freshLive = (old) => ({free: !!(old && old.free), go: false, rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:true, scale:true, mirror:true}, optv: 2, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
+const freshLive = (old) => ({free: false, go: false, rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:true, scale:true, mirror:true}, optv: 2, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
-  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hgo" class="chipb sm"></button><button type="button" id="hfree" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
+  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><button type="button" id="hrel" class="chipb sm"></button><button type="button" id="hgo" class="chipb sm"></button><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
   let L = null; try { L = await DB.get('live'); } catch(e){}
   H.live = L && L.phase ? L : freshLive(L);
-  const hf = () => { const e = $('hfree'); if (e) e.textContent = H.live.free ? '🔓 Alle frei: AN' : '🔒 Alle freischalten'; }; const hr = () => { const e = $('hrel'); if (e) e.textContent = H.live.rel ? '✔ Kinder dürfen weiter' : '⏸ Kinder warten (Raten)'; }; hr(); $('hrel').onclick = () => { H.live.rel = !H.live.rel; saveLive(); hr(); };
+  const hr = () => { const e = $('hrel'); if (e) e.textContent = H.live.rel ? '✔ Spiel beendet · Kinder dürfen weiter (zurücknehmen)' : '⏹ Spiel beenden · Kinder weiter'; }; hr(); $('hrel').onclick = () => { H.live.rel = !H.live.rel; if (H.live.rel && H.live.phase !== 'wait') { H.live.phase = 'wait'; H.live.drawer = null; } saveLive(); hr(); try { drawGame(); } catch(e){} };
   const hg = () => { const e = $('hgo'); if (e) e.textContent = H.live.go ? '▶ Schlussrunde: frei' : '⏸ Schlussrunde starten'; }; hg();
   $('hgo').onclick = async () => { H.live.go = !H.live.go; if (H.live.go) { await loadShared(); H.live.ds = 'shared'; H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live); } saveLive(); hg(); };
-  hf(); $('hfree').onclick = () => { H.live.free = !H.live.free; saveLive(); hf(); };
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {}; if (H.live.optv !== 2) { H.live.opts = {shift:true, scale:true, mirror:true}; H.live.optv = 2; saveLive(); }
   await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
