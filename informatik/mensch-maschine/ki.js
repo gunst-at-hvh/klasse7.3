@@ -50,10 +50,11 @@ window.KI = (function(){
     api.clearSrc = src => { for (let i = EX.length-1; i >= 0; i--) if (EX[i].src === src) EX.splice(i, 1); };
     api.count = () => { let d = 0, s = 0; EX.forEach(e => { if (api.isOn(e)) { if (e.src === 'data') d++; else s++; } }); return {data:d, shared:s}; };
     api.isOn = e => !(e.src === 'data' && e.n < 8) && !(e.src === 'shared' && !api.opts.shared);
-    api.guess = function(a){
+    api.guess = function(a, excludeBits){
       const o = api.opts, bl = blur(a), best = {}, all = {}, any = o.shift || o.scale || o.mirror;
       EX.forEach(e => {
         if (!api.isOn(e)) return;
+        if (excludeBits && toBits(e.a) === excludeBits) return;
         let d = dist(bl, e.bl), shown = e.a;
         if (any) {
           if (!e.v) e.v = makeVariants(e.a);

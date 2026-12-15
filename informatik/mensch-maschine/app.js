@@ -165,7 +165,7 @@ const IMG = {
   l1: GB+'1f1f8c92-2f40-6b50-b4ae-75ef4a4fbc0a/'+T0+'a_f-0.jpg',
   f1: GB+'1f1f8c92-4641-6610-8345-9b7e7578d01f/'+T0+'a_c-0.jpg'
 };
-const CH = ['1 · Mensch', '2 · Maschine', '3 · Lernen', '4 · Spiel'];
+const CH = ['1 · Mensch', '2 · Maschine', '3 · Beispiele', '4 · Spiel', '5 · Lernen'];
 const FLIP = (b, idx) => { const a = KI.toArr(b); idx.forEach(i => a[i] = a[i] ? 0 : 1); return a; };
 const SHIFTR = b => { const a = KI.toArr(b), o = new Array(64).fill(0); for (let y = 0; y < 8; y++) for (let x = 0; x < 7; x++) o[y*8+x+1] = a[y*8+x]; return o; };
 const PAIRS = [[KI.toArr(HERZ), FLIP(HERZ, [9, 26, 43])], [KI.toArr(HERZ), SHIFTR(HERZ)]];
@@ -175,14 +175,13 @@ function panels(){ return [
   {ch:1, img:'c1', id:'b1', cap:'Die Maschine sieht nur [[Nullen]] und [[Einsen]].', sub:'Kein Herz. Nur Pixel.'},
   {ch:1, t:'bits', id:'b2', cap:'So sieht die Maschine ein Herz: lauter [[Pixel]].'},
   {ch:1, t:'diff', id:'b3', pair:0},
-  {ch:1, t:'diff', id:'b4', pair:1},
   {ch:1, id:'b5', cap:'Sie sucht das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ist dann ihr Tipp.'},
-  {ch:1, t:'try', id:'b6'},
-  {ch:2, img:'l1', id:'c1', cap:'Mehr Beispiele: besser raten. Die Maschine [[lernt]].'},
-  {ch:2, t:'learn', id:'c2'},
-  {ch:3, t:'live'},
-  {ch:3, t:'solo', ids:['e1','e2','e3']},
-  {ch:3, t:'fin', img:'f1', id:'f1', cap:'Mensch: erkennt Bilder [[sofort]]. Maschine: [[vergleicht]] Muster.'}
+  {ch:1, id:'b7', cap:'Deuten heißt [[decodieren]]. Ein Computer erkennt nur Nullen und Einsen eindeutig.', sub:'Er versteht nichts. Er rechnet nur.'},
+  {ch:2, t:'gallery', id:'b8'},
+  {ch:2, t:'try', id:'b6'},
+  {ch:3, t:'live', id:'g1'},
+  {ch:4, img:'l1', id:'c1', cap:'Sie schaut sich [[tausende]] Beispiele an. So kann sie [[lernen]].', sub:'Das nennt man maschinelles Lernen.'},
+  {ch:4, t:'fin', img:'f1', id:'f1', cap:'[[Maschinelles Lernen]] ist ein Teil der [[KI]]. Die Maschine lernt anders als wir.'}
 ]; }
 const pids = p => p.ids || (p.id ? [p.id] : []);
 function reach(){ for (let i = 0; i < ALL.length; i++) if (pids(ALL[i].p).some(id => !D[id])) return i; return ALL.length - 1; }
@@ -275,9 +274,8 @@ function buildPanel(p, i){
   }
   if (p.t === 'diff') return diffPanel(el, p, chip, result, done);
   if (p.t === 'try') return tryPanel(el, p, chip, result, done);
-  if (p.t === 'learn') return learnPanel(el, p, chip, result, done);
+  if (p.t === 'gallery') return galleryPanel(el, p, chip, result, done);
   if (p.t === 'live') return livePanel(el, p, chip, result);
-  if (p.t === 'solo') return soloPanel(el, p, chip, result);
   const pic = p.img ? `<div class="picw"><img class="pic" src="${IMG[p.img]}" alt=""></div>` : '';
   const chain = p.t === 'fin' ? '<div class="chain"><span>Information</span><i>▶</i><span>codieren</span><i>▶</i><span>Nachricht</span><i>▶</i><span>Kanal</span><i>▶</i><span>decodieren</span><i>▶</i><span>Information</span></div><div class="fin" id="finbox"></div>' : '';
   el.innerHTML = `${chip}${pic}${p.cap ? `<div class="cap">${ghostify(esc(p.cap))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${chain}`;
@@ -323,89 +321,48 @@ function tryPanel(el, p, chip, result, done){
   if (done) { msg.className = 'msg ok'; msg.textContent = 'Geschafft.'; }
   return result;
 }
-/* Der Maschine ein Beispiel geben */
-function learnPanel(el, p, chip, result, done){
-  el.innerHTML = `${chip}<div class="cap">Gib ihr ein Beispiel.</div><div class="sub">Male ein Herz auf <u>deine</u> Art. Tippe auf <b>Prüfen</b>.</div><div class="ed"></div><div class="kib" id="lk"></div><div class="row"><button class="btn alt" id="lc">Löschen</button><button class="btn" id="lp">Prüfen</button></div><div class="learn" id="ls"></div><div class="msg" id="lm"></div>`;
-  const eng = newEngine(); eng.opts.shared = false;
-  let before = null, saved = false;
-  const kib = el.querySelector('#lk'), ls = el.querySelector('#ls'), msg = el.querySelector('#lm');
-  const draw = b => { kib.innerHTML = guessBox(KI.toArr(b), eng, {n:2, detail:false}).html; };
-  const ed = pixEditor(el.querySelector('.ed'), '0'.repeat(64), 24, draw); draw('0'.repeat(64));
-  el.querySelector('#lc').onclick = () => ed.clear();
-  const pHerz = a => { const l = eng.guess(a); return Math.round(l.find(g => g.id === 'herz').p * 100); };
-  el.querySelector('#lp').onclick = () => {
-    const b = ed.get(); if ((b.match(/1/g)||[]).length < 6) { msg.textContent = 'Male ein bisschen mehr.'; return; }
-    const a = KI.toArr(b), ph = pHerz(a);
-    if (!saved) { before = ph; ls.innerHTML = `<div class="card">Die Maschine hält es zu <b>${ph} %</b> für ein Herz.<br><button class="btn" id="ladd">Als Herz merken</button></div>`;
-      el.querySelector('#ladd').onclick = () => { eng.add('herz', a, 'mine'); saved = true; ls.innerHTML = '<div class="card">Gemerkt! Tippe nochmal auf <b>Prüfen</b>.</div>'; msg.textContent = ''; }; }
-    else { ls.innerHTML = `<div class="card">Vorher: <b>${before} %</b> → jetzt: <b>${ph} %</b> Herz.<br>Du hast der Maschine etwas beigebracht.</div>`; msg.className = 'msg ok'; msg.textContent = 'Geschafft!'; mark(p.id); }
-  };
-  if (done) { msg.className = 'msg ok'; msg.textContent = 'Geschafft.'; }
-  return result;
+/* Beispiele der letzten Stunde ansehen */
+function galleryPanel(el, p, chip, result, done){
+  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Damit hat die Maschine geübt.</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk"><b>${lab(c.id)}</b><div class="th">${c.ex.filter(b => (b.match(/1/g)||[]).length >= 8).map(b => bitsSvg(b, 34, 'mini')).join('')}</div></div>`).join('')}</div>`;
+  wireWords(el, done, () => mark(p.id)); return result;
 }
 
-/* Live-Spiel am Beamer */
+/* Gemeinsames Raten */
 function livePanel(el, p, chip, result){
-  el.innerHTML = `${chip}<div class="cap">Das Spiel am Beamer</div><div id="lv"></div>`;
+  el.innerHTML = `${chip}<div class="cap">Das Spiel</div><div id="lv"></div><p class="small"><a href="#" id="skipg">Ohne Spiel weiter</a></p>`;
+  el.querySelector('#skipg').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
   result.on = () => renderLive(true);
   return result;
 }
-let LV_KEY = '';
+let LV_KEY = '', HB = 0;
 async function poll(){
   if (!ME) return;
-  try { const L = await DB.get('live'); const first = !LIVE; LIVE = L; applyLive(L); if (L && L.ds === 'shared' && (L.shn||0) !== SHN) await loadShared(); if (first && L && L.ds === 'shared') await loadShared(); } catch(e){ return; }
+  try { const L = await DB.get('live'); LIVE = L; applyLive(L); if (L && L.ds === 'shared' && (L.shn||0) !== SHN) await loadShared(); } catch(e){ return; }
+  if (++HB % 15 === 0) { try { await DB.patch('users/' + ME.key, {seen: Date.now()}); } catch(e){} }
   renderLive(false); badge();
 }
 function badge(){
-  let b = $('lvb'); const on = LIVE && LIVE.phase === 'draw';
+  let b = $('lvb'); const on = LIVE && LIVE.phase === 'guess';
   if (!b) { b = document.createElement('span'); b.id = 'lvb'; const t = document.querySelector('.top .sp'); if (t) t.after(b); }
   if (b) b.textContent = on ? '🔴 Spiel läuft' : '';
 }
-async function vote(c){ if (!LIVE || LIVE.phase !== 'draw') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} }
+async function vote(c){ if (!LIVE || LIVE.phase !== 'guess') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} mark('g1'); }
 function renderLive(force){
   const host = $('lv'); if (!host) return;
-  const L = LIVE || {phase:'idle'}; const role = L.drawer === ME.key ? 'draw' : L.guesser === ME.key ? 'guess' : 'class';
-  const key = [L.rnd, L.phase, role].join('|'); if (key === LV_KEY && !force) { if (L.phase === 'reveal') fillReveal(host, L); return; } LV_KEY = key;
-  if (L.phase === 'draw') {
-    if (role === 'draw') host.innerHTML = `<div class="card big">✏️ Du zeichnest!<br><span class="motif">${lab(L.target)}</span><div class="small">Geh nach vorn. Verrate es nicht!</div></div>`;
-    else { host.innerHTML = `<div class="card">${role === 'guess' ? '🤔 <b>Du bist dran!</b> Rate gegen die Maschine.' : '👀 Tippe mit: Was wird das?'}<div class="small">${esc(L.drawerName || '')} zeichnet am Beamer.</div></div><div class="opts" id="lo">${optBtns(CLASSES.map(c => c.id))}</div><div class="msg" id="lq"></div>`;
-      host.querySelectorAll('#lo button').forEach(b => b.onclick = () => { host.querySelectorAll('#lo button').forEach(x => x.classList.remove('on')); b.classList.add('on'); host.querySelector('#lq').textContent = 'Dein Tipp: ' + lab(b.dataset.c) + ' (du kannst ihn noch ändern)'; vote(b.dataset.c); }); }
+  const L = LIVE || {phase: 'wait'}; const key = [L.rnd, L.phase].join('|');
+  if (key === LV_KEY && !force) { if (L.phase === 'reveal') fillReveal(host, L); return; }
+  LV_KEY = key;
+  if (L.phase === 'guess' && okBits(L.bits)) {
+    host.innerHTML = `<div class="guessimg">${bitsSvg(L.bits, 200, 'heart')}</div><div class="sub">Was ist das? Klicke.</div><div class="opts" id="lo">${optBtns(CLASSES.map(c => c.id))}</div><div class="msg" id="lq"></div>`;
+    host.querySelectorAll('#lo button').forEach(b => b.onclick = () => { host.querySelectorAll('#lo button').forEach(x => x.classList.remove('on')); b.classList.add('on'); host.querySelector('#lq').textContent = 'Dein Tipp: ' + lab(b.dataset.c) + ' (du kannst ihn noch ändern)'; vote(b.dataset.c); });
+    DB.get(`votes/${L.rnd}/${ME.key}`).then(v => { if (v && LIVE && LIVE.rnd === L.rnd) { const b = host.querySelector(`#lo button[data-c="${v}"]`); if (b) { b.classList.add('on'); host.querySelector('#lq').textContent = 'Dein Tipp: ' + lab(v); } } }).catch(() => {});
   } else if (L.phase === 'reveal') { host.innerHTML = '<div id="lrv"></div>'; fillReveal(host, L); }
-  else host.innerHTML = '<div class="card">Gleich geht es los.<br><span class="small">Schau nach vorn zum Beamer. Hier erscheint, was du tun sollst.</span></div>';
+  else host.innerHTML = `<div class="card big">👋 ${esc(ME.name)}, gleich geht es los.<br><span class="small">Warte, bis alle da sind. Schau zum Beamer.</span></div>`;
 }
 async function fillReveal(host, L){
   const r = L.res || {}; const box = host.querySelector('#lrv'); if (!box) return;
-  let mine = ''; if (L.drawer !== ME.key) { try { const v = await DB.get(`votes/${L.rnd}/${ME.key}`); mine = v ? `<div>Dein Tipp: ${lab(v)} ${v === L.target ? '✔' : '✘'}</div>` : '<div>Du hast nicht getippt.</div>'; } catch(e){} }
-  box.innerHTML = `<div class="card big">Es war:<br><span class="motif">${lab(L.target)}</span></div><div class="card">${mine}<div>${esc(L.guesserName || '')}: ${r.humOk ? '✔' : '✘'} · Maschine: ${r.kiOk ? '✔' : '✘'}</div><div class="small">Stand: Mensch ${(L.score||{}).hum||0} : ${(L.score||{}).ki||0} Maschine</div></div>`;
-}
-/* Einzel-Raten */
-function soloPanel(el, p, chip, result){
-  el.innerHTML = `${chip}<div class="cap" id="sc">…</div><div class="sub" id="ss">Male es. Die Maschine rät mit.</div><div class="ed"></div><div class="kib"></div><div class="row"><button class="btn alt" id="sx">Löschen</button><button class="btn" id="sf">Fertig</button></div><div class="msg" id="sm"></div>`;
-  let idx = -1, target = null, last = null, closed = false; const used = [];
-  const kib = el.querySelector('.kib'), msg = el.querySelector('#sm'), cap = el.querySelector('#sc');
-  const draw = b => { if (closed) return; const g = guessBox(KI.toArr(b), ENG, {n:3, detail:false}); kib.innerHTML = g.html; };
-  const ed = pixEditor(el.querySelector('.ed'), '0'.repeat(64), 26, draw);
-  function nextTask(){
-    idx = p.ids.findIndex(id => !D[id]);
-    if (idx < 0) { const v = p.ids.map(id => E[id]).filter(Boolean); cap.textContent = 'Fertig!'; el.querySelector('#ss').textContent = v.length ? `Die Maschine hat ${v.filter(x => x.ok).length} von ${v.length} deiner Bilder erkannt.` : ''; el.querySelector('.ed').style.display = 'none'; kib.innerHTML = ''; el.querySelector('.row').style.display = 'none'; msg.textContent = ''; return; }
-    let t; do { t = pick(CLASSES).id; } while (used.includes(t) && used.length < CLASSES.length); used.push(t); target = t;
-    cap.innerHTML = `Male: <span class="motif">${lab(t)}</span>`; el.querySelector('#ss').textContent = `Bild ${idx+1} von ${p.ids.length}. Male es. Die Maschine rät mit.`;
-    closed = false; ed.lock(false); ed.clear(); kib.innerHTML = ''; msg.textContent = ''; msg.className = 'msg'; el.querySelector('#sf').textContent = 'Fertig'; last = null;
-  }
-  el.querySelector('#sx').onclick = () => { if (!closed) ed.clear(); };
-  el.querySelector('#sf').onclick = () => {
-    if (last) { last = null; nextTask(); return; }
-    const b = ed.get(); if ((b.match(/1/g)||[]).length < 3) { msg.className = 'msg'; msg.textContent = 'Male erst etwas.'; return; }
-    const a = KI.toArr(b), list = ENG.guess(a), rank = list.findIndex(g => g.id === target) + 1, ok = rank === 1;
-    saveE(p.ids[idx], {c: target, ok: ok ? 1 : 0, r: rank, t: Date.now()}); mark(p.ids[idx]);
-    closed = true; ed.lock(true); last = {ok};
-    kib.innerHTML = guessBox(a, ENG, {n:3, target, detail:false}).html;
-    msg.className = 'msg ' + (ok ? 'ok' : ''); msg.textContent = ok ? `Erkannt! Die Maschine sagt: ${NAME[target]}.` : `Die Maschine denkt an ${NAME[list[0].id]}. ${NAME[target]} liegt auf Platz ${rank}.`;
-    el.querySelector('#sf').textContent = p.ids.every(id => D[id]) ? 'Weiter' : 'Nächstes Motiv';
-    if (p.ids.every(id => D[id])) { el.querySelector('#sf').onclick = () => goto(CUR+1); refresh(); }
-  };
-  result.on = async () => { if (LIVE && LIVE.ds === 'shared') await loadShared(); if (idx < 0 || (!closed && !last)) nextTask(); };
-  nextTask(); return result;
+  let mine = ''; try { const v = await DB.get(`votes/${L.rnd}/${ME.key}`); mine = v ? `<div>Dein Tipp: ${lab(v)} ${v === L.target ? '✔' : '✘'}</div>` : '<div>Du hast nicht getippt.</div>'; } catch(e){}
+  box.innerHTML = `<div class="guessimg">${okBits(L.bits) ? bitsSvg(L.bits, 130, 'heart') : ''}</div><div class="card big">Es war:<br><span class="motif">${lab(L.target)}</span></div><div class="card">${mine}<div>Die Maschine: ${r.kiOk ? '✔' : '✘'} ${r.ki ? lab(r.ki) : ''}</div><div class="small">Stand: Klasse ${(L.score||{}).hum||0} : ${(L.score||{}).ki||0} Maschine</div></div><div class="small">Gleich kommt das nächste Bild.</div>`;
 }
 
 /* ===================== Lehrkraft / Beamer ===================== */
@@ -414,172 +371,154 @@ function renderTeacherGate(){
   const run = () => { if ($('pw').value === (TEST ? (CFG.teacherPwTest || 'test') : (CFG.teacherPw || 'hvh73'))) renderHost(); else $('m').textContent = 'Falsch.'; };
   $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key==='Enter') run(); }); $('pw').focus();
 }
-const H = {grid: new Array(64).fill(0), hist: [], t0: 0, live: null, users: {}, kiHit: null, last: null, replaying: false, tab: 'game', hideKI: false, recent: [], list: [], peek: false, msg: ''};
-const TOTAL_IDS = 15;
-
+const H = {tab: 'game', live: null, users: {}, timer: null, msg: '', recent: [], grid: new Array(64).fill(0), hist: [], t0: 0, last: null, replaying: false};
+const TOTAL_IDS = 13;
+const fluidSvg = bits => { const a = KI.toArr(bits); let r = ''; for (let i = 0; i < 64; i++) if (a[i]) r += `<rect x="${i%8}" y="${(i/8)|0}" width="1" height="1" fill="${INK}"/>`; return `<svg class="heart fluid" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#fff"/>${r}</svg>`; };
+const online = () => Object.keys(H.users).filter(k => Date.now() - (H.users[k].seen || 0) < 20*60*1000);
+const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
 async function saveLive(){ H.live.t = Date.now(); try { await DB.set('live', H.live); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt (Verbindung?)'); } }
 function setHostMsg(t){ H.msg = t; const m = $('hmsg'); if (m) m.textContent = t; }
+async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
+const freshLive = (old) => ({rnd: 0, phase: 'wait', round: 0, ds: (old && old.ds) || 'dumb', opts: (old && old.opts) || {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, shn: (old && old.shn) || 0});
 async function renderHost(){
-  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Spiel</button><button data-t="class">👥 Klasse</button><button data-t="set">🧠 Datensatz</button></div><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
+  shell(`<div class="hostwrap"><div class="hbar"><div class="htabs"><button data-t="game">🎮 Raten</button><button data-t="set">🧠 Beispiele</button><button data-t="learn">✏️ Lernen</button><button data-t="class">👥 Klasse</button></div><div id="score" class="score"></div></div><div id="pane"></div></div>`, 'host');
   document.querySelectorAll('.htabs button').forEach(b => b.onclick = () => { H.tab = b.dataset.t; showTab(); });
   let L = null; try { L = await DB.get('live'); } catch(e){}
-  H.live = L || {rnd: 0, phase: 'idle', ds: 'dumb', opts: {shift:false, scale:false, mirror:false}, score: {hum:0, ki:0}, used: [], shn: 0};
-  H.live.score = H.live.score || {hum:0, ki:0}; H.live.used = H.live.used || []; H.live.opts = H.live.opts || {};
+  H.live = L && L.phase ? L : freshLive(L);
+  H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
   await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
 }
 function showTab(){
   document.querySelectorAll('.htabs button').forEach(b => b.classList.toggle('on', b.dataset.t === H.tab));
   clearInterval(H.timer); H.timer = null;
-  if (H.tab === 'game') gameTab(); else if (H.tab === 'class') classTab(); else setTab();
+  if (H.tab === 'game') gameTab(); else if (H.tab === 'set') setTab(); else if (H.tab === 'learn') learnTab(); else classTab();
   renderScore();
 }
-function renderScore(){
-  const s = H.live.score || {hum:0, ki:0}; const e = $('score'); if (!e) return;
-  e.innerHTML = `<span class="sc">Mensch <b>${s.hum}</b></span> : <span class="sc"><b>${s.ki}</b> Maschine</span>`;
+function renderScore(){ const s = H.live.score || {hum:0, ki:0}; const e = $('score'); if (e) e.innerHTML = `<span class="sc">Klasse <b>${s.hum}</b></span> : <span class="sc"><b>${s.ki}</b> Maschine</span>`; }
+
+/* ---- Raten (gemeinsam) ---- */
+function gameTab(){
+  $('pane').innerHTML = `<div id="gmain" class="gmain"></div><div class="foot"><div class="ctrl" id="gctrl"></div><div class="hmsg" id="hmsg">${esc(H.msg)}</div></div>`;
+  drawGame(); H.timer = setInterval(tickGame, 2000); tickGame();
+}
+function drawGame(){
+  const L = H.live, ph = L.phase, m = $('gmain'), c = $('gctrl'); if (!m) return;
+  if (ph === 'wait') {
+    m.innerHTML = `<div class="wait"><div class="wt">Wer ist schon da?</div><div class="chips" id="names"></div><div class="wc" id="ncount"></div></div>`;
+    c.innerHTML = `<button class="btn" id="bstart">▶ Start: erstes Bild</button>`; $('bstart').onclick = nextImage; drawWait();
+  } else if (ph === 'guess') {
+    m.innerHTML = `<div class="gstage"><div class="gl">${fluidSvg(L.bits)}</div><div class="gr"><div class="wt">Was ist das?</div><div class="bigcount" id="vcount">–</div><div class="small">haben getippt</div></div></div>`;
+    c.innerHTML = `<button class="btn" id="brev">✅ Auflösung</button><span class="small">Bild ${L.round}</span>`; $('brev').onclick = reveal; tickGame();
+  } else showReveal();
+}
+function drawWait(){
+  const n = $('names'); if (!n) return; const ks = online().sort((a, b) => (H.users[a].name || a).localeCompare(H.users[b].name || b, 'de'));
+  n.innerHTML = ks.map(k => `<span>${esc(H.users[k].name || k)}</span>`).join('') || '<span class="small">Noch niemand. Die Kinder öffnen den Link und geben ihren Namen ein.</span>';
+  $('ncount').textContent = ks.length ? ks.length + (ks.length === 1 ? ' Kind ist da' : ' Kinder sind da') : '';
+}
+async function tickGame(){
+  if (H.tab !== 'game') return; await loadUsers();
+  const L = H.live;
+  if (L.phase === 'wait') drawWait();
+  else if (L.phase === 'guess') { let v = {}; try { v = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){} const e = $('vcount'); if (e) e.textContent = Object.keys(v).length + ' von ' + Math.max(online().length, Object.keys(v).length); }
+}
+function nextImage(){
+  const L = H.live; const ids = CLASSES.map(c => c.id).filter(i => !H.recent.includes(i)); const cls = pick(ids.length ? ids : CLASSES.map(c => c.id));
+  const pool = window.KI_DATA.classes.find(c => c.id === cls).ex.filter(b => (b.match(/1/g)||[]).length >= 14);
+  H.recent = [cls].concat(H.recent).slice(0, 6);
+  L.target = cls; L.bits = pick(pool); L.rnd = Date.now(); L.round = (L.round || 0) + 1; L.phase = 'guess'; L.res = null;
+  setHostMsg(''); saveLive(); drawGame();
+}
+async function reveal(){
+  const L = H.live; if (L.phase !== 'guess') return;
+  let votes = {}; try { votes = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){}
+  const list = ENG.guess(KI.toArr(L.bits), L.bits), rank = list.findIndex(g => g.id === L.target) + 1, kiOk = list[0].id === L.target;
+  const vals = Object.values(votes), nV = vals.length, nOk = vals.filter(v => v === L.target).length, humOk = nV > 0 && nOk / nV > 0.5;
+  L.res = {ki: list[0].id, kiOk: kiOk ? 1 : 0, rank, nV, nOk, humOk: humOk ? 1 : 0};
+  L.score.hum += humOk ? 1 : 0; L.score.ki += kiOk ? 1 : 0; L.phase = 'reveal';
+  try { await DB.set('rounds/' + L.rnd, {t: L.target, nV, nOk}); } catch(e){}
+  await saveLive(); renderScore(); drawGame();
+}
+async function showReveal(){
+  const L = H.live, m = $('gmain'), c = $('gctrl'); if (!m) return;
+  let votes = {}; try { votes = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){}
+  const list = ENG.guess(KI.toArr(L.bits), L.bits), r = L.res || {}; const cnt = {}; Object.values(votes).forEach(v => cnt[v] = (cnt[v]||0) + 1); const tot = Object.values(cnt).reduce((a, b) => a + b, 0) || 1;
+  const vb = CLASSES.filter(k => cnt[k.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).map(k => `<div class="bar ${k.id === L.target ? 'tg' : ''}"><span class="bn">${lab(k.id)}</span><span class="bb"><i style="width:${Math.round(cnt[k.id]/tot*100)}%"></i></span><span class="bp">${cnt[k.id]}</span></div>`).join('') || '<div class="small">Niemand hat getippt.</div>';
+  const top = list[0];
+  m.innerHTML = `<div class="gstage"><div class="gl">${fluidSvg(L.bits)}</div><div class="gr">
+    <div class="rt">Es war: <span class="motif">${lab(L.target)}</span></div>
+    <div class="rr"><div class="rc ${r.humOk ? 'ok' : 'no'}"><b>👥 Klasse</b><div>${r.nOk || 0} von ${r.nV || 0} richtig ${r.humOk ? '✔' : '✘'}</div>${vb}</div>
+    <div class="rc ${r.kiOk ? 'ok' : 'no'}"><b>🤖 Maschine</b><div>${top ? lab(top.id) : '–'} ${r.kiOk ? '✔' : '✘'}</div>${barsHtml(list, 3, L.target)}${top && top.shown ? `<div class="cmp">${overlaySvg(KI.toArr(L.bits), top.shown, 84)}<div class="small">ähnlichstes Beispiel:<br>${diffCount(KI.toArr(L.bits), top.shown)} von 64 Feldern verschieden</div></div>` : ''}</div></div></div></div>`;
+  c.innerHTML = `<button class="btn" id="bnext">▶ Nächstes Bild</button><span class="small">Bild ${L.round} · ${L.ds === 'shared' ? 'mit unseren Bildern' : 'nur Bilder vom letzten Mal'}</span>`; $('bnext').onclick = nextImage;
 }
 
-/* ---- Spiel-Ansicht ---- */
-function gameTab(){
+/* ---- Beispiele (Datensatz ansehen) ---- */
+async function setTab(){
+  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><h2 class="h2">Vom letzten Mal (ohne Namen)</h2><div id="sg0"></div><h2 class="h2">Von heute</h2><div id="sg"></div><div class="row"><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="msg" id="sm1"></div>`;
+  let s = {}; try { s = (await DB.get('shared')) || {}; } catch(e){}
+  const ids = Object.keys(s).sort((a, b) => (s[a].t||0) - (s[b].t||0));
+  const nd = window.KI_DATA.classes.reduce((a, c) => a + c.ex.length, 0);
+  $('sm0').textContent = `Vom letzten Mal: ${nd} Bilder · Von heute: ${ids.length}. Gestrichelt = zu wenig Pixel, wird nicht benutzt.`;
+  $('sg0').innerHTML = window.KI_DATA.classes.map(c => `<div class="gal"><b>${lab(c.id)} <span class="small">${c.ex.length}</span></b><div class="th">${c.ex.map(b => `<span class="tb ${(b.match(/1/g)||[]).length < 8 ? 'lazy' : ''}">${bitsSvg(b, 46, 'mini')}</span>`).join('')}</div></div>`).join('');
+  $('sg').innerHTML = CLASSES.map(k => { const mine = ids.filter(i => s[i].c === k.id); return `<div class="gal"><b>${lab(k.id)} <span class="small">${mine.length}</span></b><div class="th">${mine.map(i => `<button data-i="${i}" title="löschen">${bitsSvg(s[i].b, 46, 'mini')}</button>`).join('') || '<span class="small">–</span>'}</div></div>`; }).join('') + '<div class="small">Tippe auf ein Bild von heute, um es zu löschen.</div>';
+  $('sg').querySelectorAll('button').forEach(b => b.onclick = async () => { await DB.set('shared/' + b.dataset.i, null); await loadShared(); H.live.shn = SHN; applyLive(H.live); saveLive(); setTab(); });
+  $('sall').onclick = async () => { if (!confirm('Alle Bilder von heute löschen?')) return; await DB.set('shared', null); await loadShared(); H.live.shn = 0; H.live.ds = 'dumb'; applyLive(H.live); saveLive(); setTab(); };
+}
+
+/* ---- Lernen: zeichnen, hinzufügen, Wiederholung ---- */
+function learnTab(){
   $('pane').innerHTML = `<div class="stage">
-    <div class="left"><div id="who" class="who"></div><div id="hg" class="hgrid2"></div>
-      <div class="row"><button class="btn alt tiny" id="hclr">Löschen</button><button class="btn alt tiny" id="hpeek">👁 Motiv (halten)</button><span id="peek" class="peek"></span></div></div>
-    <div class="right"><div id="know" class="know"></div><div class="row small"><label><input type="checkbox" id="oshift"> Verschieben</label><label><input type="checkbox" id="oscale"> Skalieren</label><label><input type="checkbox" id="omir"> Spiegeln</label><label><input type="checkbox" id="ohide"> KI verdecken</label></div><div id="result"></div><div id="kib" class="kibig"></div><div id="votes" class="votes"></div></div>
+    <div class="left"><div class="who">Zeichne etwas. Die Maschine rät mit.</div><div id="hg" class="hgrid2"></div><div class="row"><button class="btn alt tiny" id="hclr">Löschen</button></div></div>
+    <div class="right"><div id="know" class="know"></div><div class="row small"><label><input type="checkbox" id="oshift"> Verschieben</label><label><input type="checkbox" id="oscale"> Skalieren</label><label><input type="checkbox" id="omir"> Spiegeln</label></div><div id="kib" class="kibig"></div></div>
   </div>
-  <div class="foot"><div class="ctrl"><button class="btn" id="bduel">🎲 Neues Duell</button><button class="btn" id="breveal">✅ Aufdecken</button><button class="btn" id="bnext">▶ Nächste Runde</button><button class="btn alt" id="breplay">↻ Wiederholung</button></div>
-  <div class="addrow"><span class="small">Zum Datensatz hinzufügen als:</span><div class="opts" id="addo">${optBtns(CLASSES.map(c => c.id), 'sm')}</div></div>
-  <div class="hmsg" id="hmsg">${esc(H.msg)}</div></div>`;
-  buildGrid(); updateGrid(); updateKI(); updateWho(); updateButtons(); updateKnow();
-  $('hclr').onclick = () => { if (H.replaying) return; H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; H.kiHit = null; updateGrid(); updateKI(); };
-  const pk = $('hpeek'); const show = v => { H.peek = v; $('peek').textContent = v && H.live.phase === 'draw' ? lab(H.live.target) : ''; };
-  pk.onpointerdown = () => show(true); pk.onpointerup = pk.onpointerleave = pk.onpointercancel = () => show(false);
-  ['shift','scale','mir'].forEach(k => { const c = $('o'+k); const key = k === 'mir' ? 'mirror' : k; c.checked = !!H.live.opts[key]; c.onchange = () => { H.live.opts[key] = c.checked; applyLive(H.live); saveLive(); updateKI(); }; });
-  $('ohide').checked = H.hideKI; $('ohide').onchange = () => { H.hideKI = $('ohide').checked; updateKI(); };
-  $('bduel').onclick = newDuel; $('breveal').onclick = reveal; $('bnext').onclick = nextRound; $('breplay').onclick = replay;
+  <div class="foot"><div class="ctrl"><button class="btn alt" id="breplay">↻ Wiederholung</button></div>
+  <div class="addrow"><span class="small">Das ist ein:</span><div class="opts" id="addo">${optBtns(CLASSES.map(c => c.id), 'sm')}</div></div><div class="hmsg" id="hmsg">${esc(H.msg)}</div></div>`;
+  H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; H.last = null; H.replaying = false;
+  buildGrid(); updateGrid(); updateKI(); updateKnow(); updateReplay();
+  $('hclr').onclick = () => { if (H.replaying) return; H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; updateGrid(); updateKI(); };
+  ['shift','scale','mir'].forEach(k => { const c = $('o'+k), key = k === 'mir' ? 'mirror' : k; c.checked = !!H.live.opts[key]; c.onchange = () => { H.live.opts[key] = c.checked; applyLive(H.live); saveLive(); updateKI(); }; });
+  $('breplay').onclick = replay;
   $('addo').querySelectorAll('button').forEach(b => b.onclick = () => addToSet(b.dataset.c));
-  if (H.live.phase === 'reveal') showResult();
-  H.timer = setInterval(pollVotes, 2000); pollVotes();
 }
 function buildGrid(){
   const g = $('hg'); g.innerHTML = '<div class="hc"></div>'.repeat(64); let val = null;
   const at = ev => { const r = g.getBoundingClientRect(); const x = Math.floor((ev.clientX-r.left)/r.width*8), y = Math.floor((ev.clientY-r.top)/r.height*8); return (x<0||x>7||y<0||y>7) ? -1 : y*8+x; };
-  const set = (c, v) => { if (H.grid[c] === v) return; H.grid[c] = v; if (!H.hist.length && !H.t0) H.t0 = performance.now(); H.hist.push({i:c, v, t: performance.now() - H.t0}); updateGrid(); changed(); };
+  const set = (c, v) => { if (H.grid[c] === v) return; H.grid[c] = v; if (!H.hist.length && !H.t0) H.t0 = 1; H.hist.push({i:c, v}); updateGrid(); if (KI.ones(H.grid)) H.last = {hist: H.hist.slice(), prev: (H.last && H.last.prev) || null}; updateKI(); updateReplay(); };
   g.onpointerdown = ev => { if (H.replaying) return; const c = at(ev); if (c < 0) return; ev.preventDefault(); val = H.grid[c] ? 0 : 1; try { g.setPointerCapture(ev.pointerId); } catch(e){} set(c, val); };
   g.onpointermove = ev => { if (val === null || H.replaying) return; const c = at(ev); if (c >= 0) set(c, val); };
   g.onpointerup = g.onpointercancel = () => { val = null; };
 }
 function updateGrid(){ const cs = $('hg') && $('hg').children; if (!cs) return; for (let i = 0; i < 64; i++) cs[i].className = 'hc' + (H.grid[i] ? ' b' : ''); }
-function changed(){
-  if (KI.ones(H.grid)) H.last = {grid: H.grid.slice(), hist: H.hist.slice(), target: H.live.phase === 'draw' ? H.live.target : (H.last && H.last.target), prev: (H.last && H.last.prev) || null};
-  const l = ENG.guess(H.grid);
-  if (H.live.phase === 'draw' && KI.ones(H.grid)) { if (l[0].id === H.live.target) { if (!H.kiHit) H.kiHit = {t: performance.now() - H.t0, px: KI.ones(H.grid)}; } else H.kiHit = null; }
-  updateKI();
-}
-function updateKI(){
-  const k = $('kib'); if (!k) return;
-  if (H.hideKI && H.live.phase === 'draw') { k.innerHTML = '<div class="card">🤖 Die Maschine schaut … <span class="small">(verdeckt)</span></div>'; return; }
-  const tg = H.live.phase === 'reveal' ? H.live.target : null;
-  const g = guessBox(H.grid, ENG, {n: 4, target: tg, size: 84});
-  k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + g.html;
-}
+function updateKI(){ const k = $('kib'); if (!k) return; k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + guessBox(H.grid, ENG, {n: 4, size: 84}).html; }
+function updateReplay(){ const b = $('breplay'); if (b) b.disabled = !H.last || H.replaying; }
 function updateKnow(){
-  const c = ENG.count(), s = H.live.ds === 'shared';
-  const e = $('know'); if (!e) return;
-  e.innerHTML = `<span class="chip">🧠 Die Maschine kennt <b>${c.data}</b> Bilder der letzten Stunde${s ? ` + <b>${c.shared}</b> von heute` : ''}</span> <button class="btn alt tiny" id="bds">${s ? 'Nur Bilder von letzter Stunde' : 'Auch unsere Bilder von heute'}</button>`;
-  $('bds').onclick = () => { H.live.ds = s ? 'dumb' : 'shared'; applyLive(H.live); saveLive(); updateKnow(); updateKI(); };
+  const e = $('know'); if (!e) return; const s = H.live.ds === 'shared', c = ENG.EX.filter(x => x.src === 'data' && x.n >= 8).length, t = sharedCount();
+  e.innerHTML = `<div class="kt">🧠 Was die Maschine kennt:</div><div class="dsw"><button class="opt ${s ? '' : 'on'}" id="dsA">Nur Bilder vom letzten Mal (${c})</button><button class="opt ${s ? 'on' : ''}" id="dsB">Plus unsere Bilder von heute (${t})</button></div>`;
+  $('dsA').onclick = () => setDs('dumb'); $('dsB').onclick = () => setDs('shared');
 }
-function updateWho(){
-  const L = H.live, e = $('who'); if (!e) return; const d = L.duel;
-  if (L.phase === 'idle' || !d) { e.innerHTML = d && d.done ? `🏁 Duell beendet: <b>${esc(d.aName)} ${d.pa} : ${d.pb} ${esc(d.bName)}</b>` : 'Freies Zeichnen. <span class="small">Für ein Spiel: Neues Duell.</span>'; return; }
-  e.innerHTML = `Runde ${d.round} von 2 · ✏️ <b>${esc(L.drawerName)}</b> zeichnet · 🤔 <b>${esc(L.guesserName)}</b> rät` + (L.phase === 'draw' ? `<div class="small">Das Motiv steht auf dem Handy von ${esc(L.drawerName)}.</div>` : '');
-}
-function updateButtons(){
-  const ph = H.live.phase, d = H.live.duel;
-  $('bduel').disabled = ph !== 'idle';
-  $('breveal').disabled = ph !== 'draw';
-  $('bnext').disabled = ph !== 'reveal' || !d;
-  $('bnext').textContent = d && d.round === 1 ? '▶ Seitenwechsel: Runde 2' : '▶ Duell beenden';
-  $('breplay').disabled = !H.last || H.replaying || ph === 'draw';
-}
-async function loadUsers(){ try { H.users = (await DB.get('users')) || {}; Object.keys(H.users).forEach(k => { if (!H.users[k] || typeof H.users[k] !== 'object') delete H.users[k]; }); } catch(e){} }
-async function newDuel(){
-  await loadUsers();
-  const now = Date.now(), L = H.live; const all = Object.keys(H.users);
-  const fresh = all.filter(k => !(L.used || []).includes(k));
-  let pool = fresh.filter(k => now - (H.users[k].seen || 0) < 20*60*1000);
-  if (pool.length < 2) pool = fresh; if (pool.length < 2) { L.used = []; pool = all.filter(k => now - (H.users[k].seen || 0) < 20*60*1000); if (pool.length < 2) pool = all; }
-  if (pool.length < 2) { setHostMsg('Zu wenige Kinder angemeldet (mindestens 2 nötig).'); return; }
-  const a = pool.splice(Math.floor(Math.random()*pool.length), 1)[0], b = pick(pool);
-  L.used = (L.used || []).concat([a, b]);
-  L.duel = {a, b, aName: H.users[a].name || a, bName: H.users[b].name || b, round: 1, pa: 0, pb: 0, done: false};
-  setHostMsg(''); startRound();
-}
-function startRound(){
-  const L = H.live, d = L.duel, first = d.round === 1;
-  L.drawer = first ? d.a : d.b; L.drawerName = first ? d.aName : d.bName; L.guesser = first ? d.b : d.a; L.guesserName = first ? d.bName : d.aName;
-  let t; do { t = pick(CLASSES).id; } while (H.recent.includes(t) && H.recent.length < CLASSES.length); H.recent = [t].concat(H.recent).slice(0, 4);
-  L.target = t; L.rnd = Date.now(); L.phase = 'draw'; L.res = null;
-  H.grid = new Array(64).fill(0); H.hist = []; H.t0 = 0; H.kiHit = null; H.last = null; $('result').innerHTML = '';
-  saveLive(); updateGrid(); updateKI(); updateWho(); updateButtons(); renderVotes({});
-}
-async function pollVotes(){
-  if (H.tab !== 'game' || H.live.phase !== 'draw') return;
-  try { renderVotes((await DB.get('votes/' + H.live.rnd)) || {}); } catch(e){}
-}
-function renderVotes(v){
-  const e = $('votes'); if (!e) return; const L = H.live;
-  if (L.phase === 'draw') { const n = Object.keys(v).length; e.innerHTML = `<div class="card">✋ Tipps der Klasse: <b>${n}</b> abgegeben</div>`; }
-  else if (L.phase === 'reveal') {
-    const cnt = {}; Object.values(v).forEach(c => cnt[c] = (cnt[c]||0) + 1); const tot = Object.values(cnt).reduce((a, b) => a + b, 0) || 1;
-    e.innerHTML = '<div class="kt">✋ Tipps der Klasse</div>' + CLASSES.filter(c => cnt[c.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).map(c => `<div class="bar ${c.id === L.target ? 'tg' : ''}"><span class="bn">${lab(c.id)}</span><span class="bb"><i style="width:${Math.round(cnt[c.id]/tot*100)}%"></i></span><span class="bp">${cnt[c.id]}</span></div>`).join('');
-  } else e.innerHTML = '';
-}
-async function reveal(){
-  const L = H.live; if (L.phase !== 'draw') return;
-  let votes = {}; try { votes = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){}
-  const list = KI.ones(H.grid) ? ENG.guess(H.grid) : []; const rank = list.findIndex(g => g.id === L.target) + 1;
-  const kiOk = list.length && list[0].id === L.target, guess = votes[L.guesser] || null, humOk = guess === L.target;
-  const pT = list.length ? Math.round(list.find(g => g.id === L.target).p*100) : 0;
-  L.res = {ki: list.length ? list[0].id : null, kiOk: kiOk ? 1 : 0, rank, guess, humOk: humOk ? 1 : 0, kiT: H.kiHit ? Math.round(H.kiHit.t/100)/10 : null, kiPx: H.kiHit ? H.kiHit.px : null};
-  L.score.hum += humOk ? 1 : 0; L.score.ki += kiOk ? 1 : 0;
-  const d = L.duel; if (d) { if (d.round === 1) d.pb += humOk ? 1 : 0; else d.pa += humOk ? 1 : 0; }
-  L.phase = 'reveal'; if (H.last) H.last.prev = {id: L.target, p: pT, top: list.length ? list[0].id : null};
-  await saveLive(); renderScore(); updateButtons(); updateWho(); updateKI(); renderVotes(votes); showResult();
-}
-function showResult(){
-  const L = H.live, r = L.res || {}, e = $('result'); if (!e) return;
-  e.innerHTML = `<div class="reveal"><div class="rt">Es war: <span class="motif">${lab(L.target)}</span></div>
-   <div class="rr"><div class="rc ${r.humOk ? 'ok' : 'no'}">🤔 ${esc(L.guesserName || '')}<br><b>${r.guess ? lab(r.guess) : 'kein Tipp'}</b><br>${r.humOk ? '✔ richtig' : '✘ falsch'}</div>
-   <div class="rc ${r.kiOk ? 'ok' : 'no'}">🤖 Maschine<br><b>${r.ki ? lab(r.ki) : '–'}</b><br>${r.kiOk ? '✔ richtig' : '✘ falsch (Platz ' + (r.rank || '–') + ')'}${r.kiT != null ? `<div class="small">hat es nach ${r.kiPx} Pixel${r.kiPx === 1 ? '' : 'n'} erkannt</div>` : ''}</div></div></div>`;
-}
-function nextRound(){
-  const L = H.live, d = L.duel; if (!d || L.phase !== 'reveal') return;
-  if (d.round === 1) { d.round = 2; $('result').innerHTML = ''; startRound(); }
-  else { d.done = true; L.phase = 'idle'; saveLive(); $('result').innerHTML = `<div class="reveal"><div class="rt">🏁 Duell: ${esc(d.aName)} <span class="motif">${d.pa} : ${d.pb}</span> ${esc(d.bName)}</div></div>`; updateWho(); updateButtons(); updateKI(); renderVotes({}); }
-}
+function setDs(v){ H.live.ds = v; applyLive(H.live); saveLive(); updateKnow(); updateKI(); }
 async function addToSet(c){
   if (!KI.ones(H.grid)) { setHostMsg('Erst etwas zeichnen.'); return; }
-  const before = ENG.guess(H.grid), pBefore = Math.round(before.find(g => g.id === c).p*100), topBefore = before[0].id;
+  const before = ENG.guess(H.grid), pBefore = Math.round(before.find(g => g.id === c).p*100);
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   try { await DB.set('shared/' + id, {c, b: KI.toBits(H.grid), t: Date.now()}); } catch(e){ setHostMsg('⚠ Speichern hat nicht geklappt.'); return; }
   const wasDumb = H.live.ds !== 'shared';
   ENG.add(c, H.grid, 'shared'); H.live.ds = 'shared'; applyLive(H.live); SHN = (SHN < 0 ? 0 : SHN) + 1; H.live.shn = SHN; saveLive();
-  if (H.last) H.last.prev = {id: c, p: pBefore, top: topBefore};
-  setHostMsg(`✚ Als ${lab(c)} gespeichert.` + (wasDumb ? ' Die Maschine benutzt ab jetzt auch eure Bilder.' : '') + ' Jetzt: Wiederholung!');
-  updateKnow(); updateKI(); updateButtons();
+  H.last = H.last || {hist: H.hist.slice()}; H.last.prev = {id: c, p: pBefore};
+  setHostMsg(`✚ Gespeichert als ${lab(c)}.` + (wasDumb ? ' Die Maschine benutzt jetzt auch unsere Bilder.' : '') + ' Jetzt: Wiederholung!');
+  updateKnow(); updateKI(); updateReplay();
 }
 function replay(){
-  if (!H.last || H.replaying) return;
-  const hist = H.last.hist.slice(), L = H.live; if (!hist.length) return;
-  H.replaying = true; $('hclr').disabled = true; $('breplay').disabled = true;
-  const prev = H.last.prev, target = H.last.target || (prev && prev.id);
+  if (!H.last || H.replaying) return; const hist = H.last.hist.slice(), prev = H.last.prev; if (!hist.length) return;
+  H.replaying = true; updateReplay(); $('hclr').disabled = true;
   H.grid = new Array(64).fill(0); updateGrid(); updateKI();
   const dt = Math.max(70, Math.min(260, 4500/hist.length)); let k = 0;
   const step = () => {
     if (k >= hist.length) {
-      H.replaying = false; $('hclr').disabled = false; updateButtons();
-      const l = ENG.guess(H.grid); const id = (prev && prev.id) || target; const g = id && l.find(x => x.id === id);
-      if (g && prev) setHostMsg(`Vorher: ${lab(id)} ${prev.p} %  →  Jetzt: ${lab(id)} ${Math.round(g.p*100)} %` + (l[0].id === id ? ' ✔ erkannt!' : ''));
+      H.replaying = false; updateReplay(); $('hclr').disabled = false;
+      const l = ENG.guess(H.grid);
+      if (prev) { const g = l.find(x => x.id === prev.id); setHostMsg(`Vorher: ${lab(prev.id)} ${prev.p} %  →  Jetzt: ${lab(prev.id)} ${Math.round(g.p*100)} %` + (l[0].id === prev.id ? ' ✔ erkannt!' : '')); }
       return;
     }
     const h = hist[k++]; H.grid[h.i] = h.v; updateGrid(); updateKI(); setTimeout(step, dt);
@@ -589,35 +528,21 @@ function replay(){
 
 /* ---- Klasse ---- */
 async function classTab(){
-  $('pane').innerHTML = `<div class="tmeta" id="tm">lädt …</div><div id="tb"></div><div id="ts" class="tmeta"></div>
-    <div class="row"><button class="btn alt" id="exj">Daten speichern (JSON)</button><button class="btn alt" id="exc">Tabelle speichern (CSV)</button><button class="btn alt" id="rst">Spiel zurücksetzen</button><button class="btn alt" id="dal">Alle Kinder löschen</button></div><div class="msg" id="cm"></div>`;
+  $('pane').innerHTML = `<div class="tmeta" id="tm">lädt …</div><div id="tb"></div><div class="row"><button class="btn alt" id="exj">Daten speichern (JSON)</button><button class="btn alt" id="exc">Tabelle speichern (CSV)</button><button class="btn alt" id="rst">Spiel zurücksetzen</button><button class="btn alt" id="dal">Alle Kinder löschen</button></div><div class="msg" id="cm"></div>`;
+  const stats = async () => { let rounds = {}, votes = {}; try { rounds = (await DB.get('rounds')) || {}; votes = (await DB.get('votes')) || {}; } catch(e){} const out = {}; Object.keys(rounds).forEach(r => { const v = votes[r] || {}; Object.keys(v).forEach(k => { out[k] = out[k] || {ok: 0, n: 0}; out[k].n++; if (v[k] === rounds[r].t) out[k].ok++; }); }); return {out, nr: Object.keys(rounds).length}; };
   const draw = async () => {
-    await loadUsers(); const keys = Object.keys(H.users).sort((a, b) => (H.users[a].name || a).localeCompare(H.users[b].name || b, 'de'));
-    let ok = 0, all = 0;
-    $('tb').innerHTML = `<table class="tbl"><thead><tr><th>Kind</th><th>Punkte</th><th>Maschine erkennt Bild 1 · 2 · 3</th><th>zuletzt</th><th></th></tr></thead><tbody>${keys.map(k => { const u = H.users[k], d = u.d || {}, e = u.e || {}; const n = Object.keys(d).length;
-      ['e1','e2','e3'].forEach(i => { if (e[i]) { all++; if (e[i].ok) ok++; } });
-      return `<tr class="${n >= TOTAL_IDS ? 'fin' : ''}"><td class="nmc">${esc(u.name || k)}</td><td><b>${n}</b>/${TOTAL_IDS}</td><td class="sy">${['e1','e2','e3'].map(i => e[i] ? (e[i].ok ? '✔' : '✘') : '○').join(' ')}</td><td>${ago(u.seen)}</td><td><a href="#" data-del="${esc(k)}" class="lnk">✕</a></td></tr>`; }).join('')}</tbody></table>`;
-    $('tm').textContent = `${keys.length} Kinder · ✔ Maschine hat das Bild erkannt, ✘ nicht, ○ noch offen · aktualisiert ${new Date().toLocaleTimeString('de-DE')}`;
-    $('ts').innerHTML = all ? `<b>Maschine erkennt Bilder der Kinder:</b> ${ok} von ${all} (${Math.round(ok/all*100)} %)` : '';
+    await loadUsers(); const st = await stats(); const keys = Object.keys(H.users).sort((a, b) => (H.users[a].name || a).localeCompare(H.users[b].name || b, 'de'));
+    $('tb').innerHTML = `<table class="tbl"><thead><tr><th>Kind</th><th>Punkte</th><th>richtig getippt</th><th>zuletzt</th><th></th></tr></thead><tbody>${keys.map(k => { const u = H.users[k], n = Object.keys(u.d || {}).length, s = st.out[k] || {ok: 0, n: 0};
+      return `<tr class="${n >= TOTAL_IDS ? 'fin' : ''}"><td class="nmc">${esc(u.name || k)}</td><td><b>${n}</b>/${TOTAL_IDS}</td><td>${s.ok} von ${st.nr}</td><td>${ago(u.seen)}</td><td><a href="#" data-del="${esc(k)}" class="lnk">✕</a></td></tr>`; }).join('')}</tbody></table>`;
+    $('tm').textContent = `${keys.length} Kinder · ${st.nr} Bilder geraten · aktualisiert ${new Date().toLocaleTimeString('de-DE')}`;
     document.querySelectorAll('[data-del]').forEach(a => a.onclick = async ev => { ev.preventDefault(); const k = a.dataset.del; if (confirm('„' + ((H.users[k]||{}).name || k) + '“ wirklich löschen?')) { await DB.set('users/' + k, null); draw(); } });
   };
   await draw(); H.timer = setInterval(() => { if (H.tab === 'class') draw(); }, 5000);
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  $('exj').onclick = async () => { const data = {format:'mensch-maschine', saved:new Date().toISOString(), users:(await DB.get('users')) || {}, shared:(await DB.get('shared')) || {}}; dl('mensch-maschine-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 1), 'application/json'); };
-  $('exc').onclick = async () => { await loadUsers(); const rows = [['Name','Punkte','Bild1','Bild2','Bild3']]; Object.keys(H.users).forEach(k => { const u = H.users[k], e = u.e || {}; rows.push([u.name || k, Object.keys(u.d || {}).length + '/' + TOTAL_IDS].concat(['e1','e2','e3'].map(i => e[i] ? (e[i].ok ? 'erkannt' : 'nicht erkannt') : '-'))); }); dl('mensch-maschine.csv', '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n'), 'text/csv'); };
-  $('rst').onclick = async () => { if (!confirm('Punktestand, Duelle und laufende Runde zurücksetzen? (Kinder und Datensatz bleiben)')) return; H.live = {rnd: 0, phase: 'idle', ds: H.live.ds, opts: H.live.opts, score: {hum:0, ki:0}, used: [], shn: H.live.shn}; await saveLive(); renderScore(); $('cm').textContent = 'Zurückgesetzt.'; };
+  $('exj').onclick = async () => { const data = {format:'mensch-maschine', saved:new Date().toISOString(), users:(await DB.get('users')) || {}, shared:(await DB.get('shared')) || {}, rounds:(await DB.get('rounds')) || {}, votes:(await DB.get('votes')) || {}}; dl('mensch-maschine-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 1), 'application/json'); };
+  $('exc').onclick = async () => { await loadUsers(); const st = await stats(); const rows = [['Name','Punkte','richtig getippt','von']]; Object.keys(H.users).forEach(k => { const u = H.users[k], s = st.out[k] || {ok: 0}; rows.push([u.name || k, Object.keys(u.d || {}).length + '/' + TOTAL_IDS, s.ok, st.nr]); }); dl('mensch-maschine.csv', '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n'), 'text/csv'); };
+  $('rst').onclick = async () => { if (!confirm('Spiel zurücksetzen? (Punktestand, Runden und Tipps werden gelöscht. Kinder und Bilder bleiben.)')) return; H.live = freshLive(H.live); H.recent = []; await DB.set('votes', null); await DB.set('rounds', null); await saveLive(); renderScore(); $('cm').textContent = 'Zurückgesetzt.'; };
   $('dal').onclick = () => { const w = prompt('Alle Kinder löschen? Zur Bestätigung LÖSCHEN tippen:'); if (w && w.trim().toUpperCase() === 'LÖSCHEN') { DB.set('users', null).then(() => { draw(); $('cm').textContent = 'Alle Kinder gelöscht.'; }); } };
-}
-/* ---- Datensatz ---- */
-async function setTab(){
-  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><div id="sg"></div><div class="row"><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="msg" id="sm1"></div>`;
-  let s = {}; try { s = (await DB.get('shared')) || {}; } catch(e){}
-  const ids = Object.keys(s).sort((a, b) => (s[a].t||0) - (s[b].t||0));
-  const c = ENG.count();
-  $('sm0').textContent = `Bilder von heute: ${ids.length} · Bilder der letzten Stunde: ${c.data}. Tippe auf ein Bild, um es zu löschen.`;
-  $('sg').innerHTML = CLASSES.map(k => { const mine = ids.filter(i => s[i].c === k.id); return `<div class="gal"><b>${lab(k.id)}</b><div class="th">${mine.map(i => `<button data-i="${i}" title="löschen">${bitsSvg(s[i].b, 44)}</button>`).join('') || '<span class="small">–</span>'}</div></div>`; }).join('');
-  $('sg').querySelectorAll('button').forEach(b => b.onclick = async () => { await DB.set('shared/' + b.dataset.i, null); await loadShared(); H.live.shn = SHN; applyLive(H.live); saveLive(); setTab(); });
-  $('sall').onclick = async () => { if (!confirm('Alle Bilder von heute löschen?')) return; await DB.set('shared', null); await loadShared(); H.live.shn = 0; H.live.ds = 'dumb'; applyLive(H.live); saveLive(); setTab(); };
 }
 
 /* ===== Start ===== */
