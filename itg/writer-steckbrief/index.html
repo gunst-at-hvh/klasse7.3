@@ -50,6 +50,11 @@
   .goal .p1 { width: 38%; } .goal .p2 { width: calc(62% - 12px); }
   .goal img.big { width:100%; cursor:zoom-out; }
   textarea#txt { display:block; width:100%; font-family: Consolas, "Courier New", monospace; font-size: 15px; line-height:1.45; background: var(--soft); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; padding: 12px; margin: 10px 0 0; resize: none; }
+  .q { flex:0 0 34px; width:34px; height:34px; margin:3px 0 0; padding:0; border-radius:50%; font-size:20px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+  .q[aria-expanded="true"] { background: var(--line); color:#fff; }
+  figure.hint { margin: 10px 0 0; }
+  figure.hint img { display:block; max-width:100%; max-height:560px; width:auto; height:auto; border-radius:4px; }
+  small { color: var(--mute); }
   hr { border:0; border-top: 2px solid var(--line); margin: 22px 0; }
   .part { font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 22px 0 8px; }
 </style>
@@ -122,7 +127,9 @@ Essensreste
 Familie
 
 Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf und lernen von ihren Eltern, wie man jagt. Im Herbst suchen sich die jungen Füchse ein eigenes Revier.</textarea>
+      <figure class="hint" hidden><img src="hilfe/s3.png" alt="So sieht der eingefügte Text aus" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -145,11 +152,13 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
     <div class="num">5</div>
     <div class="body">
       <h2>Blocksatz</h2>
-      <p>Markiere den ganzen Text: <kbd>Strg</kbd> + <kbd>A</kbd></p>
+      <p>Markiere den ganzen Text mit der Maus oder mit <kbd>Strg</kbd> + <kbd>A</kbd><br><small>A wie <b>A</b>lles markieren</small></p>
       <p>Wähle <b>Blocksatz</b>. Dann sind beide Ränder gerade.</p>
       <p><span class="ico real" title="Blocksatz"><img src="icons/blocksatz.png" alt="Blocksatz"></span> oder <kbd>Strg</kbd> + <kbd>J</kbd></p>
       <p>Tipp: <kbd>Strg</kbd> + <kbd>F10</kbd> zeigt die Steuerzeichen <span class="ico real" title="Formatierungszeichen"><img src="icons/absatz.png" alt="¶"></span>. Nochmal drücken blendet sie aus.</p>
+      <figure class="hint" hidden><img src="hilfe/s5.png" alt="Text im Blocksatz" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -160,7 +169,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p>Zeile <b>Der Rotfuchs</b> markieren.</p>
       <p>Wähle im Feld <b>Absatzvorlage</b> (links in der Leiste) die Vorlage <b>Überschrift 1</b>.</p>
       <p><span class="field"><b>Überschrift 1</b><i>▾</i></span> <span class="ico real" title="Zentriert"><img src="icons/zentriert.png" alt="Zentriert"></span></p>
+      <figure class="hint" hidden><img src="hilfe/s6.png" alt="Überschrift 1, zentriert" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -171,7 +182,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p>Es gibt vier kurze Zeilen: <b>Aussehen</b>, <b>Lebensraum</b>, <b>Das frisst der Fuchs</b> und <b>Familie</b>.</p>
       <p>Markiere eine Zeile. Wähle die Absatzvorlage <b>Überschrift 2</b>. Das machst du bei allen vieren.</p>
       <p><span class="field"><b>Überschrift 2</b><i>▾</i></span></p>
+      <figure class="hint" hidden><img src="hilfe/s7.png" alt="Zwischenüberschriften als Überschrift 2" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -181,7 +194,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <h2>Wörter fett machen</h2>
       <p>Doppelklick auf ein Wort markiert es. Mach diese Wörter fett:<br><b>Raubtier</b>, <b>Hunde</b>, <b>Berlin</b></p>
       <p><span class="ico real" title="Fett"><img src="icons/fett.png" alt="Fett"></span> oder <kbd>Strg</kbd> + <kbd>B</kbd></p>
+      <figure class="hint" hidden><img src="hilfe/s8.png" alt="Fette Wörter" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -191,7 +206,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <h2>Rechtschreibung</h2>
       <p>Im Text sind <b>3 Fehler</b> versteckt. Sie haben eine rote Wellenlinie.</p>
       <p>Rechtsklick auf das Wort <span class="arrow">→</span> richtiges Wort wählen.</p>
+      <figure class="hint" hidden><img src="hilfe/s9.png" alt="Die drei Korrekturen" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -201,7 +218,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <h2>Aufzählung</h2>
       <p>Markiere die 5 Zeilen unter <b>Das frisst der Fuchs</b></p>
       <p><span class="ico real" title="Aufzählung"><img src="icons/aufzaehlung.png" alt="Aufzählung"></span></p>
+      <figure class="hint" hidden><img src="hilfe/s10.png" alt="Aufzählung" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -217,7 +236,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       Schiebe das Bild nach <b>rechts oben</b>. Der Text läuft jetzt neben dem Bild und darunter weiter.</p>
       <img src="umlauf-menue.png" alt="Rechtsklick auf das Bild: Menü Umlauf, Eintrag Parallel ist umrahmt" style="max-width:100%;border:2px solid #222;border-radius:8px;margin-top:8px">
       <p><span class="ico real" title="Bild einfügen"><img src="icons/bild.png" alt="Bild einfügen"></span></p>
+      <figure class="hint" hidden><img src="hilfe/s11.png" alt="Bild rechts, Text läuft daneben" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -233,7 +254,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
         <tr><td>Alter</td><td>3 bis 5 Jahre</td></tr>
       </table>
       <p><span class="ico real" title="Tabelle einfügen"><img src="icons/tabelle.png" alt="Tabelle einfügen"></span></p>
+      <figure class="hint" hidden><img src="hilfe/s12.png" alt="Kleine Tabelle am Ende von Seite 1" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -246,7 +269,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p>Cursor ans Ende. <span class="menu">Einfügen</span> <span class="arrow">→</span> <span class="menu">Umbrüche</span> <span class="arrow">→</span> <span class="menu">Manueller Umbruch</span></p>
       <p>Typ: <b>Seitenumbruch</b>. Seitenvorlage: <b>Querformat</b>. <b>OK</b></p>
       <p>Schreibe oben <b>Mein Stundenplan</b> und wähle wieder <b>Überschrift 1</b>.</p>
+      <figure class="hint" hidden><img src="hilfe/s13.png" alt="Neue Seite im Querformat mit Überschrift" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -263,7 +288,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
         <tr><td>Unten</td><td>1 cm</td></tr>
       </table>
       <p>Der linke Rand ist größer, damit man die Seite lochen kann. <b>OK</b></p>
+      <figure class="hint" hidden><img src="hilfe/s14.png" alt="Die Ränder von Seite 2" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -274,7 +301,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p>Tabelle einfügen: <b>6 Spalten</b> und <b>9 Zeilen</b>.</p>
       <p>Erste Zeile: Stunde, Montag, Dienstag, Mittwoch, Donnerstag, Freitag.<br>
       Erste Spalte: 1 bis 8. Dann deine Fächer eintragen.</p>
+      <figure class="hint" hidden><img src="hilfe/s15.png" alt="Stundenplan-Tabelle, noch klein" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -290,7 +319,9 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p><b>Höhe:</b> Ziehe den <b>unteren Rand</b> der Tabelle mit der Maus nach unten bis fast zum Seitenende.</p>
       <p>Markiere alle Zellen (<kbd>Strg</kbd> + <kbd>A</kbd>, zweimal). Rechtsklick <span class="arrow">→</span> <span class="menu">Größe</span> <span class="arrow">→</span> <span class="menu">Zeilen gleichmäßig verteilen</span>.</p>
       <p><span class="tag star">Bonus</span>Gib jedem Fach eine Farbe. <span class="ico">Zellhintergrund</span></p>
+      <figure class="hint" hidden><img src="hilfe/s16.png" alt="Stundenplan füllt die ganze Seite" loading="lazy"></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
   <hr>
@@ -333,6 +364,13 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
   });
   document.querySelectorAll('.goal img').forEach(function(im){ im.addEventListener('click', function(){ im.classList.toggle('big'); }); });
   update();
+
+  document.querySelectorAll('.step .q').forEach(function(b){
+    b.addEventListener('click', function(){
+      var fig=b.closest('.step').querySelector('.hint'), open=fig.hidden;
+      fig.hidden=!open; b.setAttribute('aria-expanded', String(open));
+    });
+  });
 
   var msg = document.getElementById('copymsg');
   document.getElementById('copybtn').addEventListener('click', function(){
