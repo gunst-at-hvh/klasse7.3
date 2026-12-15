@@ -53,6 +53,7 @@
   .q { flex:0 0 34px; width:34px; height:34px; margin:3px 0 0; padding:0; border-radius:50%; font-size:20px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
   .q[aria-expanded="true"] { background: var(--line); color:#fff; }
   figure.hint { margin: 10px 0 0; }
+  figure.hint img + img { margin-top:10px; }
   figure.hint img { display:block; max-width:100%; max-height:560px; width:auto; height:auto; border-radius:4px; }
   small { color: var(--mute); }
   hr { border:0; border-top: 2px solid var(--line); margin: 22px 0; }
@@ -138,13 +139,14 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
     <div class="body">
       <h2>Speichern</h2>
       <p><span class="ico real" title="Speichern"><img src="icons/speichern.png" alt="Speichern"></span> oder <kbd>Strg</kbd> + <kbd>S</kbd></p>
-      <img src="speichern-dialog.png" alt="Fenster Speichern unter: 1 Laufwerk H:, 2 Dateiname, 3 Speichern" style="max-width:100%;border:2px solid #777;border-radius:6px">
       <p><b>1</b> Speichere auf dem Laufwerk <b>H:</b><br>
       <b>2</b> Name: <b>Steckbrief_</b> und dein Vorname<br>
       <b>3</b> <b>Speichern</b></p>
       <p>Beispiele: <b>Steckbrief_Mia</b> &nbsp; <b>Steckbrief_Can</b> &nbsp; <b>Steckbrief_Lena</b></p>
       <p>Den Dateityp lässt du, wie er ist.</p>
+      <figure class="hint" hidden><img loading="lazy" src="speichern-dialog.png" alt="Fenster Speichern unter: 1 Laufwerk H:, 2 Dateiname, 3 Speichern" ></figure>
     </div>
+    <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
   </div>
 
@@ -234,9 +236,8 @@ Im Frühling bekommt die Füchsin vier bis sechs Welpn. Sie wachsen im Bau auf u
       <p>Ziehe an einer Ecke: Das Bild soll etwa <b>halb so breit</b> wie die Seite sein.</p>
       <p>Rechtsklick auf das Bild <span class="arrow">→</span> <span class="menu">Umlauf</span> <span class="arrow">→</span> <span class="menu">Parallel</span>.<br>
       Schiebe das Bild nach <b>rechts oben</b>. Der Text läuft jetzt neben dem Bild und darunter weiter.</p>
-      <img src="umlauf-menue.png" alt="Rechtsklick auf das Bild: Menü Umlauf, Eintrag Parallel ist umrahmt" style="max-width:100%;border:2px solid #222;border-radius:8px;margin-top:8px">
       <p><span class="ico real" title="Bild einfügen"><img src="icons/bild.png" alt="Bild einfügen"></span></p>
-      <figure class="hint" hidden><img src="hilfe/s11.png" alt="Bild rechts, Text läuft daneben" loading="lazy"></figure>
+      <figure class="hint" hidden><img src="hilfe/s11.png" alt="Bild rechts, Text läuft daneben" loading="lazy"><img loading="lazy" src="umlauf-menue.png" alt="Rechtsklick auf das Bild: Menü Umlauf, Eintrag Parallel ist umrahmt" ></figure>
     </div>
     <button type="button" class="q" aria-expanded="false" aria-label="Bild zu diesem Schritt zeigen" title="Bild zeigen">?</button>
     <input class="chk" type="checkbox" aria-label="Schritt erledigt">
