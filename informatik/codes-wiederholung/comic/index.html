@@ -8,8 +8,9 @@
 html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;overflow:hidden}
 #app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto}
 #track{flex:1;display:flex;transition:transform .45s ease;min-height:0}
-.slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;padding:10px 14px;overflow-y:auto;min-height:0}
-.pic{width:100%;max-height:46vh;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;background:#fff;object-fit:cover;box-shadow:4px 4px 0 #1a1a1a}
+.slide{flex:0 0 86%;margin:6px 2%;display:flex;flex-direction:column;align-items:center;padding:12px;overflow-y:auto;min-height:0;background:#fff;border:4px solid #1a1a1a;border-radius:16px;box-shadow:4px 4px 0 #1a1a1a;opacity:.45;transition:opacity .4s}
+.slide.act{opacity:1}
+.pic{width:100%;border-width:3px;max-height:46vh;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;background:#fff;object-fit:cover;box-shadow:4px 4px 0 #1a1a1a}
 .cap{font-size:clamp(22px,5.5vw,34px);font-weight:800;text-align:center;margin:14px 0 4px;line-height:1.2}
 .sub{font-size:clamp(17px,4.4vw,24px);text-align:center;margin:4px 0;color:#444}
 .big{font-size:clamp(44px,14vw,90px);font-weight:900}
@@ -73,6 +74,13 @@ html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-s
  <div class="sub">Aber der Computer kennt nur <b>an</b> und <b>aus</b>.<br>Er muss die 6 umbauen!</div>
 </section>
 
+<!-- 2b -->
+<section class="slide">
+ <img class="pic" data-img="p6" alt="">
+ <div class="cap">Im Computer sind nur Schalter.</div>
+ <div class="sub">Die 6 muss aus <b>an</b> und <b>aus</b> gebaut werden.</div>
+</section>
+
 <!-- 3 Codieren -->
 <section class="slide" data-gate="enc">
  <div class="cap" style="margin-top:4px"><span class="tag">codieren</span> Baue die 6.</div>
@@ -95,8 +103,8 @@ html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-s
    <g id="bits"></g>
   </svg>
  </div>
- <div class="cap">Die Nachricht <span class="tag">0110</span> geht durch den Kanal.</div>
- <div class="sub">Nur Nullen und Einsen. Das ist der Code.</div>
+ <div class="cap"><span class="tag">Nachricht</span> 0110 geht durch den <span class="tag">Kanal</span></div>
+ <div class="sub">Der Code heißt <span class="tag">Binärcode</span>: Die Nachricht besteht nur aus 0 und 1.</div>
 </section>
 
 <!-- 5 Decodieren -->
@@ -109,10 +117,10 @@ html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-s
 
 <!-- 6 -->
 <section class="slide">
- <img class="pic" data-img="p5" alt="">
+ <div style="position:relative;width:100%"><img class="pic" data-img="p7" alt=""><svg viewBox="0 0 100 100" style="position:absolute;top:6px;right:6px;width:27%;filter:drop-shadow(3px 3px 0 #1a1a1a)"><rect x="4" y="4" width="92" height="92" rx="16" fill="#fff" stroke="#1a1a1a" stroke-width="6"/><g fill="#1a1a1a"><circle cx="30" cy="28" r="8"/><circle cx="70" cy="28" r="8"/><circle cx="30" cy="50" r="8"/><circle cx="70" cy="50" r="8"/><circle cx="30" cy="72" r="8"/><circle cx="70" cy="72" r="8"/></g></svg></div>
  <div class="cap">Angekommen: eine <span class="big">6</span></div>
  <div class="chain"><span>Information</span><i>▶</i><span>codieren</span><i>▶</i><span>Nachricht</span><i>▶</i><span>Kanal</span><i>▶</i><span>decodieren</span><i>▶</i><span>Information</span></div>
- <div class="sub">Gleicher Code auf beiden Seiten.</div>
+ <div class="sub">Sender und Empfänger nutzen denselben Code: <b>Binärcode</b>.</div>
 </section>
 
 </div>
@@ -125,6 +133,8 @@ var IMG={
  p2:B+'1f1f8b9d-2ecf-69a0-8ee7-b6e4cd1ff6a2/openai/gpt-image-2.5-sunburst_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg',
  p3:B+'1f1f8b9d-4048-6420-a0f6-fb846625c04b/lucid-origin_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg',
  p4:B+'1f1f8b9d-579e-6610-a098-c30fa09fc435/lucid-origin_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg',
+ p6:B+'1f1f8bb6-f718-6740-a552-1fa780b705a1/openai/gpt-image-2.5-sunburst_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg',
+ p7:B+'1f1f8bb7-1e32-6380-8f23-93a8d06200ee/lucid-origin_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg',
  p5:B+'1f1f8b9d-6513-6340-b9b2-faeee68bb7fa/lucid-origin_Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg'};
 document.querySelectorAll('[data-img]').forEach(function(im){im.src=IMG[im.dataset.img]});
 var W=[8,4,2,1],cur=0,done={enc:false,dec:false};
@@ -135,11 +145,11 @@ function gateOf(i){return slides[i].dataset.gate}
 function go(i){
  if(i<0||i>=N)return;
  if(i>cur&&gateOf(cur)&&!done[gateOf(cur)])return;
- cur=i;track.style.transform='translateX(-'+(100*cur)+'%)';
+ cur=i;track.style.transform='translateX('+(7-90*cur)+'%)';slides.forEach(function(s,k){s.classList.toggle('act',k===cur)});
  [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===cur)});
  bk.disabled=cur===0;fw.disabled=cur===N-1||(gateOf(cur)&&!done[gateOf(cur)]);
  var zw=document.getElementById('zw');zw.classList.remove('go');
- if(slides[cur].dataset.zoom){void zw.offsetWidth;setTimeout(function(){if(cur===4)zw.classList.add('go')},300)}
+ if(slides[cur].dataset.zoom){void zw.offsetWidth;setTimeout(function(){if(slides[cur].dataset.zoom)zw.classList.add('go')},300)}
 }
 bk.onclick=function(){go(cur-1)};fw.onclick=function(){go(cur+1)};
 var x0=null;track.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
@@ -175,7 +185,7 @@ function grid(host,fixedBits,kind){
   var sum=0;for(var i=0;i<4;i++){var v=bits[i]?W[i]:0;nums[i].textContent=v;sum+=v}
   res.textContent=sum;
   var m=document.getElementById('encMsg');
-  if(sum===6){m.textContent='Geschafft! 6 = 0110. Das ist der Code.';m.className='msg ok';done.enc=true;if(cur===3)fw.disabled=false}
+  if(sum===6){m.textContent='Geschafft! Die Nachricht ist 0110. Sie ist im Binärcode geschrieben: nur 0 und 1.';m.className='msg ok';done.enc=true;if(gateOf(cur)==='enc')fw.disabled=false}
   else{m.textContent=sum>6?'Zu viel. Schalte etwas aus.':'Noch zu wenig.';m.className='msg'}
  }
  if(kind==='enc')upd();
