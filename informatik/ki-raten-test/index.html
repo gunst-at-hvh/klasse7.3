@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KI-Raten – Test</title>
+<style>
+  :root { --ink:#111; --mut:#666; --line:#d5d5d5; --bg:#f6f6f4; --acc:#1d5fd1; --ok:#1a7f37; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#fff3c4; border-bottom:1px solid #e3c96a; padding:8px 14px; font-size:.9rem; }
+  header b { font-size:1rem; }
+  main { max-width:1000px; margin:0 auto; padding:12px; display:grid; gap:14px; grid-template-columns:1fr; }
+  @media (min-width:820px){ main { grid-template-columns:minmax(300px,400px) 1fr; align-items:start; } }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; }
+  h2 { margin:0 0 8px; font-size:1.05rem; }
+  .task { font-size:1.5rem; font-weight:700; margin:0 0 4px; }
+  .task span { color:var(--acc); }
+  .hint { color:var(--mut); font-size:.88rem; margin:0 0 10px; }
+  #grid { display:grid; grid-template-columns:repeat(8,1fr); width:min(100%,380px); aspect-ratio:1; margin:0 auto 10px; border:2px solid var(--ink); background:#fff; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #grid div { border:1px solid #e3e3e3; background:#fff; }
+  #grid div.on { background:var(--ink); border-color:var(--ink); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; padding:9px 14px; border:1px solid #999; border-radius:9px; background:#fff; cursor:pointer; }
+  button.main { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  #msg { margin:10px 0 0; padding:9px 11px; border-radius:9px; background:#f1f1f1; display:none; font-size:.95rem; }
+  #msg.ok { background:#e5f5ea; color:var(--ok); display:block; }
+  #msg.bad { background:#fdeceb; color:var(--bad); display:block; }
+  #msg.info { display:block; }
+  .g { display:grid; grid-template-columns:78px 1fr; gap:10px; align-items:center; padding:8px 0; border-top:1px solid #eee; }
+  .g:first-of-type { border-top:0; }
+  .g svg { width:78px; height:78px; display:block; border:1px solid #bbb; background:#fff; }
+  .nm { font-weight:600; display:flex; justify-content:space-between; gap:8px; }
+  .bar { height:11px; background:#ececec; border-radius:6px; overflow:hidden; margin:4px 0; }
+  .bar i { display:block; height:100%; background:var(--ink); }
+  .sm { font-size:.82rem; color:var(--mut); }
+  .slim { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:.85rem; padding:3px 0; }
+  .slim .bar { margin:0; height:8px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:.82rem; color:var(--mut); margin-top:8px; align-items:center; }
+  .legend svg { width:18px; height:18px; vertical-align:middle; border:1px solid #bbb; background:#fff; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  .opts { display:flex; flex-wrap:wrap; gap:6px 14px; margin:8px 0; font-size:.92rem; }
+  .opts label { display:flex; gap:5px; align-items:center; }
+  .gal { margin:8px 0 2px; }
+  .gal b { display:inline-block; min-width:118px; font-size:.85rem; }
+  .gal button { padding:0; border:2px solid #bbb; border-radius:4px; width:38px; height:38px; margin:2px; background:#fff; position:relative; }
+  .gal button svg { width:100%; height:100%; display:block; }
+  .gal button.lazy { border-style:dashed; }
+  .gal button.user { border-color:var(--acc); }
+  .gal button.junk { border-color:var(--bad); }
+  .gal button.off { opacity:.28; }
+  .gal button.off::after { content:"✕"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; color:#000; }
+  .stat { font-size:.9rem; color:var(--mut); margin-top:8px; }
+</style>
+</head>
+<body>
+<header><b>KI-Raten – Test</b> · nur zum Ausprobieren, nicht für die Klasse. Trainiert wird mit den Bildern der letzten Stunde (ohne Namen).</header>
+<main>
+  <section class="card">
+    <p class="task">Male: <span id="target">…</span></p>
+    <p class="hint">Während du malst, rät die Maschine mit. Tippen oder mit dem Finger ziehen.</p>
+    <div id="grid"></div>
+    <div class="row">
+      <button id="clr">Löschen</button>
+      <button id="done" class="main">Fertig</button>
+      <button id="next">Neue Aufgabe</button>
+    </div>
+    <div id="msg"></div>
+    <div class="row" style="margin-top:10px"><button id="save" style="display:none"></button></div>
+    <div class="stat" id="stat"></div>
+  </section>
+
+  <section class="card">
+    <h2>Was die Maschine meint</h2>
+    <div id="guess"></div>
+    <div class="legend">
+      <span><svg viewBox="0 0 8 8"><rect x="1" y="1" width="6" height="6" fill="#111"/></svg> in beiden Bildern</span>
+      <span><svg viewBox="0 0 8 8"><rect x="1.2" y="1.2" width="5.6" height="5.6" fill="none" stroke="#111" stroke-width=".9"/></svg> nur in deinem Bild</span>
+      <span><svg viewBox="0 0 8 8"><circle cx="4" cy="4" r="1.7" fill="#111"/></svg> nur im Beispiel</span>
+    </div>
+    <p class="sm">Verglichen wird jedes der 64 Felder mit jedem gespeicherten Beispiel. Das ähnlichste Beispiel pro Symbol zählt. Die Prozent zeigen nur, wie viel näher ein Symbol liegt als die anderen. Sie sind keine echte Wahrscheinlichkeit.</p>
+
+    <details>
+      <summary>Einstellungen und Daten</summary>
+      <div class="opts" id="pool"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="lazy"> Faule Bilder der Kinder (unter 8 Pixel) mitbenutzen</label>
+      </div>
+      <div class="row">
+        <button id="junk">Müll dazu (je 3 fast leere Bilder)</button>
+        <button id="unjunk">Müll entfernen</button>
+      </div>
+      <p class="sm" id="trainInfo"></p>
+    </details>
+
+    <details>
+      <summary>Alle Beispiele ansehen (Tippen = ein/aus)</summary>
+      <p class="sm">Gestrichelt: wenige Pixel. Blau: von dir hinzugefügt. Rot: Müll. Durchgestrichen: wird nicht benutzt.</p>
+      <div id="gallery"></div>
+    </details>
+  </section>
+</main>
+<script src="data.js"></script>
+<script>
+(function(){
+  'use strict';
+  var TAU = 2.5;                       // Skala der Prozentanzeige (an den Daten kalibriert)
+  var W = [1,2,1,2,4,2,1,2,1];
+
+  /* ---------- Hilfsfunktionen ---------- */
+  function toArr(b){ var a=[]; for(var i=0;i<64;i++) a.push(b.charAt(i)==='1'?1:0); return a; }
+  function toBits(a){ return a.join(''); }
+  function blur(a){
+    var o=new Array(64);
+    for(var y=0;y<8;y++) for(var x=0;x<8;x++){
+      var s=0;
+      for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){
+        var yy=y+dy, xx=x+dx;
+        if(yy<0||yy>7||xx<0||xx>7) continue;
+        s+=a[yy*8+xx]*W[(dy+1)*3+dx+1];
+      }
+      o[y*8+x]=s/16;
+    }
+    return o;
+  }
+  function dist(p,q){ var s=0; for(var i=0;i<64;i++) s+=Math.abs(p[i]-q[i]); return s; }
+  function ones(a){ var n=0; for(var i=0;i<64;i++) n+=a[i]; return n; }
+  function overlay(mine, ex){
+    var s='<svg viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg">';
+    for(var i=0;i<64;i++){
+      var x=i%8, y=(i/8)|0, m=mine[i], e=ex[i];
+      if(m&&e) s+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#111"/>';
+      else if(m) s+='<rect x="'+(x+.18)+'" y="'+(y+.18)+'" width=".64" height=".64" fill="none" stroke="#111" stroke-width=".13"/>';
+      else if(e) s+='<circle cx="'+(x+.5)+'" cy="'+(y+.5)+'" r=".2" fill="#111"/>';
+    }
+    return s+'</svg>';
+  }
+  function thumb(a){
+    var s='<svg viewBox="0 0 8 8" xmlns="http://www.w3.org/2000/svg">';
+    for(var i=0;i<64;i++) if(a[i]) s+='<rect x="'+(i%8)+'" y="'+((i/8)|0)+'" width="1" height="1" fill="#111"/>';
+    return s+'</svg>';
+  }
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+
+  /* ---------- Daten ---------- */
+  var CLASSES = window.KI_DATA.classes;
+  var NAME = {}; CLASSES.forEach(function(c){ NAME[c.id]=c.name; });
+  var EX = [];     // alle Beispiele
+  CLASSES.forEach(function(c){
+    c.ex.forEach(function(b){
+      var a=toArr(b);
+      EX.push({cls:c.id, a:a, bl:blur(a), on:true, src:'data', lazy:ones(a)<8});
+    });
+  });
+  var pool = {herz:1, geist:1, haken:1, baum:1, haus:1, stern:1, rakete:1};
+  var useLazy = false;
+  var grid = new Array(64).fill(0);
+  var target = null, doneChecked = false;
+  var stats = {n:0, p1:0, top3:0};
+
+  function active(e){
+    if(!e.on || !pool[e.cls]) return false;
+    if(e.src==='data' && e.lazy && !useLazy) return false;
+    return true;
+  }
+
+  /* ---------- Raten ---------- */
+  function guess(a){
+    var bl=blur(a), best={};
+    EX.forEach(function(e){
+      if(!active(e)) return;
+      var d=dist(bl,e.bl);
+      if(!best[e.cls] || d<best[e.cls].d) best[e.cls]={d:d, e:e};
+    });
+    var list=[];
+    CLASSES.forEach(function(c){
+      if(!pool[c.id]) return;
+      var b=best[c.id];
+      list.push({id:c.id, name:c.name, d:b?b.d:Infinity, e:b?b.e:null});
+    });
+    var dmin=Infinity; list.forEach(function(g){ if(g.d<dmin) dmin=g.d; });
+    var sum=0;
+    list.forEach(function(g){ g.w = isFinite(g.d) ? Math.exp(-(g.d-dmin)/TAU) : 0; sum+=g.w; });
+    list.forEach(function(g){ g.p = sum? g.w/sum : 0; });
+    list.sort(function(x,y){ return y.p-x.p || x.d-y.d; });
+    return list;
+  }
+
+  /* ---------- Anzeige ---------- */
+  function renderGuess(){
+    var box=$('guess');
+    if(ones(grid)===0){ box.innerHTML='<p class="sm">Male etwas, dann rät die Maschine mit.</p>'; return; }
+    var list=guess(grid);
+    if(!list.length){ box.innerHTML='<p class="sm">Keine Symbole ausgewählt.</p>'; return; }
+    var h='';
+    list.slice(0,3).forEach(function(g,i){
+      var pc=Math.round(g.p*100);
+      var diff=0;
+      if(g.e){ for(var k=0;k<64;k++) if(grid[k]!==g.e.a[k]) diff++; }
+      h+='<div class="g">'+(g.e?overlay(grid,g.e.a):'<svg viewBox="0 0 8 8"></svg>')+
+         '<div><div class="nm"><span>'+(i+1)+'. '+esc(g.name)+'</span><span>'+pc+' %</span></div>'+
+         '<div class="bar"><i style="width:'+pc+'%"></i></div>'+
+         '<div class="sm">'+(g.e?('ähnlichstes Beispiel: '+diff+' von 64 Feldern verschieden'):'keine Beispiele')+'</div></div></div>';
+    });
+    list.slice(3).forEach(function(g){
+      var pc=Math.round(g.p*100);
+      h+='<div class="slim"><span>'+esc(g.name)+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><span>'+pc+' %</span></div>';
+    });
+    box.innerHTML=h;
+  }
+  function renderGrid(){
+    var cells=$('grid').children;
+    for(var i=0;i<64;i++) cells[i].className = grid[i]?'on':'';
+  }
+  function renderStat(){
+    $('stat').textContent = stats.n ? ('Aufgaben: '+stats.n+' · Platz 1: '+stats.p1+' · unter den ersten 3: '+stats.top3) : '';
+  }
+  function trainCount(){
+    var n=0,user=0,junk=0;
+    EX.forEach(function(e){ if(active(e)){ n++; if(e.src==='user') user++; if(e.src==='junk') junk++; } });
+    $('trainInfo').textContent = 'Zum Raten werden '+n+' Beispiele benutzt (davon '+user+' von dir hinzugefügt, '+junk+' Müll).';
+  }
+  function renderPool(){
+    var h='';
+    CLASSES.forEach(function(c){
+      h+='<label><input type="checkbox" data-c="'+c.id+'"'+(pool[c.id]?' checked':'')+'> '+esc(c.name)+'</label>';
+    });
+    $('pool').innerHTML=h;
+  }
+  function renderGallery(){
+    var h='';
+    CLASSES.forEach(function(c){
+      if(!pool[c.id]) return;
+      h+='<div class="gal"><b>'+esc(c.name)+'</b>';
+      EX.forEach(function(e,i){
+        if(e.cls!==c.id) return;
+        var cl=(e.lazy&&e.src==='data'?'lazy ':'')+(e.src==='user'?'user ':'')+(e.src==='junk'?'junk ':'')+(e.on?'':'off');
+        h+='<button class="'+cl+'" data-i="'+i+'" title="'+(e.src==='data'?'Beispiel der Klasse':e.src==='user'?'von dir hinzugefügt':'Müll')+'">'+thumb(e.a)+'</button>';
+      });
+      h+='</div>';
+    });
+    $('gallery').innerHTML=h;
+  }
+  function refreshAll(){ renderGuess(); trainCount(); renderGallery(); }
+
+  /* ---------- Aufgabe ---------- */
+  function newTask(){
+    var ids=CLASSES.map(function(c){return c.id;}).filter(function(i){return pool[i];});
+    if(!ids.length){ target=null; $('target').textContent='(kein Symbol gewählt)'; return; }
+    var t; do { t=ids[Math.floor(Math.random()*ids.length)]; } while(ids.length>1 && t===target);
+    target=t; $('target').textContent=NAME[t];
+    grid=new Array(64).fill(0); doneChecked=false;
+    var m=$('msg'); m.className=''; m.textContent='';
+    $('save').style.display='none';
+    renderGrid(); renderGuess();
+  }
+  function check(){
+    if(!target){ return; }
+    if(ones(grid)===0){ var m0=$('msg'); m0.className='info'; m0.textContent='Erst etwas malen.'; return; }
+    var list=guess(grid), rank=-1;
+    list.forEach(function(g,i){ if(g.id===target) rank=i+1; });
+    var m=$('msg');
+    if(!doneChecked){ stats.n++; if(rank===1) stats.p1++; if(rank>0&&rank<=3) stats.top3++; doneChecked=true; renderStat(); }
+    if(rank===1){ m.className='ok'; m.textContent='Erkannt: Platz 1 ('+NAME[target]+').'; }
+    else {
+      m.className='bad';
+      m.textContent='Die Maschine denkt zuerst an '+list[0].name+'. '+NAME[target]+' steht auf Platz '+(rank>0?rank:'–')+'.';
+    }
+    var s=$('save'); s.style.display=''; s.textContent='Mein Bild als Beispiel für „'+NAME[target]+'“ speichern';
+  }
+  function saveExample(){
+    if(!target||ones(grid)===0) return;
+    var a=grid.slice();
+    EX.push({cls:target, a:a, bl:blur(a), on:true, src:'user', lazy:false});
+    $('save').style.display='none';
+    var m=$('msg'); m.className='info'; m.textContent='Gespeichert. Die Maschine hat jetzt ein Beispiel mehr.';
+    refreshAll();
+  }
+
+  /* ---------- Zeichnen ---------- */
+  var gridEl=$('grid');
+  for(var i=0;i<64;i++) gridEl.appendChild(document.createElement('div'));
+  var painting=false, paintVal=1;
+  function cellAt(ev){
+    var r=gridEl.getBoundingClientRect();
+    var x=Math.floor((ev.clientX-r.left)/r.width*8), y=Math.floor((ev.clientY-r.top)/r.height*8);
+    if(x<0||x>7||y<0||y>7) return -1;
+    return y*8+x;
+  }
+  gridEl.addEventListener('pointerdown', function(ev){
+    var c=cellAt(ev); if(c<0) return;
+    ev.preventDefault();
+    painting=true; paintVal=grid[c]?0:1; grid[c]=paintVal;
+    try{ gridEl.setPointerCapture(ev.pointerId); }catch(e){}
+    renderGrid(); renderGuess();
+  });
+  gridEl.addEventListener('pointermove', function(ev){
+    if(!painting) return;
+    var c=cellAt(ev); if(c<0||grid[c]===paintVal) return;
+    grid[c]=paintVal; renderGrid(); renderGuess();
+  });
+  function stop(){ painting=false; }
+  gridEl.addEventListener('pointerup', stop);
+  gridEl.addEventListener('pointercancel', stop);
+
+  /* ---------- Bedienung ---------- */
+  $('clr').onclick=function(){ grid=new Array(64).fill(0); renderGrid(); renderGuess(); };
+  $('done').onclick=check;
+  $('next').onclick=newTask;
+  $('save').onclick=saveExample;
+  $('lazy').onchange=function(){ useLazy=this.checked; refreshAll(); };
+  $('pool').addEventListener('change', function(ev){
+    var c=ev.target.getAttribute('data-c'); if(!c) return;
+    if(ev.target.checked) pool[c]=1; else delete pool[c];
+    if(target && !pool[target]) newTask();
+    refreshAll();
+  });
+  $('gallery').addEventListener('click', function(ev){
+    var b=ev.target.closest('button'); if(!b) return;
+    var e=EX[+b.getAttribute('data-i')]; e.on=!e.on;
+    refreshAll();
+  });
+  $('junk').onclick=function(){
+    Object.keys(pool).forEach(function(c){
+      for(var k=0;k<3;k++){
+        var a=new Array(64).fill(0), n=1+Math.floor(Math.random()*3);
+        for(var j=0;j<n;j++) a[Math.floor(Math.random()*64)]=1;
+        EX.push({cls:c, a:a, bl:blur(a), on:true, src:'junk', lazy:true});
+      }
+    });
+    refreshAll();
+  };
+  $('unjunk').onclick=function(){
+    EX = EX.filter(function(e){ return e.src!=='junk'; });
+    refreshAll();
+  };
+
+  renderPool(); renderStat(); newTask(); refreshAll();
+
+  // nur für Tests von außen
+  window.__ki = {
+    setBits:function(b){ grid=toArr(b); renderGrid(); renderGuess(); },
+    guess:function(b){ return guess(toArr(b)).map(function(g){return {id:g.id,p:g.p,d:g.d};}); },
+    setTarget:function(t){ target=t; $('target').textContent=NAME[t]; },
+    check:check
+  };
+})();
+</script>
+</body>
+</html>
