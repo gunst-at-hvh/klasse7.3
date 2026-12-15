@@ -96,6 +96,20 @@ function guessBox(grid, eng, o){
   return {html:h, list};
 }
 
+/* Ausführliche Maschinen-Anzeige (wie die Testseite): Top 3 mit Vergleich und besten Beispielen */
+function detailHtml(grid, eng, o){
+  o = o || {};
+  if (KI.ones(grid) === 0) return '<div class="small">Male etwas, dann rät die Maschine mit.</div>';
+  const list = eng.guess(grid, o.excl); let h = '';
+  list.slice(0, 3).forEach((g, i) => {
+    const pc = Math.round(g.p*100);
+    const strip = (g.top || []).map((t, k) => { let same = 0; for (let j = 0; j < 64; j++) if (grid[j] === t.shown[j]) same++; return `<div class="dex${k === 0 ? ' best' : ''}">${gridSvg(t.shown, 56, 'mini')}<span>${Math.round(same/64*100)} %</span></div>`; }).join('');
+    h += `<div class="dg"><div class="dgi">${g.shown ? overlaySvg(grid, g.shown, 78) : ''}</div><div class="dgt"><div class="dnm"><span>${i+1}. ${lab(g.id)}</span><span>${pc} %</span></div><div class="dgb"><i style="width:${pc}%"></i></div><div class="small">${g.shown ? 'ähnlichstes Beispiel: <b>' + diffCount(grid, g.shown) + '</b> von 64 Feldern verschieden' : 'keine Beispiele'}</div>${strip ? `<div class="dstrip">${strip}</div><div class="small">Die besten Beispiele dieses Symbols, Prozent = Felder gleich.</div>` : ''}</div></div>`;
+  });
+  list.slice(3).forEach(g => { const pc = Math.round(g.p*100); h += `<div class="slim"><span>${lab(g.id)}</span><div class="dgb"><i style="width:${pc}%"></i></div><span>${pc} %</span></div>`; });
+  return h + legendHtml;
+}
+
 /* ===== Kinder: Zustand ===== */
 let ME = null, D = {}, E = {}, dirty = new Set(), flushing = false, ALL = [], CUR = 0, N = 0, track, bk, fw, dotsEl, LIVE = null, pollT = 0;
 function setSync(s){ const e = $('sync'); if (e) e.textContent = s==='ok' ? (DB.mode==='cloud' ? '☁ gespeichert' : '💾 lokal') : s==='busy' ? '⏳ …' : '⚠ offline – wird nachgeholt'; }
@@ -179,6 +193,7 @@ function panels(){ return [
   {ch:2, id:'b7', cap:'Eine Maschine arbeitet [[digital]]: Jedes Feld ist [[eindeutig]], 0 oder 1.', sub:'Ein Fehler in den Nullen und Einsen, und es ist ein anderes Bild.'},
   {ch:2, id:'b5', cap:'Wir Menschen [[deuten]] trotzdem richtig: Auch ein schiefes Herz ist ein Herz.', sub:'Die Maschine kann das nicht von allein.'},
   {ch:2, id:'b6', cap:'Sie sucht das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ähnlichste Beispiel ist ihr Tipp.'},
+  {ch:2, t:'try', id:'t1'},
   {ch:3, img:'l1', id:'c1', cap:'Man kann sie aber [[trainieren]]: Sie lernt aus vielen [[Beispielen]].', sub:'Das nennt man [[maschinelles Lernen]].'},
   {ch:4, t:'live', id:'g2', title:'Mensch gegen Maschine'},
   {ch:4, t:'fin', img:'f1', id:'f1', list:['Eine Maschine braucht [[eindeutige]] Eingaben: 0 oder 1.', 'Sie [[versteht]] nichts. Sie vergleicht nur Zahlen.', 'Man kann sie [[trainieren]]: maschinelles Lernen.', 'Das ist ein Teil der [[KI]], der künstlichen Intelligenz.']}
@@ -274,6 +289,7 @@ function buildPanel(p, i){
   }
   if (p.t === 'diff') return diffPanel(el, p, chip, result, done);
   if (p.t === 'pw') return pwPanel(el, p, chip, result, done);
+  if (p.t === 'try') return tryPanel(el, p, chip, result, done);
   if (p.t === 'gallery') return galleryPanel(el, p, chip, result, done);
   if (p.t === 'live') return livePanel(el, p, chip, result);
   const pic = p.img ? `<div class="picw"><img class="pic" src="${IMG[p.img]}" alt=""></div>` : '';
@@ -309,15 +325,26 @@ function diffPanel(el, p, chip, result, done){
   inp.oninput = () => { const v = inp.value.trim(); if (v === String(ans)) { ok(); mark(p.id); } else { inp.className = 'num' + (v.length >= String(ans).length ? ' bad' : ''); msg.textContent = ''; } };
   if (done) ok(); return result;
 }
-/* Probier die Maschine */
+/* Probier die Maschine: wie die Testseite */
 function tryPanel(el, p, chip, result, done){
-  el.innerHTML = `${chip}<div class="cap">Male ein <u>Herz</u>.</div><div class="sub">Die Maschine rät mit.</div><div class="ed"></div><div class="kib"></div><div class="row"><button class="btn alt" id="tc">Löschen</button><button class="btn" id="td">Fertig</button></div><div class="msg"></div>`;
-  const kib = el.querySelector('.kib'), msg = el.querySelector('.msg');
-  const draw = b => { kib.innerHTML = guessBox(KI.toArr(b), E0, {n:3}).html; };
-  const ed = pixEditor(el.querySelector('.ed'), '0'.repeat(64), 28, draw); draw('0'.repeat(64));
+  E0.opts.shift = E0.opts.scale = E0.opts.mirror = true;
+  el.innerHTML = `${chip}<div class="tryw"><section class="tcard"><p class="task">Male: <span id="tt"></span></p><p class="hint">Während du malst, rät die Maschine mit.</p><div class="ed"></div><div class="row"><button class="btn alt" id="tc" type="button">Löschen</button><button class="btn" id="td" type="button">Fertig</button><button class="btn alt" id="tn" type="button">Neue Aufgabe</button></div><div class="msg" id="tm"></div></section><section class="tcard"><h2 class="h2">Was die Maschine meint</h2><div class="kib" id="tk"></div></section></div><p class="small"><a href="#" id="tskip">Überspringen</a></p>`;
+  const kib = el.querySelector('#tk'), msg = el.querySelector('#tm'); let target = null, doneOnce = !!done;
+  const draw = b => { kib.innerHTML = detailHtml(KI.toArr(b), E0); };
+  const cs = window.innerWidth >= 820 ? 44 : Math.max(26, Math.min(40, Math.floor((Math.min(window.innerWidth, 520) * 0.84 - 40) / 8)));
+  const ed = pixEditor(el.querySelector('.ed'), '0'.repeat(64), cs, draw);
+  const nu = () => { const ids = CLASSES.map(c => c.id).filter(i => i !== target); target = pick(ids); el.querySelector('#tt').textContent = lab(target); ed.clear(); msg.className = 'msg'; msg.textContent = ''; draw('0'.repeat(64)); };
+  nu();
   el.querySelector('#tc').onclick = () => ed.clear();
-  el.querySelector('#td').onclick = () => { const b = ed.get(); if ((b.match(/1/g)||[]).length < 6) { msg.textContent = 'Male ein bisschen mehr.'; return; } const l = E0.guess(KI.toArr(b)); msg.className = 'msg ok'; msg.textContent = 'Die Maschine meint: ' + NAME[l[0].id] + '.'; mark(p.id); };
-  if (done) { msg.className = 'msg ok'; msg.textContent = 'Geschafft.'; }
+  el.querySelector('#tn').onclick = nu;
+  el.querySelector('#td').onclick = () => {
+    const b = ed.get(); if ((b.match(/1/g)||[]).length < 6) { msg.className = 'msg'; msg.textContent = 'Male ein bisschen mehr.'; return; }
+    const l = E0.guess(KI.toArr(b)), rank = l.findIndex(g => g.id === target) + 1;
+    if (rank === 1) { msg.className = 'msg ok'; msg.textContent = 'Erkannt: Platz 1 (' + lab(target) + ').'; }
+    else { msg.className = 'msg bad'; msg.textContent = 'Die Maschine denkt zuerst an ' + lab(l[0].id) + '. ' + lab(target) + ' steht auf Platz ' + rank + '.'; }
+    mark(p.id);
+  };
+  el.querySelector('#tskip').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
   return result;
 }
 /* Beispiele der letzten Stunde ansehen + Favorit */
@@ -387,7 +414,7 @@ function renderTeacherGate(){
   $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key==='Enter') run(); }); $('pw').focus();
 }
 const H = {tab: 'game', live: null, users: {}, timer: null, msg: '', recent: [], grid: new Array(64).fill(0), hist: [], t0: 0, last: null, replaying: false};
-const TOTAL_IDS = 12;
+const TOTAL_IDS = 13;
 let HID = {};
 const isSparse = b => (b.match(/1/g)||[]).length < 8;
 function applyHidden(){ ENG.clearSrc('data'); window.KI_DATA.classes.forEach(c => c.ex.forEach((b, i) => { if (!HID[c.id + '_' + i]) ENG.add(c.id, b, 'data'); })); }
@@ -524,7 +551,7 @@ function buildGrid(){
   g.onpointerup = g.onpointercancel = () => { val = null; };
 }
 function updateGrid(){ const cs = $('hg') && $('hg').children; if (!cs) return; for (let i = 0; i < 64; i++) cs[i].className = 'hc' + (H.grid[i] ? ' b' : ''); }
-function updateKI(){ const k = $('kib'); if (!k) return; k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + guessBox(H.grid, ENG, {n: 4, size: 84}).html; }
+function updateKI(){ const k = $('kib'); if (!k) return; k.innerHTML = '<div class="kt">🤖 Was die Maschine meint</div>' + detailHtml(H.grid, ENG); }
 function updateReplay(){ const b = $('breplay'); if (b) b.disabled = !H.last || H.replaying; }
 function updateKnow(){
   const e = $('know'); if (!e) return; const s = H.live.ds === 'shared', c = ENG.EX.filter(x => x.src === 'data' && x.n >= 8).length, t = sharedCount();

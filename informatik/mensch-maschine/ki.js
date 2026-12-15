@@ -63,7 +63,7 @@ window.KI = (function(){
         (all[e.cls] = all[e.cls] || []).push({d, shown});
         if (!best[e.cls] || d < best[e.cls].d) best[e.cls] = {d, shown};
       });
-      const list = classes.map(c => { const b = best[c.id]; return {id:c.id, name:c.name, d: b ? b.d : Infinity, shown: b ? b.shown : null}; });
+      const list = classes.map(c => { const b = best[c.id]; return {id:c.id, name:c.name, d: b ? b.d : Infinity, shown: b ? b.shown : null, top: (all[c.id] || []).slice().sort((x, y) => x.d - y.d).slice(0, 3)}; });
       let dmin = Infinity; list.forEach(g => { if (g.d < dmin) dmin = g.d; });
       let sum = 0; list.forEach(g => { g.w = isFinite(g.d) ? Math.exp(-(g.d - dmin)/TAU) : 0; sum += g.w; });
       list.forEach(g => { g.p = sum ? g.w/sum : 0; });
