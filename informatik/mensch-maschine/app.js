@@ -104,10 +104,10 @@ function detailHtml(grid, eng, o){
   list.slice(0, 3).forEach((g, i) => {
     const pc = Math.round(g.p*100);
     const strip = (g.top || []).map((t, k) => { let same = 0; for (let j = 0; j < 64; j++) if (grid[j] === t.shown[j]) same++; return `<div class="dex${k === 0 ? ' best' : ''}">${gridSvg(t.shown, 56, 'mini')}<span>${Math.round(same/64*100)} %</span></div>`; }).join('');
-    h += `<div class="dg"><div class="dgi">${g.shown ? overlaySvg(grid, g.shown, 78) : ''}</div><div class="dgt"><div class="dnm"><span>${i+1}. ${lab(g.id)}</span><span>${pc} %</span></div><div class="dgb"><i style="width:${pc}%"></i></div><div class="small">${g.shown ? 'ähnlichstes Beispiel: <b>' + diffCount(grid, g.shown) + '</b> von 64 Feldern verschieden' : 'keine Beispiele'}</div>${strip ? `<div class="dstrip">${strip}</div><div class="small">Die besten Beispiele dieses Symbols, Prozent = Felder gleich.</div>` : ''}</div></div>`;
+    h += `<div class="dg${g.id === o.target ? ' tgt' : ''}"><div class="dgi">${g.shown ? overlaySvg(grid, g.shown, 78) : ''}</div><div class="dgt"><div class="dnm"><span>${i+1}. ${lab(g.id)}${g.id === o.target ? ' ✔' : ''}</span><span>${pc} %</span></div><div class="dgb"><i style="width:${pc}%"></i></div><div class="small">${g.shown ? 'ähnlichstes Beispiel: <b>' + diffCount(grid, g.shown) + '</b> von 64 Feldern verschieden' : 'keine Beispiele'}</div>${strip ? `<div class="dstrip">${strip}</div><div class="small dnote">Die besten Beispiele dieses Symbols, Prozent = Felder gleich.</div>` : ''}</div></div>`;
   });
   list.slice(3).forEach(g => { const pc = Math.round(g.p*100); h += `<div class="slim"><span>${lab(g.id)}</span><div class="dgb"><i style="width:${pc}%"></i></div><span>${pc} %</span></div>`; });
-  return h + legendHtml;
+  return `<div class="${o.compact ? 'cpt' : ''}">${h}${o.compact ? '' : legendHtml}</div>`;
 }
 
 /* ===== Kinder: Zustand ===== */
@@ -357,15 +357,14 @@ function tryPanel(el, p, chip, result, done){
   el.querySelector('#tskip').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
   return result;
 }
-/* Beispiele der letzten Stunde ansehen + Favorit */
+/* Beispiele der letzten Stunde ansehen + pro Kategorie ein Favorit */
 function galleryPanel(el, p, chip, result, done){
-  const fl = {w: false, f: !!done}; const fin = () => { if (fl.w && fl.f) mark(p.id); };
-  const th = c => c.ex.map((b, i) => `<button type="button" class="gt${(b.match(/1/g)||[]).length < 8 ? ' lazy' : ''}" data-k="${c.id}_${i}">${bitsSvg(b, 34, 'mini')}</button>`).join('');
-  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Tippe dein <b>Favorit</b> an: Welches Bild konnte ich am besten <u>erkennen</u>?</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk"><b>${lab(c.id)}</b><div class="th">${th(c)}</div></div>`).join('')}</div>`;
-  const btns = [...el.querySelectorAll('.gt')];
-  const show = k => btns.forEach(b => b.classList.toggle('sel', b.dataset.k === k));
-  btns.forEach(b => b.onclick = async () => { show(b.dataset.k); try { await DB.set('fav/' + ME.key, b.dataset.k); } catch(e){} fl.f = true; fin(); });
-  result.on = async () => { try { const v = await DB.get('fav/' + ME.key); if (v) { show(v); fl.f = true; fin(); } } catch(e){} };
+  const fl = {w: false}, picks = {}; const fin = () => { if (fl.w && CLASSES.every(c => picks[c.id] !== undefined)) mark(p.id); };
+  const th = c => c.ex.map((b, i) => `<button type="button" class="gt${(b.match(/1/g)||[]).length < 8 ? ' lazy' : ''}" data-c="${c.id}" data-i="${i}">${bitsSvg(b, 34, 'mini')}</button>`).join('');
+  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Tippe in <b>jeder Zeile</b> dein <b>Favorit</b>: Welches Bild konnte ich am besten <u>erkennen</u>?</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk" data-c="${c.id}"><b>${lab(c.id)} <i class="ck"></i></b><div class="th">${th(c)}</div></div>`).join('')}</div>`;
+  const show = (c, i) => { el.querySelectorAll(`.gt[data-c="${c}"]`).forEach(b => b.classList.toggle('sel', +b.dataset.i === i)); const k = el.querySelector(`.gk[data-c="${c}"] .ck`); if (k) k.textContent = '✔'; };
+  el.querySelectorAll('.gt').forEach(b => b.onclick = async () => { const c = b.dataset.c, i = +b.dataset.i; picks[c] = i; show(c, i); try { await DB.set(`fav/${ME.key}/${c}`, i); } catch(e){} fin(); });
+  result.on = async () => { try { const v = await DB.get('fav/' + ME.key); if (v && typeof v === 'object') { Object.keys(v).forEach(c => { if (NAME[c]) { picks[c] = v[c]; show(c, v[c]); } }); fin(); } } catch(e){} };
   wireWords(el, done, () => { fl.w = true; fin(); }); return result;
 }
 /* Passwort: die Maschine prüft exakt */
@@ -544,8 +543,8 @@ async function showReveal(){
   const top = list[0];
   m.innerHTML = `<div class="gstage"><div class="gl">${fluidSvg(L.bits)}</div><div class="gr">
     <div class="rt">Es war: <span class="motif">${lab(L.target)}</span></div>
-    <div class="rr"><div class="rc ${r.humOk ? 'ok' : 'no'}"><b>👥 Klasse</b><div>${r.nOk || 0} von ${r.nV || 0} richtig ${r.humOk ? '✔' : '✘'}</div>${vb}</div>
-    <div class="rc ${r.kiOk ? 'ok' : 'no'}"><b>🤖 Maschine</b><div>${top ? lab(top.id) : '–'} ${r.kiOk ? '✔' : '✘'}</div>${barsHtml(list, 3, L.target)}${top && top.shown ? `<div class="cmp">${overlaySvg(KI.toArr(L.bits), top.shown, 84)}<div class="small">ähnlichstes Beispiel:<br>${diffCount(KI.toArr(L.bits), top.shown)} von 64 Feldern verschieden</div></div>` : ''}</div></div></div></div>`;
+    <div class="rr"><div class="rc rcl ${r.humOk ? 'ok' : 'no'}"><b>👥 Klasse</b><div>${r.nOk || 0} von ${r.nV || 0} richtig ${r.humOk ? '✔' : '✘'}</div>${vb}</div>
+    <div class="rc rcm ${r.kiOk ? 'ok' : 'no'}"><b>🤖 Maschine</b><div>${top ? lab(top.id) : '–'} ${r.kiOk ? '✔' : '✘'}</div>${detailHtml(KI.toArr(L.bits), ENG, {excl: L.bits, compact: true, target: L.target})}</div></div></div></div>`;
   c.innerHTML = `<button class="btn" id="bnext">▶ Nächstes Bild</button>${L.drawer && !L.added ? '<button class="btn alt" id="badd">➕ Zeichnung zum Datensatz von heute</button>' : ''}<span class="small">Bild ${L.round} · ${L.ds === 'shared' ? 'mit unseren Bildern' : 'nur Bilder vom letzten Mal'}</span>${drawerBar()}`; $('bnext').onclick = nextImage; wireMotif(); c.querySelectorAll('.drawbar .chipb').forEach(b => b.onclick = () => startDraw(b.dataset.k)); if ($('badd')) $('badd').onclick = addDrawn;
 }
 
@@ -567,7 +566,7 @@ async function exportData(){
 }
 /* ---- Beispiele: Favoriten ansehen, Müll aufräumen ---- */
 async function setTab(){
-  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><div class="small">Tippe ein Bild an: <b>Müll</b> (die Maschine benutzt es nicht mehr). Nochmal tippen: wieder dabei. ★ = so viele Kinder konnten dieses Bild am besten erkennen.</div><div id="top3" class="top3"></div><h2 class="h2">Vom letzten Mal</h2><div id="sg0"></div><h2 class="h2">Von heute</h2><div id="sg"></div><div class="row"><button class="btn" id="sexp">💾 Datensatz speichern (data.js)</button><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="small">Am Ende speichern: Die Datei data.js ersetzt beim nächsten Mal die alte (Müll raus, heutige Bilder dabei).</div><div class="msg" id="sm1"></div>`;
+  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><div class="small">Tippe ein Bild an: <b>Müll</b> (die Maschine benutzt es nicht mehr). Nochmal tippen: wieder dabei. ★ = so viele Kinder konnten dieses Bild am besten erkennen.</div><div class="row"><button class="btn alt" id="sauto" type="button">🧹 Automatisch aufräumen (zu leere Bilder = Müll)</button></div><div id="top3" class="top3"></div><h2 class="h2">Vom letzten Mal</h2><div id="sg0"></div><h2 class="h2">Von heute</h2><div id="sg"></div><div class="row"><button class="btn" id="sexp">💾 Datensatz speichern (data.js)</button><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="small">Am Ende speichern: Die Datei data.js ersetzt beim nächsten Mal die alte (Müll raus, heutige Bilder dabei).</div><div class="msg" id="sm1"></div>`;
   let s = {}; try { s = (await DB.get('shared')) || {}; } catch(e){}
   const ids = Object.keys(s).sort((a, b) => (s[a].t||0) - (s[b].t||0));
   const cl = window.KI_DATA.classes;
@@ -578,12 +577,14 @@ async function setTab(){
   $('sg').querySelectorAll('button').forEach(b => b.onclick = async () => { await DB.set('shared/' + b.dataset.i, null); await loadShared(); H.live.shn = SHN; applyLive(H.live); saveLive(); setTab(); });
   $('sall').onclick = async () => { if (!confirm('Alle Bilder von heute löschen?')) return; await DB.set('shared', null); await loadShared(); H.live.shn = 0; H.live.ds = 'dumb'; applyLive(H.live); saveLive(); setTab(); };
   $('sexp').onclick = exportData;
+  $('sauto').onclick = async () => { let n = 0; for (const c of cl) for (let i = 0; i < c.ex.length; i++) { const k = c.id + '_' + i; if (isSparse(c.ex[i]) && !HID[k]) { HID[k] = true; n++; try { await DB.set('hidden/' + k, true); } catch(e){} } } applyHidden(); setTab(); setHostMsg(n + ' zu leere Bilder als Müll markiert.'); };
   info();
   const favs = async () => {
-    let f = {}; try { f = (await DB.get('fav')) || {}; } catch(e){} const cnt = {}; Object.values(f).forEach(k => cnt[k] = (cnt[k] || 0) + 1);
+    let f = {}; try { f = (await DB.get('fav')) || {}; } catch(e){} const cnt = {};
+    Object.values(f).forEach(u => { if (u && typeof u === 'object') Object.keys(u).forEach(c => { const k = c + '_' + u[c]; cnt[k] = (cnt[k] || 0) + 1; }); });
     document.querySelectorAll('#sg0 .tb').forEach(b => { const n = cnt[b.dataset.k] || 0; const i = b.querySelector('.fv'); if (i) i.textContent = n ? '★' + n : ''; });
-    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).map(k => { const [c, i] = k.split('_'); const g = cl.find(x => x.id === c); return g && g.ex[+i] ? `<span class="t3">${bitsSvg(g.ex[+i], 90, 'mini')}<b>★${cnt[k]}</b></span>` : ''; }).join('');
-    const t = $('top3'); if (t) t.innerHTML = top ? '<div class="small"><b>Am besten erkannt:</b></div>' + top : '<div class="small">Noch keine Favoriten.</div>';
+    const top = cl.map(c => { let bi = -1, bn = 0; c.ex.forEach((b, i) => { const n = cnt[c.id + '_' + i] || 0; if (n > bn) { bn = n; bi = i; } }); return bi < 0 ? '' : `<span class="t3">${bitsSvg(c.ex[bi], 70, 'mini')}<b>${SYM[c.id] || ''} ★${bn}</b></span>`; }).join('');
+    const t = $('top3'); if (t) t.innerHTML = top ? '<div class="small"><b>Am besten erkannt (pro Kategorie):</b></div>' + top : '<div class="small">Noch keine Favoriten.</div>';
   };
   favs(); H.timer = setInterval(() => { if (H.tab === 'set') favs(); }, 4000);
 }

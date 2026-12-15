@@ -288,3 +288,20 @@ body.host #app{height:auto;overflow:visible;max-width:none}
 .overlay .dcard{max-width:460px;width:100%;text-align:center}
 .dcard .task span{color:#1d5fd1}
 .dcard .row{justify-content:center}
+
+.dg.tgt{background:#eaf7e6}
+.cpt .dg{grid-template-columns:64px 1fr;gap:8px;padding:4px 0;text-align:left}
+.cpt .dgi svg{width:64px!important;height:64px!important}
+.cpt .dex svg{width:42px!important;height:42px!important}
+.cpt .dnote{display:none}
+.cpt .dstrip{margin:3px 0 0}
+.rr{flex-wrap:nowrap}
+.rcl{flex:0 0 32%}
+.rcm{flex:1}
+@media (max-width:760px){.rr{flex-wrap:wrap}.rcl{flex:1}}
+.gk .ck{font-style:normal;color:#1a7f37}
+.cpt .dg{grid-template-columns:56px 1fr;padding:3px 0}
+.cpt .dgi svg{width:56px!important;height:56px!important}
+.cpt .dex svg{width:36px!important;height:36px!important}
+.cpt .dex{font-size:.7rem}
+.cpt .dg .dgb{margin:2px 0}
