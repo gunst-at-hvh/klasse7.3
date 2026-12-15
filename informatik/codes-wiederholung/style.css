@@ -103,3 +103,4 @@ table.cls td.l{text-align:left;font-weight:700}
 .bsec h2{margin:0 0 4px;font-size:19px}
 .bsec .merk{font-size:18px}
 @media print{.top,.testbar,.noprint{display:none}body{background:#fff}main{padding:0}}
+div.sb{display:flex;align-items:center;justify-content:center}

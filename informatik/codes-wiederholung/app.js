@@ -47,7 +47,8 @@ const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const bin = (n, len) => n.toString(2).padStart(len, '0');
 const STATIONS = [
   {id:'s1', label:'Rechnen mit 0 und 1', q:'Wie zählt der Computer?',
-   merk:[{words:['Stellenwerte','von rechts:','1, 2, 4, 8','immer doppelt.'], extra:['immer plus 1.']}]},
+   merk:[{words:['Bits → Zahl:','Werte der Einsen','zusammenzählen.'], extra:['malnehmen.']},
+         {words:['4 Bit','zählen','von 0 bis 15.'], extra:['bis 4.']}]},
   {id:'s2', label:'Buchstaben', q:'Wie wird aus einer Zahl ein Buchstabe?',
    merk:[{words:['Buchstabe','→ Nummer','→ Bits:','5 Bit reichen für A–Z.'], extra:['2 Bit reichen für A–Z.']}]},
   {id:'s3', label:'ASCII', q:'Wie macht es der echte Computer?',
@@ -245,6 +246,59 @@ function switchTask(body, weights, target, hint, ok, preFn){
   return sw;
 }
 
+
+/* ---------- Senden-Aufgabe: Sender codiert, Empfänger decodiert ---------- */
+const spaced = b => b.split('').join(' ');
+function calcStr(bits, W){ const parts = bits.split('').map((c, i) => c === '1' ? W[i] : 0); return parts.join(' + ') + ' = ' + parts.reduce((a, b) => a + b, 0); }
+async function fly(trk, tb, text){
+  tb.textContent = text; tb.style.transition = 'none'; tb.style.transform = 'translateX(-120%)'; void tb.offsetWidth;
+  tb.style.transition = 'transform .9s linear'; tb.style.transform = 'translateX(' + (trk.clientWidth + 20) + 'px)';
+  await sleep(1000);
+}
+function wrow(W, bits, withInputs, pre){
+  return `<div class="sw">${W.map((w, i) => `<div class="swc"><span class="w">${w}</span><div class="sb ${bits[i] === '1' ? 'on' : ''}" style="cursor:default">${bits[i]}</div>${withInputs ? `<input class="inp cin" data-i="${i}" maxlength="2" inputmode="numeric" autocomplete="off" ${i === 0 ? `value="${pre}" readonly` : ''} style="width:54px;text-align:center;padding:4px 0">` : ''}</div>`).join('')}</div>`;
+}
+function transferTask(body, c){
+  const W = c.weights, n = c.value, L = c.letter;
+  const bitsOf = bin(n, W.length);
+  body.innerHTML = `<div class="card"><h4 style="margin:0 0 4px">Sender</h4>
+    ${c.kind === 'enc'
+      ? `<p style="margin:2px 0">${L ? `Der Buchstabe <b>${L}</b> soll verschickt werden. Suche seine Nummer in der Tabelle, dann <b>codiere</b> sie:` : `Die Zahl <b>${n}</b> soll verschickt werden. <b>Codiere</b> sie mit den Schaltern:`}</p><div id="swh"></div><div class="mono" id="calc"></div>`
+      : `<p style="margin:2px 0">Diese Bits werden verschickt:</p>${wrow(W, bitsOf, false)}`}
+    <button class="btn" id="snd">Absenden ▶</button></div>
+    <div class="track" id="trk"><span id="tb"></span></div>
+    <div class="card" id="rx"><h4 style="margin:0 0 4px">Empfänger</h4><div id="rbody" class="small">wartet auf die Nachricht …</div></div><div class="fb" id="fb"></div>`;
+  let sw = null, busy = false;
+  if (c.kind === 'enc') {
+    sw = switches($('swh'), W, b => { $('calc').textContent = calcStr(b, W); });
+    $('calc').textContent = calcStr('0'.repeat(W.length), W);
+  }
+  $('snd').onclick = async () => {
+    if (busy) return;
+    const bits = c.kind === 'enc' ? sw.get() : bitsOf;
+    if (c.kind === 'enc' && parseInt(bits, 2) !== n) { $('fb').textContent = '✕ Das sind ' + parseInt(bits, 2) + ', nicht ' + n + '. Stelle die Schalter um.'; return; }
+    busy = true; $('fb').textContent = ''; $('snd').disabled = true;
+    await fly($('trk'), $('tb'), spaced(bits));
+    if (c.kind === 'enc') {
+      $('rbody').innerHTML = `<span class="mono">${spaced(bits)}</span> kommt an. Der Empfänger <b>decodiert</b>:<div class="mono">${calcStr(bits, W)}${L ? ' → ' + L : ''}</div>✔ Angekommen: <b>${L || n}</b>`;
+      setTimeout(c.ok, 1800);
+    } else {
+      $('rbody').innerHTML = `Es kommt an. Der Empfänger muss <b>decodieren</b>.${wrow(W, bits, !!c.guided, 0)}
+        ${c.guided ? '<div class="small">Unter jede Stelle: ihr Wert, wenn dort eine 1 steht. Bei einer 0 steht dort 0.</div>' : '<div class="small">Zähle die Werte zusammen, wo eine 1 steht.</div>'}
+        <div class="row">Zahl: <input class="inp" id="sum" maxlength="3" inputmode="numeric" style="width:5ch">${L ? ` Buchstabe: <input class="inp" id="let" maxlength="1" style="width:3ch">` : ''} <button class="btn" id="chk">Prüfen</button></div>`;
+      $('chk').onclick = () => {
+        const exp = bitsOf.split('').map((b, i) => b === '1' ? W[i] : 0);
+        const cin = [...document.querySelectorAll('.cin')];
+        if (c.guided && !cin.every((x, i) => x.value.trim() === String(exp[i]))) { $('fb').textContent = '✕ Prüfe die Zahlen unter den Stellen: nur dort, wo eine 1 steht, zählt der Wert.'; return; }
+        if ($('sum').value.trim() !== String(n)) { $('fb').textContent = '✕ Die Summe stimmt noch nicht. Zähle alle Werte zusammen.'; return; }
+        if (L && $('let').value.trim().toUpperCase() !== L) { $('fb').textContent = '✕ Zahl stimmt. Welcher Buchstabe hat diese Nummer? Schau in die Tabelle.'; return; }
+        $('fb').textContent = '✔ Richtig decodiert!'; setTimeout(c.ok, 900);
+      };
+    }
+    busy = false;
+  };
+}
+
 /* ================= Station ================= */
 function renderStation(id){
   const st = SBY[id], n = STATIONS.indexOf(st) + 1;
@@ -280,24 +334,24 @@ function finish(st){
 const W4 = [8, 4, 2, 1], W5 = [16, 8, 4, 2, 1];
 const BUILD = {};
 BUILD.s1 = (intro, host, after) => {
-  intro.innerHTML = `<p>Ein <b>Bit</b> ist 0 oder 1. Jede Stelle hat einen Wert.</p>
-    <div class="ex">Beispiel: <b>5</b> = 4 + 1 → <span class="mono"><b>0 1 0 1</b></span></div>`;
+  intro.innerHTML = `<p>Ein <b>Bit</b> ist 0 oder 1. Über jedem Bit steht sein Wert. Wo eine 1 steht, zählt der Wert.</p>
+    <div class="ex">Beispiel: Die <b>5</b> codieren: <span class="mono"><b>0 1 0 1</b></span><br>Der Empfänger decodiert: <span class="mono">0 + 4 + 0 + 1 = 5</span></div>`;
   runTasks(host, 's1', [
-    {title: 'Stelle die <b>6</b> ein.', short: 'Die 6 eingestellt', build: (b, ok) => switchTask(b, W4, 6, 'Tipp: 6 = 4 + 2', ok, bits => { $('fb').textContent = parseInt(bits, 2) === 6 ? '' : 'Gerade eingestellt: ' + parseInt(bits, 2); })},
-    {title: 'Stelle die <b>11</b> ein.', short: 'Die 11 eingestellt', build: (b, ok) => switchTask(b, W4, 11, '', ok)},
-    {title: 'Welche Zahl ist <span class="mono"><b>0 1 1 1</b></span>?', short: '0111 = 7', build: (b, ok) => answerTask(b, '7', {max: 3, mode: 'numeric', hint: 'Rechne die Stellenwerte zusammen: 4 + 2 + 1.'}, ok)},
-    {title: 'Was ist die <b>größte Zahl</b> mit 4 Bit?', short: 'Größte Zahl mit 4 Bit: 15', build: (b, ok) => answerTask(b, '15', {max: 3, mode: 'numeric', hint: 'Alle vier Schalter an.'}, ok)}
+    {title: 'Codieren: Die <b>6</b> verschicken.', short: 'Die 6 codiert und verschickt', build: (b, ok) => transferTask(b, {kind: 'enc', value: 6, weights: W4, ok})},
+    {title: 'Codieren: Die <b>11</b> verschicken.', short: 'Die 11 codiert und verschickt', build: (b, ok) => transferTask(b, {kind: 'enc', value: 11, weights: W4, ok})},
+    {title: 'Decodieren: Es kommt <span class="mono"><b>0 1 1 1</b></span> an.', short: '0111 decodiert = 7', build: (b, ok) => transferTask(b, {kind: 'dec', value: 7, weights: W4, guided: true, ok})},
+    {title: 'Decodieren: Es kommt <span class="mono"><b>1 0 0 1</b></span> an.', short: '1001 decodiert = 9', build: (b, ok) => transferTask(b, {kind: 'dec', value: 9, weights: W4, guided: false, ok})}
   ], after);
 };
 /* ---------- Station 2: Buchstaben ---------- */
 BUILD.s2 = (intro, host, after) => {
-  intro.innerHTML = `<p>Ein Code-Tabelle: jeder Buchstabe hat eine Nummer.</p>${alphaGrid('C')}
-    <div class="ex">Beispiel: <b>C</b> = 3 → <span class="mono"><b>0 0 0 1 1</b></span> (5 Bit)</div>`;
+  intro.innerHTML = `<p>Die Code-Tabelle sagt: jeder Buchstabe hat eine Nummer. Die Nummer wird mit 5 Bit verschickt.</p>${alphaGrid('C')}
+    <div class="ex">Beispiel: <b>C</b> → Nummer 3 → <span class="mono"><b>0 0 0 1 1</b></span><br>Der Empfänger decodiert: <span class="mono">0 + 0 + 0 + 2 + 1 = 3</span> → <b>C</b></div>`;
   const L = firstLetter();
   runTasks(host, 's2', [
-    {title: 'Stelle den Buchstaben <b>E</b> ein.', short: 'E = 00101', build: (b, ok) => switchTask(b, W5, 5, 'Nummer in der Tabelle suchen, dann einstellen.', ok)},
-    {title: 'Decodiere: <span class="mono"><b>01000 &nbsp;00001 &nbsp;01001</b></span>', short: '01000 00001 01001 = HAI', build: (b, ok) => answerTask(b, 'HAI', {max: 3, hint: 'Jede 5er-Gruppe einzeln in eine Zahl, dann in die Tabelle.'}, ok)},
-    {title: `Dein Anfangsbuchstabe: <b>${L}</b>. Stelle ihn ein.`, short: `${L} = ${bin(ABC.indexOf(L) + 1, 5)}`, build: (b, ok) => switchTask(b, W5, ABC.indexOf(L) + 1, '', ok)}
+    {title: 'Codieren: Den Buchstaben <b>E</b> verschicken.', short: 'E codiert und verschickt', build: (b, ok) => transferTask(b, {kind: 'enc', value: 5, letter: 'E', weights: W5, ok})},
+    {title: 'Decodieren: Es kommt <span class="mono"><b>0 1 0 0 1</b></span> an.', short: '01001 decodiert = I', build: (b, ok) => transferTask(b, {kind: 'dec', value: 9, letter: 'I', weights: W5, guided: true, ok})},
+    {title: `Codieren: Dein Anfangsbuchstabe <b>${L}</b>.`, short: `${L} codiert und verschickt`, build: (b, ok) => transferTask(b, {kind: 'enc', value: ABC.indexOf(L) + 1, letter: L, weights: W5, ok})}
   ], after);
 };
 /* ---------- Station 3: ASCII ---------- */
