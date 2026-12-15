@@ -1,4 +1,4 @@
 # Mensch & Maschine (Stunde 2)
-Ablauf Kinder: erkennen → Nullen/Einsen → Pixel → Unterschiede (1 Paar) → decodieren → Beispiele (Galerie) → selbst zeichnen → gemeinsames Raten (Beamer) → lernen → ML/KI.
-Beamer (?lehrer, pw hvh73): Raten (Warteraum, Auflösung Klasse vs. Maschine, Leave-one-out), Beispiele, Lernen (zeichnen, hinzufügen, Wiederholung, Umschalter), Klasse.
-Datenpfad bc/mm3 (Test bc/mmtest3, ?test). Lokal testen: ?db=local.
+Kinder: Raten (Beamer) → Galerie + Favorit → Müll → Nullen/Einsen → Passwort exakt → Unterschiede (1 Paar) → digital/eindeutig → Mensch deutet → wenigste Unterschiede → trainieren (ML) → Schlussrunde Mensch gegen Maschine → Merksätze/KI.
+Beamer (?lehrer, pw hvh73): Raten (Warteraum, Runden 2/4/6 = Müllbilder, Leave-one-out), Beispiele (Favoriten ★, Müll antippen = hidden), Lernen (zeichnen, hinzufügen, Wiederholung, Umschalter), Klasse.
+Datenpfad bc/mm3 (Test bc/mmtest3, ?test): users, live, votes, rounds, shared, fav, hidden. Lokal testen: ?db=local.

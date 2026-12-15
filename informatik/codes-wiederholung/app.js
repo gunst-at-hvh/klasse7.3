@@ -88,7 +88,7 @@ function panels(){ return [
  {t:'enc', ch:4, id:'m3', W:W4, target:9, title:'Noch einmal: Baue die 9.', tag:'codieren'},
  {ch:5, img:'h1', id:'i1', cap:'Auch ein Bild kann man verschicken.', sub:'Es besteht aus [[Pixel]]. 1 = schwarz, 0 = weiß.'},
  {t:'heart', ch:5, ids:['i2','i3','i4','i5','i6','i7','i8','i9'], title:'Baue das ganze Herz.', sub:'Jede Zeile sind 8 Bit. Schwarz = 1, weiß = 0.'},
- {t:'anim', ch:5},
+ {t:'anim', ch:5, id:'ia'},
  {ch:5, img:'lv', cap:'Beim Empfänger: Der Junge sieht das Herz.', sub:'Aus 64 Bit ist wieder ein Bild geworden.'},
  {t:'fan', ch:5, id:'i10'},
  {t:'final', ch:5}
@@ -174,7 +174,7 @@ function renderApp(){
   dotsEl.innerHTML = ALL.map(a => `<div class="dot${pids(a.p).length?' g':''}"></div>`).join('');
   bk.onclick = () => goto(CUR-1); fw.onclick = () => goto(CUR+1);
   let x0 = null;
-  track.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, {passive:true});
+  track.addEventListener('touchstart', e => { x0 = (e.target.closest && e.target.closest('.hgrid,.prev')) ? null : e.touches[0].clientX; }, {passive:true});
   track.addEventListener('touchend', e => { if (x0===null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) goto(CUR + (dx<0?1:-1)); });
   $('mn').onclick = menu;
   setSync('ok');
@@ -183,7 +183,7 @@ function renderApp(){
 function goto(i, first){
   if (i < 0 || i >= N) return;
   if (i > reach()) return;
-  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${7 - 90*CUR}%)`;
+  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${6.5 - 87*CUR}%)`;
   ALL.forEach((a, k) => a.el.classList.toggle('act', k===CUR));
   const a = ALL[CUR]; if (a.on) a.on();
   refresh();
@@ -355,7 +355,7 @@ function buildPanel(p, i, solved){
   }
   /* Story / Zoom */
   let body = '';
-  if (p.t === 'zoom') body = `<div class="zoomwrap"><img src="${IMG.p4}" alt=""><svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice"><rect width="600" height="450" fill="#fff7e6"/><rect x="0" y="150" width="600" height="150" fill="#9aa5b1" stroke="#1a1a1a" stroke-width="6"/><rect x="0" y="162" width="600" height="126" fill="#dfe7ee"/><text x="10" y="120" font-size="30" font-weight="800" fill="#1a1a1a">Sender</text><text x="590" y="120" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="end">Empfänger</text><text x="300" y="350" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="middle">Kanal</text><g>${[0,1,2,3].map(k => { const bb = '0110'[k]; return `<g class="bit" style="animation-delay:-${5-k*1.25}s;transform-box:fill-box"><g transform="translate(-60,186)"><rect width="56" height="78" rx="10" fill="${bb==='1'?'#e63946':'#fff'}" stroke="#1a1a1a" stroke-width="5"/><text x="28" y="56" font-size="46" font-weight="900" text-anchor="middle" fill="${bb==='1'?'#fff':'#1a1a1a'}">${bb}</text></g></g>`; }).join('')}</g></svg></div>`;
+  if (p.t === 'zoom') body = `<div class="zoomwrap"><img src="${IMG.p4}" alt=""><svg viewBox="0 0 600 450" preserveAspectRatio="xMidYMid slice"><rect width="600" height="450" fill="#fff7e6"/><rect x="0" y="150" width="600" height="150" fill="#9aa5b1" stroke="#1a1a1a" stroke-width="6"/><rect x="0" y="162" width="600" height="126" fill="#dfe7ee"/><text x="10" y="120" font-size="30" font-weight="800" fill="#1a1a1a">Sender</text><text x="590" y="120" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="end">Empfänger</text><text x="300" y="350" font-size="30" font-weight="800" fill="#1a1a1a" text-anchor="middle">Kanal</text><g class="bit" style="animation-delay:-${5-1.5*1.25}s;transform-box:fill-box"><text x="-32" y="176" font-size="13" font-weight="700" text-anchor="middle" fill="#555" opacity=".8">Nachricht</text></g><g>${[0,1,2,3].map(k => { const bb = '0110'[k]; return `<g class="bit" style="animation-delay:-${5-k*1.25}s;transform-box:fill-box"><g transform="translate(-60,186)"><rect width="56" height="78" rx="10" fill="${bb==='1'?'#e63946':'#fff'}" stroke="#1a1a1a" stroke-width="5"/><text x="28" y="56" font-size="46" font-weight="900" text-anchor="middle" fill="${bb==='1'?'#fff':'#1a1a1a'}">${bb}</text></g></g>`; }).join('')}</g></svg></div>`;
   else body = pic;
   el.innerHTML = `${chip}${body}${p.cap ? `<div class="cap">${ghostify(esc(p.cap).replace(/\[\[/g,'[[').replace(/\]\]/g,']]'))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${extraHtml(p)}`;
   if (p.id) wireWords(el, done, finish);
@@ -372,11 +372,19 @@ function heartPanel(el, p, chip, solved){
     const bits = (solved || D[p.ids[r]] ? target : '00000000').split(''), btns = [];
     const paint = () => btns.forEach((b, i) => { b.textContent = bits[i]; b.classList.toggle('on', bits[i]==='1'); });
     const lock = () => { rowEl.classList.add('ok'); btns.forEach(b => b.disabled = true); };
-    for (let c = 0; c < 8; c++) { const b = document.createElement('button'); b.type='button'; b.className='hb'; btns.push(b); rowEl.appendChild(b);
-      b.onclick = () => { bits[c] = bits[c]==='1' ? '0' : '1'; paint(); if (bits.join('') === target) { lock(); mark(p.ids[r]); count(); } }; }
+    for (let c = 0; c < 8; c++) { const b = document.createElement('button'); b.type='button'; b.className='hb'; b.dataset.r = r; b.dataset.c = c; btns.push(b); rowEl.appendChild(b); }
+    const setBit = (c, v) => { if (rowEl.classList.contains('ok') || bits[c] === v) return; bits[c] = v; paint(); if (bits.join('') === target) { lock(); mark(p.ids[r]); count(); } };
+    rowEl._set = setBit; rowEl._bits = bits;
     paint(); if (solved || D[p.ids[r]]) lock();
     grid.appendChild(rowEl); rows.push(rowEl);
   }
+  /* Malen: gedrückt halten und ziehen */
+  let val = null;
+  const hit = ev => { const e = document.elementFromPoint(ev.clientX, ev.clientY); return e && e.classList && e.classList.contains('hb') && grid.contains(e) ? e : null; };
+  grid.addEventListener('pointerdown', ev => { const e = hit(ev); if (!e) return; const r = +e.dataset.r, c = +e.dataset.c; if (rows[r].classList.contains('ok')) return; ev.preventDefault(); val = rows[r]._bits[c] === '1' ? '0' : '1'; try { grid.setPointerCapture(ev.pointerId); } catch(x){} rows[r]._set(c, val); });
+  grid.addEventListener('pointermove', ev => { if (val === null) return; const e = hit(ev); if (e) rows[+e.dataset.r]._set(+e.dataset.c, val); });
+  const endp = () => { val = null; }; grid.addEventListener('pointerup', endp); grid.addEventListener('pointercancel', endp);
+  grid.addEventListener('click', ev => { if (ev.detail !== 0) return; const e = ev.target; if (e.classList && e.classList.contains('hb')) { const r = +e.dataset.r, c = +e.dataset.c; rows[r]._set(c, rows[r]._bits[c] === '1' ? '0' : '1'); } });
   function count(){
     rows.forEach((re, r) => { if (HERZ.substr(r*8, 8) === '00000000' && !D[p.ids[r]] && p.ids.every((id, k) => k === r || D[id] || HERZ.substr(k*8, 8) === '00000000')) { re.classList.add('ok'); re.querySelectorAll('.hb').forEach(b => b.disabled = true); mark(p.ids[r]); } });
     const n = p.ids.filter(id => D[id]).length; msg.className = 'msg' + (n===8 ? ' ok' : ''); msg.textContent = n===8 ? 'Geschafft! Das ganze Herz: 64 Bit.' : n + ' von 8 Zeilen'; }
@@ -390,6 +398,7 @@ function animPanel(el, p, chip, solved, result){
   let blocks = '';
   for (let r = 0; r < 8; r++) blocks += `<g class="rw" data-r="${r}" transform="translate(${XL},${Y(r)})"><rect width="150" height="26" rx="6" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><text x="75" y="19" text-anchor="middle" font-family="monospace" font-weight="800" font-size="18" letter-spacing="3">${rows[r]}</text></g>`;
   el.innerHTML = `${chip}<div class="cap">Das Herz wird verschickt.</div><div class="zoomwrap" style="max-height:none;aspect-ratio:600/330"><svg viewBox="0 0 600 330" style="opacity:1;transition:none"><rect x="205" y="0" width="190" height="330" fill="#dfe7ee" stroke="#9aa5b1" stroke-width="4"/>${g}<text x="85" y="300" font-size="20" font-weight="800" text-anchor="middle">Sender</text><text x="300" y="300" font-size="20" font-weight="800" text-anchor="middle">Kanal</text><text x="515" y="300" font-size="20" font-weight="800" text-anchor="middle">Empfänger</text>${blocks}</svg></div><div class="sub" id="as">&nbsp;</div><div class="row"><button class="btn alt" id="ar">Nochmal ansehen</button></div>`;
+  if (!solved && !D['ia']) { const d = el.querySelector('#as'); d.textContent = 'Schau zu …'; }
   const svg = el.querySelector('svg'), cap = el.querySelector('#as');
   const grp = [...svg.querySelectorAll('.rw')];
   let raf = 0;
@@ -403,13 +412,13 @@ function animPanel(el, p, chip, solved, result){
     const step = now => {
       const t = (now - t0) / 1000; let done = true;
       grp.forEach((gg, r) => { const k = Math.min(1, Math.max(0, (t - r*0.9) / 2.6)); if (k < 1) done = false; setX(r, XL + (XR - XL) * ease(k)); });
-      if (done) { pixel(); cap.textContent = 'Angekommen: Das Herz setzt sich wieder zusammen.'; return; }
+      if (done) { pixel(); cap.textContent = 'Angekommen: Das Herz setzt sich wieder zusammen.'; mark('ia'); return; }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
   el.querySelector('#ar').onclick = play;
-  if (solved) finalState(); else result.on = play;
+  if (solved || D['ia']) finalState(); result.on = () => { if (!D['ia']) play(); };
 }
 const FAN = [
   {k:'wort', lab:'Wort', h:'<b style="font-size:30px">Herz</b>'},

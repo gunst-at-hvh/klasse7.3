@@ -165,23 +165,23 @@ const IMG = {
   l1: GB+'1f1f8c92-2f40-6b50-b4ae-75ef4a4fbc0a/'+T0+'a_f-0.jpg',
   f1: GB+'1f1f8c92-4641-6610-8345-9b7e7578d01f/'+T0+'a_c-0.jpg'
 };
-const CH = ['1 · Mensch', '2 · Maschine', '3 · Beispiele', '4 · Spiel', '5 · Lernen'];
+const CH = ['1 · Raten', '2 · Beispiele', '3 · Maschine', '4 · Lernen', '5 · Schluss'];
 const FLIP = (b, idx) => { const a = KI.toArr(b); idx.forEach(i => a[i] = a[i] ? 0 : 1); return a; };
 const SHIFTR = b => { const a = KI.toArr(b), o = new Array(64).fill(0); for (let y = 0; y < 8; y++) for (let x = 0; x < 7; x++) o[y*8+x+1] = a[y*8+x]; return o; };
 const PAIRS = [[KI.toArr(HERZ), FLIP(HERZ, [9, 26, 43])], [KI.toArr(HERZ), SHIFTR(HERZ)]];
 function panels(){ return [
-  {ch:0, img:'m1', id:'a1', cap:'Ein Mensch [[erkennt]] Bilder sofort.', sub:'Ein Blick reicht.'},
-  {ch:0, t:'quick', ids:['a2','a3'], rounds:[{c:'haus', o:['auto','haus','baum','stern']}, {c:'stern', o:['herz','rakete','stern','haken']}]},
-  {ch:1, img:'c1', id:'b1', cap:'Die Maschine sieht nur [[Nullen]] und [[Einsen]].', sub:'Kein Herz. Nur Pixel.'},
-  {ch:1, t:'bits', id:'b2', cap:'So sieht die Maschine ein Herz: lauter [[Pixel]].'},
-  {ch:1, t:'diff', id:'b3', pair:0},
-  {ch:1, id:'b5', cap:'Sie sucht das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ist dann ihr Tipp.'},
-  {ch:1, id:'b7', cap:'Deuten heißt [[decodieren]]. Ein Computer erkennt nur Nullen und Einsen eindeutig.', sub:'Er versteht nichts. Er rechnet nur.'},
-  {ch:2, t:'gallery', id:'b8'},
-  {ch:2, t:'try', id:'b6'},
-  {ch:3, t:'live', id:'g1'},
-  {ch:4, img:'l1', id:'c1', cap:'Sie schaut sich [[tausende]] Beispiele an. So kann sie [[lernen]].', sub:'Das nennt man maschinelles Lernen.'},
-  {ch:4, t:'fin', img:'f1', id:'f1', cap:'[[Maschinelles Lernen]] ist ein Teil der [[KI]]. Die Maschine lernt anders als wir.'}
+  {ch:0, t:'live', id:'g1', title:'Das Rate-Spiel'},
+  {ch:1, t:'gallery', id:'b8'},
+  {ch:1, id:'b9', cap:'Manche Bilder sind [[Müll]]. Aus Müll lernt die Maschine Quatsch.', sub:'Schau zum Beamer: Wir räumen den Datensatz auf.'},
+  {ch:2, img:'c1', id:'b1', cap:'Die Maschine sieht nur [[Nullen]] und [[Einsen]].', sub:'Kein Bild. Keine Wörter.'},
+  {ch:2, t:'pw', id:'b2'},
+  {ch:2, t:'diff', id:'b3', pair:0},
+  {ch:2, id:'b7', cap:'Eine Maschine arbeitet [[digital]]: Jedes Feld ist [[eindeutig]], 0 oder 1.', sub:'Ein Fehler in den Nullen und Einsen, und es ist ein anderes Bild.'},
+  {ch:2, id:'b5', cap:'Wir Menschen [[deuten]] trotzdem richtig: Auch ein schiefes Herz ist ein Herz.', sub:'Die Maschine kann das nicht von allein.'},
+  {ch:2, id:'b6', cap:'Sie sucht das Beispiel mit den [[wenigsten]] Unterschieden.', sub:'Das ähnlichste Beispiel ist ihr Tipp.'},
+  {ch:3, img:'l1', id:'c1', cap:'Man kann sie aber [[trainieren]]: Sie lernt aus vielen [[Beispielen]].', sub:'Das nennt man [[maschinelles Lernen]].'},
+  {ch:4, t:'live', id:'g2', title:'Mensch gegen Maschine'},
+  {ch:4, t:'fin', img:'f1', id:'f1', list:['Eine Maschine braucht [[eindeutige]] Eingaben: 0 oder 1.', 'Sie [[versteht]] nichts. Sie vergleicht nur Zahlen.', 'Man kann sie [[trainieren]]: maschinelles Lernen.', 'Das ist ein Teil der [[KI]], der künstlichen Intelligenz.']}
 ]; }
 const pids = p => p.ids || (p.id ? [p.id] : []);
 function reach(){ for (let i = 0; i < ALL.length; i++) if (pids(ALL[i].p).some(id => !D[id])) return i; return ALL.length - 1; }
@@ -206,7 +206,7 @@ function renderApp(){
 }
 function goto(i){
   if (i < 0 || i >= N || i > reach()) return;
-  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${7 - 90*CUR}%)`;
+  CUR = i; { const v = $('vp'); if (v) { v.scrollLeft = 0; v.scrollTop = 0; } } track.style.transform = `translateX(${6.5 - 87*CUR}%)`;
   ALL.forEach((a, k) => a.el.classList.toggle('act', k===CUR));
   const a = ALL[CUR]; if (a.on) a.on();
   refresh();
@@ -273,14 +273,13 @@ function buildPanel(p, i){
     wireWords(el, done, () => mark(p.id)); return result;
   }
   if (p.t === 'diff') return diffPanel(el, p, chip, result, done);
-  if (p.t === 'try') return tryPanel(el, p, chip, result, done);
+  if (p.t === 'pw') return pwPanel(el, p, chip, result, done);
   if (p.t === 'gallery') return galleryPanel(el, p, chip, result, done);
   if (p.t === 'live') return livePanel(el, p, chip, result);
   const pic = p.img ? `<div class="picw"><img class="pic" src="${IMG[p.img]}" alt=""></div>` : '';
-  const chain = p.t === 'fin' ? '<div class="chain"><span>Information</span><i>▶</i><span>codieren</span><i>▶</i><span>Nachricht</span><i>▶</i><span>Kanal</span><i>▶</i><span>decodieren</span><i>▶</i><span>Information</span></div><div class="fin" id="finbox"></div>' : '';
-  el.innerHTML = `${chip}${pic}${p.cap ? `<div class="cap">${ghostify(esc(p.cap))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${chain}`;
+  const list = p.list ? '<ol class="ms">' + p.list.map(x => '<li>' + ghostify(esc(x)) + '</li>').join('') + '</ol>' : '';
+  el.innerHTML = `${chip}${pic}${p.cap ? `<div class="cap">${ghostify(esc(p.cap))}</div>` : ''}${p.sub ? `<div class="sub">${ghostify(esc(p.sub))}</div>` : ''}${list}`;
   if (p.id) wireWords(el, done, () => mark(p.id));
-  if (p.t === 'fin') result.on = () => { const v = Object.values(E).filter(x => x && x.ok); const n = Object.keys(E).length; $('finbox').innerHTML = n ? `<div class="card">Die Maschine hat <b>${v.length} von ${n}</b> deiner Bilder erkannt.<br><span class="small">Beim nächsten Mal weiß sie noch mehr: Sie lernt aus jedem Beispiel.</span></div>` : ''; };
   return result;
 }
 
@@ -321,19 +320,35 @@ function tryPanel(el, p, chip, result, done){
   if (done) { msg.className = 'msg ok'; msg.textContent = 'Geschafft.'; }
   return result;
 }
-/* Beispiele der letzten Stunde ansehen */
+/* Beispiele der letzten Stunde ansehen + Favorit */
 function galleryPanel(el, p, chip, result, done){
-  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Damit hat die Maschine geübt.</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk"><b>${lab(c.id)}</b><div class="th">${c.ex.filter(b => (b.match(/1/g)||[]).length >= 8).map(b => bitsSvg(b, 34, 'mini')).join('')}</div></div>`).join('')}</div>`;
-  wireWords(el, done, () => mark(p.id)); return result;
+  const fl = {w: false, f: !!done}; const fin = () => { if (fl.w && fl.f) mark(p.id); };
+  const th = c => c.ex.map((b, i) => `<button type="button" class="gt${(b.match(/1/g)||[]).length < 8 ? ' lazy' : ''}" data-k="${c.id}_${i}">${bitsSvg(b, 34, 'mini')}</button>`).join('');
+  el.innerHTML = `${chip}<div class="cap">${ghostify(esc('Das sind die [[Beispiele]] vom letzten Mal.'))}</div><div class="sub">Tippe dein <b>Favorit</b> an: Welches Bild konnte ich am besten <u>erkennen</u>?</div><div class="galk">${window.KI_DATA.classes.map(c => `<div class="gk"><b>${lab(c.id)}</b><div class="th">${th(c)}</div></div>`).join('')}</div>`;
+  const btns = [...el.querySelectorAll('.gt')];
+  const show = k => btns.forEach(b => b.classList.toggle('sel', b.dataset.k === k));
+  btns.forEach(b => b.onclick = async () => { show(b.dataset.k); try { await DB.set('fav/' + ME.key, b.dataset.k); } catch(e){} fl.f = true; fin(); });
+  result.on = async () => { try { const v = await DB.get('fav/' + ME.key); if (v) { show(v); fl.f = true; fin(); } } catch(e){} };
+  wireWords(el, done, () => { fl.w = true; fin(); }); return result;
+}
+/* Passwort: die Maschine prüft exakt */
+function pwPanel(el, p, chip, result, done){
+  el.innerHTML = `${chip}<div class="cap">Die Maschine prüft ganz <u>exakt</u>.</div><div class="sub">Das Passwort ist <b class="pwt">Sonne42</b></div><div class="row"><input id="pwi" class="pw" value="sonne42" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="pwb" type="button">Prüfen</button></div><div class="msg" id="pwm"></div>`;
+  const inp = el.querySelector('#pwi'), msg = el.querySelector('#pwm');
+  const ok = () => { inp.value = 'Sonne42'; inp.disabled = true; msg.className = 'msg ok'; msg.textContent = '✔ Richtig. Nur wenn alles genau stimmt, sagt die Maschine ja.'; };
+  const chk = () => { const v = inp.value; if (v === 'Sonne42') { ok(); mark(p.id); } else { msg.className = 'msg bad'; msg.textContent = v.toLowerCase() === 'sonne42' ? '❌ Falsch! s und S sind für die Maschine verschiedene Zeichen. Ein Mensch sagt: fast richtig. Die Maschine nicht. Tippe es so wie oben.' : '❌ Falsch. Tippe es genau so wie oben.'; } };
+  el.querySelector('#pwb').onclick = chk; inp.addEventListener('keydown', e => { if (e.key === 'Enter') chk(); });
+  if (done) ok(); return result;
 }
 
 /* Gemeinsames Raten */
 function livePanel(el, p, chip, result){
-  el.innerHTML = `${chip}<div class="cap">Das Spiel</div><div id="lv"></div><p class="small"><a href="#" id="skipg">Ohne Spiel weiter</a></p>`;
-  el.querySelector('#skipg').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
-  result.on = () => renderLive(true);
+  el.innerHTML = `${chip}<div class="cap">${esc(p.title)}</div><div class="lvhost"></div><p class="small"><a href="#" class="skipg">Ohne Spiel weiter</a></p>`;
+  el.querySelector('.skipg').onclick = e => { e.preventDefault(); mark(p.id); goto(CUR+1); };
+  result.on = () => { LV_PID = p.id; renderLive(true); };
   return result;
 }
+let LV_PID = 'g1';
 let LV_KEY = '', HB = 0;
 async function poll(){
   if (!ME) return;
@@ -346,10 +361,10 @@ function badge(){
   if (!b) { b = document.createElement('span'); b.id = 'lvb'; const t = document.querySelector('.top .sp'); if (t) t.after(b); }
   if (b) b.textContent = on ? '🔴 Spiel läuft' : '';
 }
-async function vote(c){ if (!LIVE || LIVE.phase !== 'guess') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} mark('g1'); }
+async function vote(c){ if (!LIVE || LIVE.phase !== 'guess') return; try { await DB.set(`votes/${LIVE.rnd}/${ME.key}`, c); } catch(e){} mark(LV_PID); }
 function renderLive(force){
-  const host = $('lv'); if (!host) return;
-  const L = LIVE || {phase: 'wait'}; const key = [L.rnd, L.phase].join('|');
+  const host = document.querySelector('.slide.act .lvhost'); if (!host) return;
+  const L = LIVE || {phase: 'wait'}; const key = [L.rnd, L.phase, LV_PID].join('|');
   if (key === LV_KEY && !force) { if (L.phase === 'reveal') fillReveal(host, L); return; }
   LV_KEY = key;
   if (L.phase === 'guess' && okBits(L.bits)) {
@@ -372,7 +387,12 @@ function renderTeacherGate(){
   $('ok').onclick = run; $('pw').addEventListener('keydown', e => { if (e.key==='Enter') run(); }); $('pw').focus();
 }
 const H = {tab: 'game', live: null, users: {}, timer: null, msg: '', recent: [], grid: new Array(64).fill(0), hist: [], t0: 0, last: null, replaying: false};
-const TOTAL_IDS = 13;
+const TOTAL_IDS = 12;
+let HID = {};
+const isSparse = b => (b.match(/1/g)||[]).length < 8;
+function applyHidden(){ ENG.clearSrc('data'); window.KI_DATA.classes.forEach(c => c.ex.forEach((b, i) => { if (!HID[c.id + '_' + i]) ENG.add(c.id, b, 'data'); })); }
+async function loadHidden(){ try { HID = (await DB.get('hidden')) || {}; } catch(e){} applyHidden(); }
+function trashPool(){ const o = []; window.KI_DATA.classes.forEach(c => c.ex.forEach((b, i) => { if (isSparse(b) || HID[c.id + '_' + i]) o.push({c: c.id, b}); })); return o; }
 const fluidSvg = bits => { const a = KI.toArr(bits); let r = ''; for (let i = 0; i < 64; i++) if (a[i]) r += `<rect x="${i%8}" y="${(i/8)|0}" width="1" height="1" fill="${INK}"/>`; return `<svg class="heart fluid" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#fff"/>${r}</svg>`; };
 const online = () => Object.keys(H.users).filter(k => Date.now() - (H.users[k].seen || 0) < 20*60*1000);
 const sharedCount = () => ENG.EX.filter(e => e.src === 'shared').length;
@@ -386,7 +406,7 @@ async function renderHost(){
   let L = null; try { L = await DB.get('live'); } catch(e){}
   H.live = L && L.phase ? L : freshLive(L);
   H.live.score = H.live.score || {hum:0, ki:0}; H.live.opts = H.live.opts || {};
-  await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
+  await loadHidden(); await loadShared(); H.live.shn = SHN < 0 ? 0 : SHN; applyLive(H.live);
   showTab();
 }
 function showTab(){
@@ -424,10 +444,15 @@ async function tickGame(){
   else if (L.phase === 'guess') { let v = {}; try { v = (await DB.get('votes/' + L.rnd)) || {}; } catch(e){} const e = $('vcount'); if (e) e.textContent = Object.keys(v).length + ' von ' + Math.max(online().length, Object.keys(v).length); }
 }
 function nextImage(){
-  const L = H.live; const ids = CLASSES.map(c => c.id).filter(i => !H.recent.includes(i)); const cls = pick(ids.length ? ids : CLASSES.map(c => c.id));
-  const pool = window.KI_DATA.classes.find(c => c.id === cls).ex.filter(b => (b.match(/1/g)||[]).length >= 14);
-  H.recent = [cls].concat(H.recent).slice(0, 6);
-  L.target = cls; L.bits = pick(pool); L.rnd = Date.now(); L.round = (L.round || 0) + 1; L.phase = 'guess'; L.res = null;
+  const L = H.live, nr = (L.round || 0) + 1, tp = trashPool();
+  if ([2, 4, 6].includes(nr) && tp.length) { const t = pick(tp); L.target = t.c; L.bits = t.b; }
+  else {
+    const ids = CLASSES.map(c => c.id).filter(i => !H.recent.includes(i)); const cls = pick(ids.length ? ids : CLASSES.map(c => c.id));
+    const pool = window.KI_DATA.classes.find(c => c.id === cls).ex.filter((b, i) => (b.match(/1/g)||[]).length >= 14 && !HID[cls + '_' + i]);
+    H.recent = [cls].concat(H.recent).slice(0, 6);
+    L.target = cls; L.bits = pick(pool.length ? pool : window.KI_DATA.classes.find(c => c.id === cls).ex);
+  }
+  L.rnd = Date.now(); L.round = nr; L.phase = 'guess'; L.res = null;
   setHostMsg(''); saveLive(); drawGame();
 }
 async function reveal(){
@@ -453,17 +478,26 @@ async function showReveal(){
   c.innerHTML = `<button class="btn" id="bnext">▶ Nächstes Bild</button><span class="small">Bild ${L.round} · ${L.ds === 'shared' ? 'mit unseren Bildern' : 'nur Bilder vom letzten Mal'}</span>`; $('bnext').onclick = nextImage;
 }
 
-/* ---- Beispiele (Datensatz ansehen) ---- */
+/* ---- Beispiele: Favoriten ansehen, Müll aufräumen ---- */
 async function setTab(){
-  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><h2 class="h2">Vom letzten Mal (ohne Namen)</h2><div id="sg0"></div><h2 class="h2">Von heute</h2><div id="sg"></div><div class="row"><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="msg" id="sm1"></div>`;
+  $('pane').innerHTML = `<div class="tmeta" id="sm0">lädt …</div><div class="small">Tippe ein Bild an: <b>Müll</b> (die Maschine benutzt es nicht mehr). Nochmal tippen: wieder dabei. ★ = so viele Kinder konnten dieses Bild am besten erkennen.</div><div id="top3" class="top3"></div><h2 class="h2">Vom letzten Mal</h2><div id="sg0"></div><h2 class="h2">Von heute</h2><div id="sg"></div><div class="row"><button class="btn alt" id="sall">Alle Bilder von heute löschen</button></div><div class="msg" id="sm1"></div>`;
   let s = {}; try { s = (await DB.get('shared')) || {}; } catch(e){}
   const ids = Object.keys(s).sort((a, b) => (s[a].t||0) - (s[b].t||0));
-  const nd = window.KI_DATA.classes.reduce((a, c) => a + c.ex.length, 0);
-  $('sm0').textContent = `Vom letzten Mal: ${nd} Bilder · Von heute: ${ids.length}. Gestrichelt = zu wenig Pixel, wird nicht benutzt.`;
-  $('sg0').innerHTML = window.KI_DATA.classes.map(c => `<div class="gal"><b>${lab(c.id)} <span class="small">${c.ex.length}</span></b><div class="th">${c.ex.map(b => `<span class="tb ${(b.match(/1/g)||[]).length < 8 ? 'lazy' : ''}">${bitsSvg(b, 46, 'mini')}</span>`).join('')}</div></div>`).join('');
+  const cl = window.KI_DATA.classes;
+  const info = () => { const used = ENG.EX.filter(e => e.src === 'data').length, tot = cl.reduce((a, c) => a + c.ex.length, 0); $('sm0').textContent = `Vom letzten Mal: ${tot} Bilder, davon ${Object.keys(HID).length} als Müll markiert · Von heute: ${ids.length}`; };
+  $('sg0').innerHTML = cl.map(c => `<div class="gal"><b>${lab(c.id)} <span class="small">${c.ex.length}</span></b><div class="th">${c.ex.map((b, i) => `<button type="button" class="tb ${isSparse(b) ? 'lazy' : ''} ${HID[c.id + '_' + i] ? 'trash' : ''}" data-k="${c.id}_${i}">${bitsSvg(b, 46, 'mini')}<i class="fv"></i></button>`).join('')}</div></div>`).join('');
+  $('sg0').querySelectorAll('button').forEach(b => b.onclick = async () => { const k = b.dataset.k; if (HID[k]) delete HID[k]; else HID[k] = true; b.classList.toggle('trash', !!HID[k]); try { await DB.set('hidden/' + k, HID[k] ? true : null); } catch(e){} applyHidden(); info(); });
   $('sg').innerHTML = CLASSES.map(k => { const mine = ids.filter(i => s[i].c === k.id); return `<div class="gal"><b>${lab(k.id)} <span class="small">${mine.length}</span></b><div class="th">${mine.map(i => `<button data-i="${i}" title="löschen">${bitsSvg(s[i].b, 46, 'mini')}</button>`).join('') || '<span class="small">–</span>'}</div></div>`; }).join('') + '<div class="small">Tippe auf ein Bild von heute, um es zu löschen.</div>';
   $('sg').querySelectorAll('button').forEach(b => b.onclick = async () => { await DB.set('shared/' + b.dataset.i, null); await loadShared(); H.live.shn = SHN; applyLive(H.live); saveLive(); setTab(); });
   $('sall').onclick = async () => { if (!confirm('Alle Bilder von heute löschen?')) return; await DB.set('shared', null); await loadShared(); H.live.shn = 0; H.live.ds = 'dumb'; applyLive(H.live); saveLive(); setTab(); };
+  info();
+  const favs = async () => {
+    let f = {}; try { f = (await DB.get('fav')) || {}; } catch(e){} const cnt = {}; Object.values(f).forEach(k => cnt[k] = (cnt[k] || 0) + 1);
+    document.querySelectorAll('#sg0 .tb').forEach(b => { const n = cnt[b.dataset.k] || 0; const i = b.querySelector('.fv'); if (i) i.textContent = n ? '★' + n : ''; });
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).map(k => { const [c, i] = k.split('_'); const g = cl.find(x => x.id === c); return g && g.ex[+i] ? `<span class="t3">${bitsSvg(g.ex[+i], 90, 'mini')}<b>★${cnt[k]}</b></span>` : ''; }).join('');
+    const t = $('top3'); if (t) t.innerHTML = top ? '<div class="small"><b>Am besten erkannt:</b></div>' + top : '<div class="small">Noch keine Favoriten.</div>';
+  };
+  favs(); H.timer = setInterval(() => { if (H.tab === 'set') favs(); }, 4000);
 }
 
 /* ---- Lernen: zeichnen, hinzufügen, Wiederholung ---- */
@@ -539,10 +573,10 @@ async function classTab(){
   };
   await draw(); H.timer = setInterval(() => { if (H.tab === 'class') draw(); }, 5000);
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-  $('exj').onclick = async () => { const data = {format:'mensch-maschine', saved:new Date().toISOString(), users:(await DB.get('users')) || {}, shared:(await DB.get('shared')) || {}, rounds:(await DB.get('rounds')) || {}, votes:(await DB.get('votes')) || {}}; dl('mensch-maschine-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 1), 'application/json'); };
+  $('exj').onclick = async () => { const data = {format:'mensch-maschine', saved:new Date().toISOString(), users:(await DB.get('users')) || {}, shared:(await DB.get('shared')) || {}, rounds:(await DB.get('rounds')) || {}, votes:(await DB.get('votes')) || {}, fav:(await DB.get('fav')) || {}, hidden:(await DB.get('hidden')) || {}}; dl('mensch-maschine-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(data, null, 1), 'application/json'); };
   $('exc').onclick = async () => { await loadUsers(); const st = await stats(); const rows = [['Name','Punkte','richtig getippt','von']]; Object.keys(H.users).forEach(k => { const u = H.users[k], s = st.out[k] || {ok: 0}; rows.push([u.name || k, Object.keys(u.d || {}).length + '/' + TOTAL_IDS, s.ok, st.nr]); }); dl('mensch-maschine.csv', '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n'), 'text/csv'); };
   $('rst').onclick = async () => { if (!confirm('Spiel zurücksetzen? (Punktestand, Runden und Tipps werden gelöscht. Kinder und Bilder bleiben.)')) return; H.live = freshLive(H.live); H.recent = []; await DB.set('votes', null); await DB.set('rounds', null); await saveLive(); renderScore(); $('cm').textContent = 'Zurückgesetzt.'; };
-  $('dal').onclick = () => { const w = prompt('Alle Kinder löschen? Zur Bestätigung LÖSCHEN tippen:'); if (w && w.trim().toUpperCase() === 'LÖSCHEN') { DB.set('users', null).then(() => { draw(); $('cm').textContent = 'Alle Kinder gelöscht.'; }); } };
+  $('dal').onclick = () => { const w = prompt('Alle Kinder löschen? Zur Bestätigung LÖSCHEN tippen:'); if (w && w.trim().toUpperCase() === 'LÖSCHEN') { DB.set('users', null).then(() => DB.set('fav', null)).then(() => { draw(); $('cm').textContent = 'Alle Kinder gelöscht.'; }); } };
 }
 
 /* ===== Start ===== */
