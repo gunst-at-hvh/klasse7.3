@@ -332,7 +332,7 @@ function buildPanel(p, i, solved){
   const el = document.createElement('section'); el.className = 'slide' + (solved ? ' act' : '');
   const done = solved || !!(p.id && D[p.id]);
   const chip = `<div class="chap">${CH[p.ch]}</div>`;
-  const pic = p.img ? `<div class="picw"><img class="pic${p.img === 'lv' ? ' flip' : ''}" src="${IMG[p.img]}" alt="">${p.dice ? DICE : ''}</div>` : '';
+  const pic = p.img ? `<div class="picw"><img class="pic${(p.img === 'lv' || p.img === 'h1') ? ' flip' : ''}" src="${IMG[p.img]}" alt="">${p.dice ? DICE : ''}</div>` : '';
   const finish = p.id ? (() => mark(p.id)) : (() => {});
   const result = {el, p};
   if (p.t === 'portrait') {
