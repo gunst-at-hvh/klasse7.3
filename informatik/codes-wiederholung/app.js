@@ -44,7 +44,7 @@ const GB = 'https://cdn.leonardo.ai/users/c4180d27-76e5-4ce1-9b88-6ad4fd160890/g
 const OA = 'openai/gpt-image-2.5-sunburst_', LU = 'lucid-origin_';
 const TL = 'Comic_panel_flat_cartoon_illustration_thick_black_outlines_bright_friendly_color-0.jpg';
 const IMG = {
-  p1: GB+'1f1f8b9d-1927-62b0-b2d8-216edadcaf5b/'+LU+TL,
+  p1: GB+'1f1f8c8c-e7f8-6f90-91a6-30bc7aa7f748/'+LU+'flat_cartoon_comic_illustration_thick_black_outlines_no_text_a_friendly_cartoon_-0.jpg',
   p2: GB+'1f1f8b9d-2ecf-69a0-8ee7-b6e4cd1ff6a2/'+OA+TL,
   p3: GB+'1f1f8b9d-4048-6420-a0f6-fb846625c04b/'+LU+TL,
   p4: GB+'1f1f8b9d-579e-6610-a098-c30fa09fc435/'+LU+TL,
@@ -454,12 +454,12 @@ async function renderBook(tok){
   if (!ok) { shell('<div class="page"><h1>Nachschlagewerk</h1><p class="err">Diesen Link gibt es nicht (mehr).</p></div>'); return; }
   BOOK = true; LETTER = 'M'; D = {}; ICH = '';
   POINTS.forEach(p => D[p.id] = 1);
-  shell('<div class="page"><h1>📖 Codes – Nachschlagewerk</h1><p class="small noprint">So sieht das fertige Heft aus. Wische oder scrolle durch den Comic.</p></div><div id="bk" style="padding:0 10px 40px"></div>', 'book');
-  const host = $('bk'); let last = -1;
+  shell('<div class="page"><h1>📖 Codes – Nachschlagewerk</h1><p class="small noprint">So sieht das fertige Heft aus. Scrolle durch den Comic. Beim Drucken bekommt jedes Kapitel einen Streifen.</p></div><div id="bk" style="padding:0 10px 40px"></div>', 'book');
+  const host = $('bk'); let last = -1, strip;
   panels().forEach((p, i) => {
     if (p.t === 'portrait' || p.t === 'final') return;
-    if (p.ch !== last) { last = p.ch; const h = document.createElement('h2'); h.style.cssText='text-align:center;margin:24px 0 0'; h.textContent = CH[p.ch]; host.appendChild(h); }
-    const box = document.createElement('div'); box.className = 'bp'; const a = buildPanel(p, i, true); box.appendChild(a.el); host.appendChild(box); if (a.on) a.on();
+    if (p.ch !== last) { last = p.ch; const h = document.createElement('h2'); h.style.cssText='text-align:center;margin:24px 0 0'; h.textContent = CH[p.ch]; host.appendChild(h); strip = document.createElement('div'); strip.className = 'strip'; host.appendChild(strip); }
+    const box = document.createElement('div'); box.className = 'bp'; const a = buildPanel(p, i, true); box.appendChild(a.el); strip.appendChild(box); if (a.on) a.on();
   });
   const pr = document.createElement('div'); pr.className='page noprint'; pr.innerHTML = '<button class="btn" onclick="window.print()">Drucken</button>'; host.appendChild(pr);
 }

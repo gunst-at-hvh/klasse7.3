@@ -1,7 +1,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#fff7e6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a}
 body.fixed{overflow:hidden}
-#app{height:100%;display:flex;flex-direction:column;max-width:900px;margin:0 auto;overflow:hidden;position:relative}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;overflow:hidden;position:relative}
 body.fixed{position:fixed;inset:0;width:100%}
 .top{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:14px}
 .top .sp{flex:1}.top b{font-size:15px}
@@ -12,7 +12,7 @@ body.fixed{position:fixed;inset:0;width:100%}
 .slide{flex:0 0 86%;margin:4px 2%;display:flex;flex-direction:column;align-items:center;padding:4px 2px;overflow-y:auto;min-height:0;opacity:.4;transition:opacity .4s}
 .slide.act{opacity:1}
 .chap{align-self:flex-start;background:#1a1a1a;color:#fff;font-size:13px;font-weight:800;border-radius:8px;padding:2px 10px;margin:0 0 6px}
-.pic{width:100%;max-height:44vh;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;background:#fff;object-fit:cover;box-shadow:4px 4px 0 #1a1a1a;display:block}
+.pic{width:100%;max-height:44vh;aspect-ratio:4/3;border:4px solid #1a1a1a;border-radius:10px;background:#fff;object-fit:contain;box-shadow:4px 4px 0 #1a1a1a;display:block}
 .picw{position:relative;width:100%}
 .dice{position:absolute;top:6px;right:6px;width:27%;filter:drop-shadow(3px 3px 0 #1a1a1a)}
 .cap{font-size:clamp(21px,5.4vw,32px);font-weight:800;text-align:center;margin:14px 0 4px;line-height:1.35}
@@ -61,7 +61,7 @@ input.ok{background:#b7f0b1}input.bad{background:#ffc9c9}
 .az div b{display:block;font-size:15px}
 /* Kanal */
 .zoomwrap{position:relative;width:100%;aspect-ratio:4/3;max-height:44vh;border:4px solid #1a1a1a;border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 #1a1a1a;background:#fff}
-.zoomwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 55%;transition:transform 2.2s ease-in,opacity .8s ease 1.6s}
+.zoomwrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 55%;transition:transform 2.2s ease-in,opacity .8s ease 1.6s}
 .zoomwrap.go img{transform:scale(3.2);opacity:0}
 .zoomwrap svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s ease 1.6s}
 .zoomwrap.go svg{opacity:1}
@@ -85,7 +85,8 @@ input.ok{background:#b7f0b1}input.bad{background:#ffc9c9}
 .overlay .card{max-width:360px;font-size:20px;font-weight:700}
 .linkbox{width:100%;font-size:16px;padding:10px;border:3px solid #1a1a1a;border-radius:10px;margin:8px 0}
 /* Lehrer / Beamer */
-body.teach{overflow:auto}
+body.teach,html:has(body.teach){height:auto;overflow:auto}
+body.teach #app{height:auto;overflow:visible;max-width:none}
 .tbl{width:100%;border-collapse:collapse;font-size:clamp(14px,1.9vw,26px)}
 .tbl th{font-size:.7em;text-align:left;padding:4px 8px;border-bottom:3px solid #1a1a1a;white-space:nowrap}
 .tbl td{padding:5px 8px;border-bottom:1px solid #ddd;white-space:nowrap;vertical-align:middle}
@@ -97,10 +98,9 @@ body.teach{overflow:auto}
 .chg{border-left:3px solid #1a1a1a}
 .tmeta{font-size:clamp(13px,1.5vw,20px);color:#555;margin:6px 0}
 /* Nachschlagewerk */
-.book .bp{max-width:640px;margin:18px auto;padding:10px;background:#fff;border:3px solid #1a1a1a;border-radius:12px;break-inside:avoid;page-break-inside:avoid}
+.book .bp{max-width:520px;margin:18px auto;padding:10px;background:#fff;border:3px solid #1a1a1a;border-radius:12px;break-inside:avoid;page-break-inside:avoid}
 .book .bp .slide{opacity:1;flex:none;margin:0;padding:0;overflow:visible;width:100%}
 .book h1{text-align:center}
-@media print{body{background:#fff}.book .bp{border:2px solid #000;box-shadow:none}.noprint{display:none}}
 .slide:not(.act){pointer-events:none}
 
 .hgrid{display:grid;gap:3px;margin:8px auto;width:min(100%,330px)}
@@ -117,3 +117,19 @@ body.teach{overflow:auto}
 .opt{border:3px solid #1a1a1a;border-radius:10px;background:#fff;font-size:16px;font-weight:800;padding:8px 10px;color:#1a1a1a;cursor:pointer}
 .opt.on{background:#ffd23f}
 .az{grid-template-columns:repeat(9,1fr)}
+
+/* Nachschlagewerk: scrollbar, am Computer frei */
+body.book,html:has(body.book){height:auto;overflow:auto}
+body.book #app{height:auto;overflow:visible;max-width:none}
+body.book #vp{overflow:visible}
+.strip{display:flex;flex-direction:column;align-items:center}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ body{background:#fff}.noprint{display:none!important}
+ .book h2{break-before:page;margin:0 0 6px!important;font-size:18px}
+ .book h2:first-of-type{break-before:auto}
+ .strip{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px;justify-content:flex-start}
+ .book .bp{width:calc(33.3% - 6px);max-width:none;margin:0;padding:4px;border:2px solid #000;box-shadow:none;zoom:.62}
+ .book .bp .pic,.book .bp .zoomwrap{box-shadow:none;max-height:none}
+ .book .bp .cap{font-size:22px;margin:6px 0 2px}.book .bp .sub{font-size:16px}
+}
