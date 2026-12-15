@@ -104,3 +104,22 @@ table.cls td.l{text-align:left;font-weight:700}
 .bsec .merk{font-size:18px}
 @media print{.top,.testbar,.noprint{display:none}body{background:#fff}main{padding:0}}
 div.sb{display:flex;align-items:center;justify-content:center}
+
+.show{position:fixed;inset:0;background:#fff;z-index:50;overflow:auto;display:flex;justify-content:center}
+.showbox{width:100%;max-width:720px;padding:10px 12px 24px}
+.showbox svg{width:100%;height:auto;display:block;overflow:visible}
+.terms{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px;margin:6px 0 10px}
+.terms span{border:2px solid #161a20;border-radius:14px;padding:1px 8px}
+.terms span.on{background:#161a20;color:#fff;font-weight:800}
+.terms i{font-style:normal;color:#555}
+.cap2{font-size:20px;font-weight:700;min-height:3.9em;margin:10px 0}
+.c rect{fill:#fff;stroke:#bbb;stroke-width:.15;transition:opacity 1.2s}
+.c.one rect{fill:#161a20;stroke:#161a20}
+.c text{fill:#555;transition:fill 1s,opacity 1.2s}
+.c.one text{fill:#fff}
+.c.inchain rect{opacity:0}
+.c.inchain text,.c.one.inchain text{fill:#161a20}
+.c.pix text{opacity:0}
+.ctl .btn{margin:0}
+.showbox .btn{padding:7px 12px}
+.ctl{gap:6px}

@@ -3,8 +3,8 @@
 const CFG = window.BC_CONFIG || {};
 const Q = new URLSearchParams(location.search);
 const TEST = Q.has('test');
-const ROOT = TEST ? 'bc/cwtest' : 'bc/cw';          // Firebase-Regel für "bc" deckt beides ab
-const SK = TEST ? 'cwt_' : 'cw_';
+const ROOT = TEST ? 'bc/cwtest2' : 'bc/cw2';          // Firebase-Regel für "bc" deckt beides ab
+const SK = TEST ? 'cwt2_' : 'cw2_';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const normName = n => String(n).trim().replace(/\s+/g, ' ');
@@ -154,7 +154,10 @@ function renderMenu(){
       ${tile('ich', 'Mein Bild', PROG.ich && okBits(PROG.ich.b) ? svgPic(PROG.ich.b, 40) : '')}
       ${STATIONS.map((s, i) => tile(s.id, (i + 1) + '. ' + s.label)).join('')}
       <button class="tile" id="book"><span class="tt">📖 Mein Nachschlagewerk</span><span class="st">wächst mit</span></button>
-    </div>`);
+    </div><p class="small" style="margin-top:24px"><a href="#" id="reset">Alles neu beginnen</a></p><div id="rmsg"></div>`);
+  $('reset').onclick = e => { e.preventDefault(); $('rmsg').innerHTML = '<div class="card">Alle deine Antworten löschen?<div class="row"><button class="btn" id="ry">Ja, neu beginnen</button><button class="btn alt" id="rn">Nein</button></div></div>';
+    $('rn').onclick = () => { $('rmsg').innerHTML = ''; };
+    $('ry').onclick = async () => { PROG = {}; dirty.clear(); try { localStorage.removeItem(SK + 'prog_' + ME.key); await DB.set(`users/${ME.key}/prog`, null); } catch(err){} go(renderMenu); }; };
   document.querySelectorAll('.tile[data-id]').forEach(b => b.onclick = () => go(b.dataset.id === 'ich' ? renderPortrait : () => renderStation(b.dataset.id)));
   $('book').onclick = () => go(renderBookMine);
 }
@@ -399,6 +402,7 @@ function modelHtml(state){            // state: 'task' (leere Felder) | 'filled'
 BUILD.s4 = (intro, host, after) => {
   intro.innerHTML = '<p>Zwei Menschen, dazwischen Geräte. Baue das Modell zusammen.</p>';
   runTasks(host, 's4', [
+    {title: 'Schau zu: Ein Herz wird verschickt.', short: 'Zugeschaut: Herz verschickt', build: (b, ok) => { b.innerHTML = '<p>Gleich siehst du, wie ein Herz vom Sender zum Empfänger kommt. Es dauert etwas. Lies mit!</p><button class="btn big" id="st">▶ Start</button>'; $('st').onclick = () => heartShow(ok); }},
     {title: 'Beschrifte das Bild.', short: 'Modell beschriftet', build: (b, ok) => labelTask(b, ok)},
     {title: 'Schicke ein Herz. Stelle den Code ein.', short: 'Herz geschickt, Code ausprobiert', build: (b, ok) => sendTask(b, ok)}
   ], after);
@@ -457,6 +461,75 @@ function sendTask(body, ok){
     if (okSend && badSend) setTimeout(ok, 1500);
   };
 }
+
+/* ---------- Langsame Animation: Herz -> 64 Felder -> Kette -> Kabel -> Felder -> Herz ---------- */
+function heartShow(onFinish){
+  const B = HERZ, cs = 4, K = .62, X0L = 10, X0R = 58, Y0 = 29;
+  const chx = i => 6 + (i & 31) * 2.8, chy = i => 64 + (i >> 5) * 5.6;
+  const terms = ['Information', 'codieren', 'Nachricht', 'Kanal', 'decodieren', 'Information'];
+  const STAGES = [
+    {t: 0, d: 4500, c: 'Der Sender denkt an ein Herz. Das ist die Information.'},
+    {t: 1, d: 5500, c: 'Codieren: Das Herz wird ein Bild aus 64 Feldern. Schwarz = 1, weiß = 0.'},
+    {t: 2, d: 9000, c: 'Die Zeilen werden hintereinandergehängt. Eine lange Kette aus 0 und 1 – das ist die Nachricht.'},
+    {t: 3, d: 6000, c: 'Die Kette reist durchs Kabel. Das Kabel ist der Kanal. Es gibt nur 0 und 1.'},
+    {t: 4, d: 9000, c: 'Decodieren: Der Empfänger legt die Kette wieder in Zeilen.'},
+    {t: 4, d: 4500, c: 'Aus 0 und 1 werden wieder schwarze und weiße Felder.'},
+    {t: 5, d: 6000, c: 'Der Empfänger sieht ein Herz. Gleiche Idee, anderes Bild.'}
+  ];
+  const cell = (side, i) => `<g class="c ${B[i] === '1' ? 'one' : ''}" data-s="${side}" data-i="${i}"><rect width="${cs}" height="${cs}"/><text x="${cs / 2}" y="${cs * .72}" text-anchor="middle" font-size="${cs * .72}" font-family="ui-monospace,Menlo,monospace" font-weight="800">${B[i]}</text></g>`;
+  const heart = (d, tf, id, extra) => `<g ${id ? `id="${id}"` : ''} transform="${tf}"><path d="${d}" fill="#fff" stroke="#161a20" stroke-width="1.4" stroke-linejoin="round"/>${extra || ''}</g>`;
+  const ov = document.createElement('div'); ov.className = 'show';
+  ov.innerHTML = `<div class="showbox"><div class="terms" id="terms">${terms.map((t, i) => `<span data-i="${i}">${t}</span>`).join('<i>→</i>')}</div>
+    <svg viewBox="0 0 100 79" id="ssvg">
+      <ellipse cx="24" cy="12" rx="18" ry="10" fill="#fff" stroke="#161a20" stroke-width=".6"/><ellipse cx="76" cy="12" rx="18" ry="10" fill="#fff" stroke="#161a20" stroke-width=".6"/>
+      ${heart(HEART_A, 'translate(16.6 5.4) scale(.62)')}
+      <g id="hb" style="opacity:0;transition:opacity 1.5s">${heart(HEART_B, 'translate(68.8 5.6) rotate(-8 6 5) scale(.6)', '', '<path d="M5 6 C5.5 4.5 7 4 8.5 4.6" fill="none" stroke="#161a20" stroke-width="1.2" stroke-linecap="round"/>')}</g>
+      <text x="24" y="26.2" text-anchor="middle" font-size="3" font-weight="800" font-family="system-ui">Sender</text><text x="76" y="26.2" text-anchor="middle" font-size="3" font-weight="800" font-family="system-ui">Empfänger</text>
+      <line x1="4" y1="76" x2="96" y2="76" stroke="#161a20" stroke-width=".6" stroke-dasharray="2 1"/>
+      <rect id="win" x="0" y="0" width="12" height="11.6" rx="1.5" fill="none" stroke="#161a20" stroke-width=".5"/>
+      ${[...Array(64)].map((_, i) => cell('L', i)).join('')}${[...Array(64)].map((_, i) => cell('R', i)).join('')}
+    </svg>
+    <div class="cap2" id="cap2"></div>
+    <div class="row ctl"><button class="btn alt" id="bk">◀ Zurück</button><button class="btn" id="pp">⏸ Pause</button><button class="btn alt" id="fw">Weiter ▶</button><button class="btn big" id="fin" style="display:none">✔ Fertig</button><button class="btn alt" id="xx">✕</button></div></div>`;
+  document.body.appendChild(ov);
+  const g = (side) => [...ov.querySelectorAll(`.c[data-s=${side}]`)];
+  const L = g('L'), R = g('R'), win = ov.querySelector('#win');
+  let st = -1, timer = null, paused = false, first = true;
+  const gridTf = (side, i) => `translate(${(side === 'L' ? X0L : X0R) + (i & 7) * cs}px,${Y0 + (i >> 3) * cs}px) scale(1)`;
+  const chainTf = i => `translate(${chx(i) - K * cs / 2}px,${chy(i) - K * cs * .62}px) scale(${K})`;
+  function apply(n){
+    const T = STAGES[n].t;
+    ov.querySelectorAll('#terms span').forEach(e => e.classList.toggle('on', +e.dataset.i === T));
+    ov.querySelector('#cap2').textContent = STAGES[n].c;
+    L.forEach((e, i) => {
+      const r = i >> 3; let tf, op, dl = 0;
+      if (n < 1) { tf = gridTf('L', i); op = 0; }
+      else if (n === 1) { tf = gridTf('L', i); op = 1; dl = r * .4; }
+      else { tf = chainTf(i); op = n >= 4 ? .3 : 1; dl = n === 2 ? r * .8 : 0; }
+      e.style.transition = first ? 'none' : `transform 1.8s ease ${dl}s, opacity .6s ${n === 1 ? dl : 0}s`;
+      e.style.transform = tf; e.style.opacity = op; e.classList.toggle('inchain', n >= 2);
+    });
+    R.forEach((e, i) => {
+      const r = i >> 3; let tf, op, dl = 0;
+      if (n < 4) { tf = chainTf(i); op = 0; } else { tf = gridTf('R', i); op = 1; dl = n === 4 ? r * .8 : 0; }
+      e.style.transition = first ? 'none' : `transform 1.8s ease ${dl}s, opacity .3s 0s`;
+      e.style.transform = tf; e.style.opacity = op; e.classList.toggle('inchain', n < 4); e.classList.toggle('pix', n >= 5);
+    });
+    win.style.transition = first ? 'none' : (n === 3 ? 'transform 5s linear, opacity .3s' : 'opacity .3s');
+    win.style.transform = `translate(${n === 3 ? 84 : 3}px,60px)`; win.style.opacity = n === 3 ? 1 : 0;
+    ov.querySelector('#hb').style.opacity = n >= 6 ? 1 : 0;
+    ov.querySelector('#bk').disabled = n === 0; ov.querySelector('#fw').style.display = n === STAGES.length - 1 ? 'none' : ''; ov.querySelector('#fin').style.display = n === STAGES.length - 1 ? '' : 'none';
+    first = false;
+  }
+  function go2(n){ clearTimeout(timer); n = Math.max(0, Math.min(STAGES.length - 1, n)); if (st === n) return; st = n; apply(n); schedule(); }
+  function schedule(){ clearTimeout(timer); if (!paused && st < STAGES.length - 1) timer = setTimeout(() => go2(st + 1), STAGES[st].d); }
+  ov.querySelector('#bk').onclick = () => go2(st - 1); ov.querySelector('#fw').onclick = () => go2(st + 1);
+  ov.querySelector('#pp').onclick = () => { paused = !paused; ov.querySelector('#pp').textContent = paused ? '▶ Weiter laufen' : '⏸ Pause'; schedule(); };
+  const close = () => { clearTimeout(timer); ov.remove(); };
+  ov.querySelector('#xx').onclick = close; ov.querySelector('#fin').onclick = () => { close(); onFinish(); };
+  go2(0);
+}
+
 /* ---------- Station 5: Gerät als Übersetzer ---------- */
 BUILD.s5 = (intro, host, after) => {
   intro.innerHTML = '<p>Das Gerät kennt die Tabelle (A = 1 … Z = 26, dann 5 Bit). Es schlägt nach.</p>';
