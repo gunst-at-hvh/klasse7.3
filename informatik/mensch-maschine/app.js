@@ -420,9 +420,16 @@ function livePanel(el, p, chip, result){
 }
 let LV_PID = 'g1';
 let LV_KEY = '', HB = 0;
+function kickOut(){
+  const k = ME && ME.key; clearInterval(pollT); dirty.clear();
+  try { localStorage.removeItem(SK+'me'); if (k) localStorage.removeItem(SK+'st_'+k); localStorage.removeItem(SK+'free'); localStorage.removeItem(SK+'skipg'); } catch(e){}
+  FREE = false; SKIPG = false; D = {}; E = {}; document.querySelectorAll('.overlay').forEach(o => o.remove());
+  renderLogin('Du wurdest von der Lehrkraft entfernt. Gib deinen Namen neu ein.');
+}
 async function poll(){
   if (!ME) return;
   try { const L = await DB.get('live'); LIVE = L; applyLive(L); if (L && L.ds === 'shared' && (L.shn||0) !== SHN) await loadShared(); } catch(e){ return; }
+  if (HB % 2 === 1) { let nm; try { nm = await DB.get('users/' + ME.key + '/name'); } catch(e){ nm = undefined; } if (nm === null || nm === '') { kickOut(); return; } }
   if (++HB % 15 === 0) { try { await DB.patch('users/' + ME.key, {seen: Date.now()}); } catch(e){} }
   drawCheck(); renderLive(false); badge(); refresh();
 }
