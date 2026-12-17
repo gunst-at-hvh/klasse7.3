@@ -1,6 +1,6 @@
 'use strict';
 const Q = new URLSearchParams(location.search), TEST = Q.has('test'), CFG = window.BC_CONFIG || {};
-const ROOT = TEST ? 'bc/pgtest' : 'bc/pg1', SK = TEST ? 'pgt_' : 'pg_';
+const ROOT = TEST ? 'bc/pgtest' : 'bc/pg2', SK = TEST ? 'pgt_' : 'pg_';
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DB = (() => {
   const qd = Q.get('db'), url = qd === 'local' ? '' : (qd || CFG.dbUrl || '');
@@ -13,7 +13,7 @@ const DB = (() => {
 })();
 const lget = k => { try { return localStorage.getItem(SK + k); } catch(e){ return null; } }, lset = (k, v) => { try { v == null ? localStorage.removeItem(SK + k) : localStorage.setItem(SK + k, v); } catch(e){} };
 const rid = () => Math.random().toString(36).slice(2, 9);
-const EMPTY = '0'.repeat(16);
+const BS = 8, EMPTY = '0'.repeat(BS * BS);
 let CODE = '', S = {cfg:{c:3, r:3}, slots:{}, px:{}, st:{ph:'wait'}}, ME = null, MY = EMPTY, PAINT = false, TEACHER = false, BIN = false, NAMES = false, LASTKEY = '', pollT = null, saveT = null;
 const room = p => CODE + '/' + p;
 const N = () => S.cfg.c * S.cfg.r;
@@ -23,23 +23,23 @@ async function load(){
   d = d || {}; S = {cfg: d.cfg || {c:3, r:3}, slots: d.slots || {}, px: d.px || {}, st: d.st || {ph:'wait'}}; return true;
 }
 function board(opts){
-  const c = S.cfg.c, r = S.cfg.r, W = c * 4, H = r * 4; let g = '';
+  const c = S.cfg.c, r = S.cfg.r, W = c * BS, H = r * BS; let g = '';
   for (let i = 0; i < c * r; i++) {
-    const bx = (i % c) * 4, by = ((i / c) | 0) * 4, mine = ME && ME.slot === i, s = mine && PAINT ? MY : (mine ? MY : (S.px[i] || EMPTY));
-    for (let k = 0; k < 16; k++) { const x = bx + k % 4, y = by + ((k / 4) | 0), on = s[k] === '1';
+    const bx = (i % c) * BS, by = ((i / c) | 0) * BS, mine = ME && ME.slot === i, s = mine && PAINT ? MY : (mine ? MY : (S.px[i] || EMPTY));
+    for (let k = 0; k < BS * BS; k++) { const x = bx + k % BS, y = by + ((k / BS) | 0), on = s[k] === '1';
       g += `<rect ${mine ? 'id="m' + k + '"' : ''} x="${x}" y="${y}" width="1" height="1" fill="${on ? '#111' : '#fff'}"/>`;
-      if (BIN) g += `<text ${mine ? 'id="t' + k + '"' : ''} x="${x + .5}" y="${y + .75}" font-size=".7" text-anchor="middle" font-family="monospace" font-weight="700" fill="${on ? '#fff' : '#999'}">${on ? 1 : 0}</text>`; }
+      if (BIN) g += `<text ${mine ? 'id="t' + k + '"' : ''} x="${x + .5}" y="${y + .75}" font-size=".6" text-anchor="middle" font-family="monospace" font-weight="700" fill="${on ? '#fff' : '#999'}">${on ? 1 : 0}</text>`; }
     if (S.slots[i] && !mine && NAMES) g += `<text x="${bx + .15}" y="${by + .6}" font-size=".55" font-weight="800" fill="#d62828" stroke="#fff" stroke-width=".12" paint-order="stroke">${esc(S.slots[i].n || ('Platz ' + (i + 1)))}</text>`;
   }
-  let lines = ''; for (let i = 1; i < c; i++) lines += `<line x1="${i * 4}" y1="0" x2="${i * 4}" y2="${H}" stroke="#1a1a1a" stroke-width=".12"/>`;
-  for (let i = 1; i < r; i++) lines += `<line x1="0" y1="${i * 4}" x2="${W}" y2="${i * 4}" stroke="#1a1a1a" stroke-width=".12"/>`;
-  let own = ''; if (ME && ME.slot !== undefined) { const bx = (ME.slot % c) * 4, by = ((ME.slot / c) | 0) * 4; own = `<rect x="${bx + .1}" y="${by + .1}" width="3.8" height="3.8" fill="none" stroke="#ff7b00" stroke-width=".2"/>`; }
+  let lines = ''; for (let i = 1; i < c; i++) lines += `<line x1="${i * BS}" y1="0" x2="${i * BS}" y2="${H}" stroke="#1a1a1a" stroke-width=".12"/>`;
+  for (let i = 1; i < r; i++) lines += `<line x1="0" y1="${i * BS}" x2="${W}" y2="${i * BS}" stroke="#1a1a1a" stroke-width=".12"/>`;
+  let own = ''; if (ME && ME.slot !== undefined) { const bx = (ME.slot % c) * BS, by = ((ME.slot / c) | 0) * BS; own = `<rect x="${bx + .1}" y="${by + .1}" width="${BS - .2}" height="${BS - .2}" fill="none" stroke="#ff7b00" stroke-width=".2"/>`; }
   return `<svg id="bd" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" style="--ar:${W / H}">${g}${lines}${own}</svg>`;
 }
 function painting(){
   const sv = $('bd'); if (!sv || TEACHER || !ME || ME.slot === undefined) return;
   let val = null, down = false;
-  const cell = e => { const b = sv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * S.cfg.c * 4), y = Math.floor((e.clientY - b.top) / b.height * S.cfg.r * 4); const bx = (ME.slot % S.cfg.c) * 4, by = ((ME.slot / S.cfg.c) | 0) * 4; if (x < bx || x >= bx + 4 || y < by || y >= by + 4) return -1; return (y - by) * 4 + (x - bx); };
+  const cell = e => { const b = sv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / b.width * S.cfg.c * BS), y = Math.floor((e.clientY - b.top) / b.height * S.cfg.r * BS); const bx = (ME.slot % S.cfg.c) * BS, by = ((ME.slot / S.cfg.c) | 0) * BS; if (x < bx || x >= bx + BS || y < by || y >= by + BS) return -1; return (y - by) * BS + (x - bx); };
   const set = e => { if (S.st.ph !== 'go') return; const k = cell(e); if (k < 0) return; if (val === null) val = MY[k] === '1' ? '0' : '1'; if (MY[k] === val) return; MY = MY.slice(0, k) + val + MY.slice(k + 1); const rc = $('m' + k), tx = $('t' + k), on = val === '1'; if (rc) rc.setAttribute('fill', on ? '#111' : '#fff'); if (tx) { tx.textContent = on ? 1 : 0; tx.setAttribute('fill', on ? '#fff' : '#999'); } saveSoon(); };
   sv.onpointerdown = e => { down = true; PAINT = true; val = null; try { sv.setPointerCapture(e.pointerId); } catch(x){} set(e); e.preventDefault(); };
   sv.onpointermove = e => { if (down) set(e); };
